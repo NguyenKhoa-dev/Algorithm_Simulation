@@ -81,20 +81,19 @@ function run() {
   const okBody = !!m && !/^###\s+(?!Added)/m.test(body) && /Counting Sort/.test(body) && /Radix Sort/.test(body) && /Đọc/.test(body);
   add('E4', okBody && /\[0\.5\.0\],\[0\.4\.0\],\[0\.3\.0\],\[0\.2\.0\],\[0\.1\.0\]$/.test(vers), 'mục [0.5.0] chỉ có Added nhắc Counting/Radix/Đọc: ' + okBody + '; mục: ' + vers);
 
-  // E6 + D14: so với HEAD (bản đang phát hành); sau khi commit thì diff rỗng nên vẫn đạt
-  const st = Hist.git(['status', '--short']);
-  if (st === null) {
-    add('E6', true, 'BỎ QUA (SKIP): không chạy được git', true);
+  // E6 + D14: kiểm lịch sử cố định giữa bản 0.4.0 và 0.5.0 (không phụ thuộc HEAD)
+  const files = Hist.changedBetween('0.4.0', '0.5.0');
+  if (files === null) {
+    add('E6', true, 'BỎ QUA (SKIP): không chạy được git hoặc thiếu commit phát hành', true);
   } else {
-    const changed = st.split('\n').filter(Boolean).map(function (l) { return l.slice(3).trim().replace(/^"|"$/g, ''); });
-    const viol = changed.filter(function (f) { return (/^js\/(core|ui)\//.test(f) && f !== 'js/core/namespace.js') || f === 'js/app.js'; });
-    const oldAlgo = changed.filter(function (f) { return /^js\/algorithms\//.test(f) && NEW.indexOf(f) < 0; });
-    add('E6', viol.length === 0, 'file js/core (trừ namespace), js/ui, js/app.js bị đổi so với HEAD: ' + (viol.join(',') || 'không'));
-    add('D2-files', oldAlgo.length === 0, '8 file thuật toán cũ bị đổi so với HEAD: ' + (oldAlgo.join(',') || 'không') + '; file đổi trong js/: ' + (changed.filter(function (f) { return /^js\//.test(f); }).join(', ') || 'không'));
-    const dx = Hist.git(['diff', 'HEAD', '--', 'index.html']) || '';
-    const lines = dx.split('\n').filter(function (l) { return /^[+-][^+-]/.test(l); });
-    const okHtml = lines.every(function (l) { return /^\+<script src="js\/algorithms\/sorting\/(counting|radix)\.js"><\/script>$/.test(l) || /tpl-legend-item|data-token|\bdefault\|compare/.test(l) || /Một ô legend/.test(l); });
-    add('D14-html', okHtml, 'diff index.html so với HEAD: ' + lines.length + ' dòng đổi: ' + lines.map(function (l) { return l.trim().slice(0, 90); }).join(' | '));
+    const viol = files.filter(function (f) { return (/^js\/(core|ui)\//.test(f) && f !== 'js/core/namespace.js') || f === 'js/app.js'; });
+    const oldAlgo = files.filter(function (f) { return /^js\/algorithms\//.test(f) && NEW.indexOf(f) < 0; });
+    add('E6', viol.length === 0, 'file js/core (trừ namespace), js/ui, js/app.js bị đổi giữa 0.4.0 và 0.5.0: ' + (viol.join(',') || 'không'));
+    add('D2-files', oldAlgo.length === 0, '8 file thuật toán cũ bị đổi giữa 0.4.0 và 0.5.0: ' + (oldAlgo.join(',') || 'không') + '; file đổi trong js/: ' + (files.filter(function (f) { return /^js\//.test(f); }).join(', ') || 'không'));
+    const dl = Hist.diffLines('0.4.0', '0.5.0', 'index.html');
+    const lines = dl ? dl.added.concat(dl.removed.map(function (x) { return x.slice(1).trim(); })) : [];
+    const okHtml = lines.every(function (l) { return /^<script src="js\/algorithms\/sorting\/(counting|radix)\.js"><\/script>$/.test(l) || /tpl-legend-item|data-token|\bdefault\|compare/.test(l) || /Một ô legend/.test(l); });
+    add('D14-html', okHtml, 'diff index.html giữa 0.4.0 và 0.5.0: ' + lines.length + ' dòng đổi: ' + lines.map(function (l) { return l.trim().slice(0, 90); }).join(' | '));
   }
   return res;
 }

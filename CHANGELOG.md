@@ -3,6 +3,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-22
+### Fixed
+- Mục cuối của danh sách thuật toán trong sidebar bị thanh điều khiển che trên màn hình rộng (từ 1024px); sidebar giờ chừa chỗ cho thanh điều khiển.
+
 ## [0.5.0] - 2026-12-22
 ### Added
 - Thuật toán Counting Sort (bản ổn định; mảng đếm và mảng tạm không hiển thị).

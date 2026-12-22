@@ -31,4 +31,11 @@
 kbd { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0 0.35rem; font-family: ui-monospace, Consolas, monospace; }
 
 /* Chừa chỗ cho thanh điều khiển cố định */
-#main-area { padding-bottom: 7.5rem; }
+:root { --ctrl-clear: 7.5rem; }   /* khoảng chừa dưới cùng cho vùng cuộn: cao hơn thanh điều khiển 1 hàng */
+#main-area { padding-bottom: var(--ctrl-clear); }
+/* Sidebar desktop (sticky, cao tới đáy màn hình) nằm dưới thanh điều khiển -> chừa chỗ để mục cuối cuộn lên trên thanh.
+   Dùng id để thắng class p-4 của Tailwind. Drawer < lg nằm trên thanh điều khiển (z-index 40 > 20) nên chỉ cần vùng an toàn. */
+#sidebar { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) {
+  #sidebar { padding-bottom: calc(var(--ctrl-clear) + env(safe-area-inset-bottom)); }
+}

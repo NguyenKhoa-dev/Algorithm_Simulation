@@ -79,7 +79,7 @@ function metaTests(T, env) {
     cat.stepTypes.every(function (t) { return cnt[t] === 1; }), 'bộ lọc=' + lists(cat).join() + '; phân hoạch ' + cat.stepTypes.length + ' type, mỗi type đúng 1 bộ lọc');
 }
 
-// D2: tám thuật toán cũ không đổi (không read; chuỗi step và state từng bước khớp với bản HEAD của sorting.js)
+// D2: tám thuật toán cũ không đổi (không read; chuỗi step và state từng bước khớp với sorting.js của bản 0.4.0)
 function oldAlgoTests(T, env) {
   const AS = env.AS;
   const cat = AS.getCategory('sorting');
@@ -91,9 +91,9 @@ function oldAlgoTests(T, env) {
     });
   });
   T.check('D2-noread', bad.length === 0, bad.join('; ') || '8 thuật toán cũ × ' + inputs.length + ' đầu vào: không có step read');
-  // So state từng bước với sorting.js ở HEAD (bỏ trường read mới)
-  const old = cp.spawnSync('git', ['show', 'HEAD:js/categories/sorting.js'], { cwd: H.ROOT, encoding: 'utf8' });
-  if (old.status !== 0 || !old.stdout) { T.check('D2-state', true, 'BỎ QUA (SKIP): không đọc được HEAD:js/categories/sorting.js', true); return; }
+  // So state từng bước với sorting.js của bản 0.4.0 (commit cố định, bỏ trường read mới)
+  const old = cp.spawnSync('git', ['show', Hist.COMMITS['0.4.0'] + ':js/categories/sorting.js'], { cwd: H.ROOT, encoding: 'utf8' });
+  if (old.status !== 0 || !old.stdout) { T.check('D2-state', true, 'BỎ QUA (SKIP): không đọc được ' + Hist.COMMITS['0.4.0'] + ':js/categories/sorting.js', true); return; }
   const e0 = H.load();
   let OLD = null;
   // Nạp sorting.js cũ vào namespace riêng: chỉ lấy initState/applyStep/cloneState
@@ -114,7 +114,7 @@ function oldAlgoTests(T, env) {
     });
   });
   const oldStats = OLD.statKeys.map(function (k) { return k.key; }).join();
-  T.check('D2-state', diff.length === 0 && oldStats === cat.statKeys.map(function (k) { return k.key; }).join(), diff.join('; ') || 'state từng bước (8 thuật toán × ' + inputs.length + ' đầu vào, ' + steps + ' step) giống hệt bản HEAD (trừ read luôn rỗng); statKeys cùng key');
+  T.check('D2-state', diff.length === 0 && oldStats === cat.statKeys.map(function (k) { return k.key; }).join(), diff.join('; ') || 'state từng bước (8 thuật toán × ' + inputs.length + ' đầu vào, ' + steps + ' step) giống hệt bản 0.4.0 (trừ read luôn rỗng); statKeys cùng key');
 }
 
 function run3(T, env) { stateTests(T, env); metaTests(T, env); oldAlgoTests(T, env); }

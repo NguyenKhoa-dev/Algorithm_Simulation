@@ -134,9 +134,11 @@ function run() {
   const iNew = cl.indexOf('## [' + V.VERSION + '] - ' + V.RELEASE_DATE);
   const iOld = V.PREVIOUS.length ? cl.indexOf('## [' + V.PREVIOUS[0] + ']') : 0;
   const sect = iNew >= 0 ? cl.slice(iNew, iOld > iNew ? iOld : cl.length) : '';
-  add('53', !!m && m[1] === V.VERSION && m[2] === V.RELEASE_DATE && iOld > iNew && sect.indexOf('### Added') > 0 &&
+  add('53', !!m && m[1] === V.VERSION && m[2] === V.RELEASE_DATE && iOld > iNew && /^### (Added|Changed|Fixed)$/m.test(sect) &&
     JSON.stringify(vers) === JSON.stringify(['[' + V.VERSION + ']'].concat(V.PREVIOUS.map(function (p) { return '[' + p + ']'; }))),
-    'Unreleased trống rồi ' + (m ? m[1] + ' (' + m[2] + ')' : 'KHÔNG KHỚP') + '; mục phiên bản: ' + vers.join(',') + '; có ### Added: ' + (sect.indexOf('### Added') > 0));
+    'Unreleased trống rồi ' + (m ? m[1] + ' (' + m[2] + ')' : 'KHÔNG KHỚP') + '; mục phiên bản: ' + vers.join(',') + '; có Added/Changed/Fixed: ' + /^### (Added|Changed|Fixed)$/m.test(sect));
+  const m51 = /## \[0\.5\.1\] - [\d-]+\n([\s\S]*?)\n\n## \[0\.5\.0\]/.exec(cl);
+  add('53-fix', !!m51 && /^### Fixed\n[^#]*sidebar/i.test(m51[1]) && !/### Added/.test(m51[1]), 'mục lịch sử [0.5.1] có ### Fixed nhắc sidebar, không có Added: ' + !!m51);
 
   // 47. nhất quán phiên bản: namespace.js, README, CHANGELOG, hằng test
   const ns = /VERSION\s*=\s*'([^']+)'/.exec(H.read('js/core/namespace.js'));

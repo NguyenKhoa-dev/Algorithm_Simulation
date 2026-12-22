@@ -1,6 +1,6 @@
 # Mô phỏng thuật toán
 
-Phiên bản: 0.5.0 (xem [CHANGELOG.md](CHANGELOG.md))
+Phiên bản: 0.5.1 (xem [CHANGELOG.md](CHANGELOG.md))
 
 Web app mô phỏng từng bước hoạt động của các thuật toán, có giải thích tiếng Việt, tô sáng mã giả
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Giai đoạn hiện tại: nhóm **Sắp xếp**.

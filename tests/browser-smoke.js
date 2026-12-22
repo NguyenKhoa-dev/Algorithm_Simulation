@@ -7,6 +7,7 @@ const panel = require('./lib/panel-smoke');
 const batch1 = require('./lib/batch1-browser');
 const batch2 = require('./lib/batch2-browser');
 const batch3 = require('./lib/batch3-browser');
+const layout = require('./lib/layout-sidebar');
 
 // Lọc nhóm: --only=main,batch1,batch2,batch3,panel (mặc định chạy tất cả)
 const onlyArg = process.argv.filter(function (a) { return a.indexOf('--only=') === 0; })[0];
@@ -220,6 +221,7 @@ async function main() {
     if (want('batch1')) await batch1.run(B, check);
     if (want('batch2')) await batch2.run(B, check);
     if (want('batch3')) await batch3.run(B, check);
+    if (want('layout')) await layout.run(B, check);
     // ---- Panel "Tất cả các bước" (v0.2.0) trên trang mới ----
     if (want('panel')) await panel.run(B, check);
     B.close();

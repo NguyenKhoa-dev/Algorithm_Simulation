@@ -4,7 +4,7 @@ Web app mô phỏng từng bước hoạt động của các thuật toán, có 
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Dự án sẽ có nhiều nhóm thuật toán;
 **giai đoạn hiện tại chỉ làm nhóm Sắp xếp**.
 
-**Phiên bản hiện tại: 0.5.0** (Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting, Radix Sort;
+**Phiên bản hiện tại: 0.5.1** (Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting, Radix Sort;
 step "Đọc"; xem tất cả các bước). Đặc tả chi tiết của từng phiên bản nằm ở
 `docs/specs/`; CLAUDE.md chỉ tóm tắt. Khi CLAUDE.md và spec lệch nhau, spec mới nhất là nguồn sự thật về hành vi.
 
