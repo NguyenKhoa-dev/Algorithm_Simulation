@@ -9,6 +9,10 @@ const B1 = require('./lib/batch1-tests');
 const B1S = require('./lib/batch1-static');
 const B2 = require('./lib/batch2-tests');
 const B2S = require('./lib/batch2-static');
+const B3 = require('./lib/batch3-group');
+const B3A = require('./lib/batch3-algos');
+const B3E = require('./lib/batch3-examples');
+const B3S = require('./lib/batch3-static');
 const V = require('./lib/version');
 
 // Lọc nhóm: node tests/run-selftest.js --only=batch1,static (mặc định chạy tất cả)
@@ -18,7 +22,7 @@ const want = function (g) { return !only || only.indexOf(g) >= 0; };
 
 const results = [];
 const T = {
-  check: function (id, ok, evidence) { results.push({ id: id, ok: !!ok, evidence: evidence }); }
+  check: function (id, ok, evidence, warn) { results.push({ id: id, ok: !!ok, evidence: evidence, warn: !!warn }); }
 };
 
 function guard(name, fn, group) {
@@ -65,9 +69,14 @@ function guard(name, fn, group) {
     }
   }, '*');
 });
+guard('batch3', function () {
+  const e = H.load();
+  B3.run(T, e); B3A.metaTests(T, e); B3A.modelTests(T, e); B3A.ruleTests(T, e); B3E.run(T, e);
+}, 'batch3');
 guard('static', function () { Static.run().forEach(function (r) { results.push(r); }); });
 guard('static-batch1', function () { B1S.run().forEach(function (r) { results.push(r); }); });
 guard('static-batch2', function () { B2S.run().forEach(function (r) { results.push(r); }); }, 'batch2');
+guard('static-batch3', function () { B3S.run().forEach(function (r) { results.push(r); }); }, 'batch3');
 guard('static-v020', function () { V020.staticV020(function (id, ok, ev) { results.push({ id: id, ok: !!ok, evidence: ev }); }); });
 
 let fail = 0;

@@ -21,6 +21,7 @@
 .legend-swatch[data-token="swap"] { background: var(--bar-swap); }
 .legend-swatch[data-token="pivot"] { background: var(--bar-pivot); }
 .legend-swatch[data-token="sorted"] { background: var(--bar-sorted); }
+.legend-swatch[data-token="read"] { background: var(--bar-read); }
 .legend-swatch[data-token="range"] { background: var(--bar-default); opacity: var(--bar-range-dim); }
 
 /* ---------- 8. MÃ GIẢ, GIẢI THÍCH ---------- */

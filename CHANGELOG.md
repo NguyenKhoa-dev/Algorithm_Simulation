@@ -3,6 +3,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+### Added
+- Thuật toán Counting Sort (bản ổn định; mảng đếm và mảng tạm không hiển thị).
+- Thuật toán Radix Sort (LSD cơ số 10, 10 nhóm không hiển thị).
+- Loại bước "Đọc" cho nhóm Sắp xếp (màu riêng, legend "Đang đọc", bộ lọc "Đọc", Truy cập mảng +1).
+
 ## [0.4.0] - 2026-12-22
 ### Added
 - Thuật toán Merge Sort (top-down, chỉ chép nửa trái ra mảng tạm, ghi ngược bằng `set`).

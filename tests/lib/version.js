@@ -2,11 +2,13 @@
 /* Hằng duy nhất cho phiên bản đang kiểm thử. Khi phát hành bản mới chỉ cần sửa file này
    (mọi test khác so khớp với hằng này: namespace.js, README, CHANGELOG, badge, console, danh sách thuật toán, số ca selfTest). */
 module.exports = {
-  VERSION: '0.4.0',
+  VERSION: '0.5.0',
   RELEASE_DATE: '2026-12-22',
-  PREVIOUS: ['0.3.0', '0.2.0', '0.1.0'],
+  PREVIOUS: ['0.4.0', '0.3.0', '0.2.0', '0.1.0'],
   // Ngày phát hành của các bản đã qua (dùng cho kiểm tra lịch sử CHANGELOG)
-  HISTORY_DATES: { '0.3.0': '2026-12-22' },
-  ALGO_IDS: ['bubble-sort', 'quick-sort', 'cocktail-sort', 'selection-sort', 'insertion-sort', 'shell-sort', 'merge-sort', 'heap-sort'],
-  SELFTEST_CASES: 328
+  HISTORY_DATES: { '0.4.0': '2026-12-22', '0.3.0': '2026-12-22' },
+  ALGO_IDS: ['bubble-sort', 'quick-sort', 'cocktail-sort', 'selection-sort', 'insertion-sort', 'shell-sort', 'merge-sort', 'heap-sort', 'counting-sort', 'radix-sort'],
+  // Tám thuật toán cũ (trước đợt 3) và sáu thuật toán trước đợt 2, dùng cho kiểm tra lịch sử
+  ALGO_IDS_V040: ['bubble-sort', 'quick-sort', 'cocktail-sort', 'selection-sort', 'insertion-sort', 'shell-sort', 'merge-sort', 'heap-sort'],
+  SELFTEST_CASES: 410
 };

@@ -2,17 +2,14 @@
 /* Rà soát tĩnh và phát hành cho đợt 1 (spec v0.3.0 §10: R4, V, W). Trả về mảng { id, ok, evidence }. */
 const fs = require('fs');
 const path = require('path');
-const cp = require('child_process');
 const H = require('./harness');
 const V = require('./version');
+const Hist = require('./history');
 const E = require('./batch1-expected');
 
 const FILES = { 'cocktail-sort': 'cocktail', 'selection-sort': 'selection', 'insertion-sort': 'insertion', 'shell-sort': 'shell' };
 const NEW_FILES = E.NEW_IDS.map(function (id) { return 'js/algorithms/sorting/' + FILES[id] + '.js'; });
 
-function git(args) {
-  try { return cp.execFileSync('git', args, { cwd: H.ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; }
-}
 
 function run() {
   const res = [];
@@ -42,14 +39,13 @@ function run() {
   });
   add('V1', bad.length === 0, bad.join(' | ') || '4 file < 300 dòng (' + NEW_FILES.map(function (f) { return H.read(f).split('\n').length; }).join('/') + '), IIFE, không từ khóa cấm, không số phiên bản');
 
-  // V2: không sửa core (ngoài namespace.js), ui, renderers, categories so với HEAD (bản 0.2.0)
-  const st = git(['status', '--short']);
-  if (st === null) {
-    res.push({ id: 'V2', ok: true, warn: true, evidence: 'BỎ QUA: không chạy được git trong môi trường này' });
+  // V2 (lịch sử bằng git): bản 0.3.0 so với 0.2.0 không sửa core (ngoài namespace.js), ui, renderers, categories
+  const chg = Hist.changedBetween('0.2.0', '0.3.0');
+  if (chg === null) {
+    res.push({ id: 'V2', ok: true, warn: true, evidence: 'BỎ QUA (SKIP): không chạy được git hoặc thiếu commit ' + Hist.COMMITS['0.2.0'] + '/' + Hist.COMMITS['0.3.0'] });
   } else {
-    const changed = st.split('\n').filter(Boolean).map(function (l) { return l.slice(3).trim().replace(/^"|"$/g, ''); });
-    const viol = changed.filter(function (f) { return /^js\/(core|ui|renderers|categories)\//.test(f) && f !== 'js/core/namespace.js'; });
-    add('V2', viol.length === 0, viol.join(', ') || 'file đổi trong js/: ' + (changed.filter(function (f) { return /^js\//.test(f); }).join(', ') || 'không'));
+    const viol = Hist.forbiddenIn(chg);
+    add('V2', viol.length === 0, viol.join(', ') || 'bản 0.3.0 chỉ đổi js/: ' + chg.filter(function (f) { return /^js\//.test(f); }).join(', '));
   }
 
   // W1

@@ -1,6 +1,6 @@
 # Mô phỏng thuật toán
 
-Phiên bản: 0.4.0 (xem [CHANGELOG.md](CHANGELOG.md))
+Phiên bản: 0.5.0 (xem [CHANGELOG.md](CHANGELOG.md))
 
 Web app mô phỏng từng bước hoạt động của các thuật toán, có giải thích tiếng Việt, tô sáng mã giả
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Giai đoạn hiện tại: nhóm **Sắp xếp**.
@@ -28,6 +28,8 @@ Nhấp đúp `index.html` để mở bằng trình duyệt (Chrome, Edge, Firefo
 | Shell Sort (dãy Knuth 1, 4, 13, 40, 121) | O(n√n) | Không |
 | Merge Sort (top-down, mảng tạm không hiển thị) | O(n log n) | Có |
 | Heap Sort (max-heap) | O(n log n) | Không |
+| Counting Sort (bản ổn định, mảng đếm/mảng tạm không hiển thị) | O(n + k) | Có |
+| Radix Sort (LSD cơ số 10, 10 nhóm không hiển thị) | O(d·(n + k)) | Có |
 
 ## Phím tắt
 | Phím | Hành động |
@@ -48,7 +50,7 @@ css/            tokens, base, layout, views, controls, step-panel (nạp theo đ
 js/core/        namespace, utils, stats, registry, player (Player + Clock), selftest
 js/categories/  sorting.js, upcoming.js (nhóm "Sắp ra mắt")
 js/renderers/   array-bars.js
-js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js, merge.js, heap.js
+js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js, merge.js, heap.js, counting.js, radix.js
 js/ui/          view-utils, controls, sidebar, step-model, virtual-list, step-panel, single-view, compare-view
 js/app.js
 tests/          công cụ kiểm thử (QA)

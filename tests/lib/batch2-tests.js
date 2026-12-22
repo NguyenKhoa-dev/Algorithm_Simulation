@@ -48,7 +48,8 @@ function registerTests(T, env) {
     T.check(id === 'merge-sort' ? 'M1' : 'H1', bad.length === 0, bad.join('; ') || id + ': name/complexity/stable/inPlace/description/pseudocode(' + m.lines + ' dòng) nguyên văn');
   });
   const ids = AS.listByCategory('sorting').map(function (a) { return a.id; });
-  T.check('H11a', ids.slice(-2).join() === 'merge-sort,heap-sort', 'hai thuật toán cuối danh sách: ' + ids.slice(-2));
+  const iM = ids.indexOf('merge-sort');
+  T.check('H11a', iM >= 6 && ids[iM + 1] === 'heap-sort', 'merge-sort rồi heap-sort liền nhau, đứng sau 6 thuật toán đợt 1: ' + ids.join());
 }
 
 // M7 / H9 / H10 (ví dụ tay)

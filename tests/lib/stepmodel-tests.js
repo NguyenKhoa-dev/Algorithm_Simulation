@@ -16,7 +16,8 @@ function registryFilterTests(T, env) {
   const f = cat.stepFilters;
   const want = [['compare', 'So sánh', ['compare']], ['write', 'Hoán đổi / ghi', ['swap', 'set']],
     ['sorted', 'Đúng vị trí', ['markSorted', 'done']], ['partition', 'Pivot / đoạn', ['pivot', 'range']]];
-  T.check('K1', H.eq((f || []).map(function (x) { return [x.id, x.label, x.types]; }), want), JSON.stringify(f));
+  // 4 bộ lọc gốc của v0.2.0 giữ nguyên và đứng đầu; bộ lọc thêm về sau (vd 'read') kiểm ở nhóm batch3
+  T.check('K1', H.eq((f || []).slice(0, 4).map(function (x) { return [x.id, x.label, x.types]; }), want), JSON.stringify(f));
   const cnt = {};
   (f || []).forEach(function (x) { x.types.forEach(function (t) { cnt[t] = (cnt[t] || 0) + 1; }); });
   T.check('K2', cat.stepTypes.every(function (t) { return cnt[t] === 1; }) && Object.keys(cnt).length === cat.stepTypes.length,

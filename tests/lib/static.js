@@ -28,11 +28,8 @@ function grep(files, re) {
 
 const EXPECTED_ORDER = [
   'js/core/namespace.js', 'js/core/utils.js', 'js/core/stats.js', 'js/core/registry.js', 'js/core/player.js',
-  'js/core/selftest.js', 'js/categories/sorting.js', 'js/categories/upcoming.js', 'js/renderers/array-bars.js',
-  'js/algorithms/sorting/bubble.js', 'js/algorithms/sorting/quick.js', 'js/algorithms/sorting/cocktail.js',
-  'js/algorithms/sorting/selection.js', 'js/algorithms/sorting/insertion.js', 'js/algorithms/sorting/shell.js', 'js/algorithms/sorting/merge.js',
-  'js/algorithms/sorting/heap.js'
-];
+  'js/core/selftest.js', 'js/categories/sorting.js', 'js/categories/upcoming.js', 'js/renderers/array-bars.js'
+].concat(V.ALGO_IDS.map(function (id) { return 'js/algorithms/sorting/' + id.replace('-sort', '') + '.js'; }));
 const EXPECTED_UI = [
   'js/ui/view-utils.js', 'js/ui/controls.js', 'js/ui/sidebar.js', 'js/ui/step-model.js', 'js/ui/virtual-list.js',
   'js/ui/step-panel.js', 'js/ui/single-view.js', 'js/ui/compare-view.js', 'js/app.js'
@@ -86,7 +83,7 @@ function run() {
   const iLight = tok.search(/^html\.light\s*\{/m);
   const darkPart = iLight < 0 ? tok : tok.slice(0, iLight);
   const lightPart = iLight < 0 ? '' : tok.slice(iLight);
-  const names = ['--bar-default', '--bar-compare', '--bar-swap', '--bar-pivot', '--bar-sorted', '--bar-range-dim', '--bar-text'];
+  const names = ['--bar-default', '--bar-compare', '--bar-swap', '--bar-pivot', '--bar-sorted', '--bar-read', '--bar-range-dim', '--bar-text'];
   const lack = [];
   names.forEach(function (n) {
     if (darkPart.indexOf(n + ':') < 0) lack.push('dark:' + n);

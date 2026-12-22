@@ -13,12 +13,16 @@ Step là object thuần, chỉ chứa số/chuỗi/`null` hoặc mảng 2 số `
 | `compare` | `i`, `j` ∈ [0, n−1] | so sánh hai vị trí | `compare = [i, j]` (màu "Đang so sánh") |
 | `swap` | `i`, `j` ∈ [0, n−1], `i ≠ j` | hoán đổi hai phần tử | đổi `array[i]`↔`array[j]`; `swap = [i, j]`; pivot đi theo phần tử bị đổi |
 | `set` | `i` ∈ [0, n−1], `value` (số); **không có `j`** | ghi `value` vào ô đích `i` | `array[i] = value`; `swap = [i]` (màu "Hoán đổi / ghi") |
+| `read` | `i` ∈ [0, n−1]; **không có `j`, `value`, `range`** | đọc `a[i]` của mảng chính (đếm, lấy chữ số…), không so sánh, không ghi | `read = [i]` (màu "Đang đọc"); không đổi gì khác |
 | `pivot` | `i` ∈ [0, n−1] hoặc `null` | đặt/xóa pivot | `pivot = i` (bền) |
 | `markSorted` | **đúng một** trong `i` hoặc `range: [lo, hi]` (`lo ≤ hi`) | phần tử đã ở vị trí cuối cùng | bật `sorted[k]` (bền, không tắt); pivot nằm trong đó thì xóa |
 | `range` | `range: [lo, hi]` hoặc `null` | đoạn đang xét | `range = …` (bền, làm mờ ngoài đoạn); **luôn xóa pivot** |
 | `done` | (không) | kết thúc | `range = null`, `pivot = null`, `done = true` |
 
-- `compare`/`swap` là **tạm thời**: mọi step đều xóa `compare` và `swap` trước khi áp.
+- `compare`/`swap`/`read` là **tạm thời**: mọi step đều xóa `compare`, `swap` và `read` trước khi áp.
+- `read` (từ v0.5.0, `docs/specs/v0.5.0-buoc-doc.md`): chỉ cho pha đọc mảng chính mà không so sánh/ghi (Counting, Radix).
+  Mỗi lần đọc một ô là một step. Đọc mảng phụ (mảng đếm, bucket, mảng tạm) không có step (§5). Thuật toán có `compare`
+  thì không thêm `read` cho cùng lần đọc đó. Msg gợi ý: `Đọc a[{i}] = {v}: …` (nêu việc làm với giá trị, vd `đếm[{v}] tăng lên {c}`).
 - Vì `range` xóa pivot, thứ tự đúng là `range` → `pivot` (như Quick).
 - Thuật toán `run: function* (a)` sửa trực tiếp bản sao `a` song song với yield, sao cho áp tuần tự các step lên
   `initState(input)` ra đúng mảng thuật toán đang giữ. Tất định (không ngẫu nhiên). Không DOM, không hẹn giờ/async.
@@ -30,8 +34,8 @@ Step là object thuần, chỉ chứa số/chuỗi/`null` hoặc mảng 2 số `
 - Phải chạy với `n = 0` (selfTest có ca "rỗng"): khi đó chỉ yield `done`. `n = 1`: một `markSorted` rồi `done`.
 
 **Máy thực sự kiểm gì:**
-- `validateStep` (mỗi step): miền chỉ số, `swap` có `i ≠ j`, `set` có `value` kiểu number, `markSorted` có đúng
-  một trong `i`/`range`, `range` hợp lệ hoặc `null`; type lạ → lỗi. Không kiểm `line`, `msg`.
+- `validateStep` (mỗi step): miền chỉ số, `swap` có `i ≠ j`, `set` có `value` kiểu number, `read` có `i` hợp lệ và không có
+  `j`/`value`/`range`, `markSorted` có đúng một trong `i`/`range`, `range` hợp lệ hoặc `null`; type lạ → lỗi. Không kiểm `line`, `msg`.
 - `selftest.js`: `type ∈ stepTypes`, `msg` không rỗng, `line` trong phạm vi (hoặc `null` với `done`), step cuối là `done`
   và chỉ một `done`, tất định (chạy 2 lần `deepEqual`), không sửa input, tua/lùi nhất quán.
 - `verify` (state cuối): mảng = `input` sắp tăng dần, mọi `sorted` true, `done === true`.
@@ -43,6 +47,7 @@ Step là object thuần, chỉ chứa số/chuỗi/`null` hoặc mảng 2 số `
 | `compare` | +1 | | | +2 |
 | `swap` | | +1 | +2 | +4 |
 | `set` | | | +1 | +1 |
+| `read` | | | | +1 |
 | `pivot`, `markSorted`, `range`, `done` | | | | |
 
 Đây là quy ước của nhóm, không phải đếm bộ nhớ thật: đọc vào biến tạm (khóa, mảng phụ) không có step nên không tính;
@@ -115,5 +120,7 @@ Step là object thuần, chỉ chứa số/chuỗi/`null` hoặc mảng 2 số `
 2. **Đã chốt (Analyst, spec Merge §3):** `compare` dùng `i = k` (ô đích sắp được ghi) và `j = r` (vị trí thật của phần tử
    đầu nửa phải, chưa bị ghi đè vì luôn `k < r`); msg ghi rõ giá trị `L[p]` của mảng tạm. Không dùng vị trí gốc của
    phần tử nửa trái vì ô đó có thể đã bị ghi đè.
-3. Counting/Radix không so sánh: chấp nhận So sánh = 0 và chỉ có `set` (+ có thể `range`) không? Bước đếm/phân bucket
-   (đọc mảng, không ghi) có cần step riêng để người học thấy không (hiện không có type "đọc")?
+3. **Đã chốt (người dùng):** thêm step `read` cho pha đọc mảng (màu "Đang đọc", Truy cập +1, bộ lọc "Đọc"; xem §1, §2 và
+   `docs/specs/v0.5.0-buoc-doc.md`). Counting/Radix có So sánh = 0 là chấp nhận được.
+   ~~Counting/Radix không so sánh: chấp nhận So sánh = 0 và chỉ có `set` (+ có thể `range`) không? Bước đếm/phân bucket
+   (đọc mảng, không ghi) có cần step riêng để người học thấy không (hiện không có type "đọc")?~~

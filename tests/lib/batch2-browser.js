@@ -32,18 +32,18 @@ module.exports.run = async function (B, check) {
   const infos = B.logs.filter(function (l) { return l.type === 'info' && l.text === 'Mô phỏng thuật toán v' + V.VERSION; });
   const allInfo = B.logs.filter(function (l) { return l.type === 'info'; });
   const badge = await ev("document.getElementById('app-version').textContent");
-  check('P2', V.VERSION === '0.4.0' && badge === 'v0.4.0' && infos.length === 1 && allInfo.length === 1 && errCount().length === 0,
+  check('P2', badge === 'v' + V.VERSION && infos.length === 1 && allInfo.length === 1 && errCount().length === 0,
     'badge=' + badge + '; dòng info khớp x' + infos.length + ' (tổng info x' + allInfo.length + '); error/exception=' + errCount().length + ' ' + JSON.stringify(errCount()));
   const list = await ev("({ids:[...document.querySelectorAll('#algo-list [data-algo-id]')].map(e=>e.dataset.algoId),checked:[...document.querySelectorAll('#algo-list [data-algo-id]')].filter(e=>e.querySelector('input').checked).map(e=>e.dataset.algoId),count:document.getElementById('algo-count').textContent})");
   check('P5-ui', JSON.stringify(list.ids) === JSON.stringify(V.ALGO_IDS) && JSON.stringify(list.checked) === '["bubble-sort"]' && list.count === '1/6', 'danh sách=' + list.ids.join(',') + '; chọn sẵn=' + list.checked.join(',') + '; đếm=' + list.count);
   const st = await ev("AlgoSim.selfTest({verbose:false})");
-  check('P5-selftest', st.ok === true && st.algorithms === 8 && st.cases === V.SELFTEST_CASES, 'selfTest trong trình duyệt: ok=' + st.ok + ' algorithms=' + st.algorithms + ' cases=' + st.cases);
+  check('P5-selftest', st.ok === true && st.algorithms === V.ALGO_IDS.length && st.cases === V.SELFTEST_CASES, 'selfTest trong trình duyệt: ok=' + st.ok + ' algorithms=' + st.algorithms + ' cases=' + st.cases);
 
   // Chọn tất cả với 8 thuật toán: 6 đầu + thông báo giới hạn
   await click('#btn-select-all');
   await sleep(200);
   const sel = await ev("({checked:[...document.querySelectorAll('#algo-list [data-algo-id]')].filter(e=>e.querySelector('input').checked).map(e=>e.dataset.algoId),disabled:[...document.querySelectorAll('#algo-list [data-algo-id]')].filter(e=>e.querySelector('input').disabled).map(e=>e.dataset.algoId),count:document.getElementById('algo-count').textContent,note:getComputedStyle(document.getElementById('algo-limit-note')).display!=='none'})");
-  check('SEL', JSON.stringify(sel.checked) === JSON.stringify(V.ALGO_IDS.slice(0, 6)) && sel.disabled.join() === 'merge-sort,heap-sort' && sel.count === '6/6' && sel.note,
+  check('SEL', JSON.stringify(sel.checked) === JSON.stringify(V.ALGO_IDS.slice(0, 6)) && sel.disabled.join() === V.ALGO_IDS.slice(6).join() && sel.count === '6/6' && sel.note,
     'Chọn tất cả: chọn=' + sel.checked.join(',') + '; bị khóa=' + sel.disabled.join(',') + '; đếm=' + sel.count + '; thông báo giới hạn hiện=' + sel.note);
 
   // Xem đơn từng thuật toán mới

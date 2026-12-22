@@ -2,7 +2,7 @@
 (function (AS) {
   'use strict';
 
-  const TOKENS = ['default', 'compare', 'swap', 'pivot', 'sorted'];
+  const TOKENS = ['default', 'compare', 'read', 'swap', 'pivot', 'sorted'];
 
   // Đọc màu từ token (--bar-*); --bar-range-dim là số opacity
   function readColors() {
@@ -10,15 +10,17 @@
     const get = function (name) { return cs.getPropertyValue(name).trim(); };
     const c = { bg: get('--canvas-bg'), text: get('--bar-text'), accent: get('--accent') };
     TOKENS.forEach(function (t) { c[t] = get('--bar-' + t); });
+    if (!c.read) c.read = c.compare; // token thiếu thì dùng màu so sánh
     const dim = parseFloat(get('--bar-range-dim'));
     c.dim = isNaN(dim) ? 0.35 : dim;
     return c;
   }
 
-  // Màu cột k theo thứ tự ưu tiên: swap > compare > pivot > sorted > default
+  // Màu cột k theo thứ tự ưu tiên: swap > compare > read > pivot > sorted > default
   function barStatus(state, k) {
     if (state.swap.indexOf(k) >= 0) return 'swap';
     if (state.compare.indexOf(k) >= 0) return 'compare';
+    if (state.read.indexOf(k) >= 0) return 'read';
     if (state.pivot === k) return 'pivot';
     if (state.sorted[k]) return 'sorted';
     return 'default';

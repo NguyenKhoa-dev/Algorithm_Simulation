@@ -77,6 +77,7 @@
 .step-row-dot[data-type="compare"] { background: var(--bar-compare); border-radius: 50%; }
 .step-row-dot[data-type="swap"], .step-row-dot[data-type="set"] { background: var(--bar-swap); }
 .step-row-dot[data-type="pivot"] { background: var(--bar-pivot); transform: rotate(45deg); }
+.step-row-dot[data-type="read"] { background: var(--bar-read); border-radius: 0; width: 9px; height: 9px; clip-path: polygon(50% 0, 100% 100%, 0 100%); } /* tam giác: khác vuông, tròn, thoi */
 .step-row-dot[data-type="markSorted"], .step-row-dot[data-type="done"] { background: var(--bar-sorted); }
 
 /* Bước hiện tại: nền + thanh trái 4px + chữ đậm + mũi tên (không chỉ dựa vào màu) */

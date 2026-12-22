@@ -4,7 +4,8 @@ Web app mô phỏng từng bước hoạt động của các thuật toán, có 
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Dự án sẽ có nhiều nhóm thuật toán;
 **giai đoạn hiện tại chỉ làm nhóm Sắp xếp**.
 
-**Phiên bản hiện tại: 0.4.0** (Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap Sort; xem tất cả các bước). Đặc tả chi tiết của từng phiên bản nằm ở
+**Phiên bản hiện tại: 0.5.0** (Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting, Radix Sort;
+step "Đọc"; xem tất cả các bước). Đặc tả chi tiết của từng phiên bản nằm ở
 `docs/specs/`; CLAUDE.md chỉ tóm tắt. Khi CLAUDE.md và spec lệch nhau, spec mới nhất là nguồn sự thật về hành vi.
 
 ## Ràng buộc kỹ thuật (bắt buộc)
@@ -58,12 +59,13 @@ trong `js/categories/upcoming.js` → hiện tab "Sắp ra mắt".
 
 **Step:** trường chung `{ type, line, msg }` (`line` = dòng mã giả 1..n, riêng `done` có `line: null`;
 `msg` = giải thích tiếng Việt). Step chỉ chứa giá trị nguyên thủy, không giữ tham chiếu tới mảng dữ liệu.
-Nhóm Sắp xếp: `type ∈ compare | swap | set | pivot | markSorted | range | done`, kèm `i, j, value, range`
+Nhóm Sắp xếp: `type ∈ compare | swap | set | read | pivot | markSorted | range | done`, kèm `i, j, value, range`
 (`set`: `i` = chỉ số đích, `value` = giá trị ghi; `compare` của Insertion/Shell so khóa với `a[i]`, chỉ số `j` là ô trống).
 Không yield `swap` khi `i === j`; steps luôn kết thúc bằng đúng một `done` và mọi phần tử đã `markSorted`.
 
 **Bộ đếm nhóm Sắp xếp** (nhất quán cho mọi thuật toán): `compare` → So sánh +1, Truy cập +2;
-`swap` → Hoán đổi +1, Ghi +2, Truy cập +4; `set` → Ghi +1, Truy cập +1; các type khác 0.
+`swap` → Hoán đổi +1, Ghi +2, Truy cập +4; `set` → Ghi +1, Truy cập +1; `read` → Truy cập +1; các type khác 0.
+`read` chỉ có `i` (không `j/value/range`), dùng cho pha chỉ đọc mảng (Counting, Radix); state có `read: []`, màu `--bar-read`.
 
 **selfTest:** `AlgoSim.selfTest({ verbose })` chạy mọi thuật toán qua móc `test` của nhóm.
 Không tự chạy khi tải trang, trừ khi URL có `?selftest`.
@@ -81,7 +83,7 @@ js/core/        namespace.js (VERSION), utils.js, stats.js, registry.js, player.
 js/categories/  sorting.js, upcoming.js (nhóm "Sắp ra mắt")
 js/renderers/   array-bars.js
 js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js,
-                        merge.js, heap.js  (sắp tới: counting, radix)
+                        merge.js, heap.js, counting.js, radix.js
 js/ui/          view-utils.js, controls.js, sidebar.js, step-model.js (không DOM), virtual-list.js,
                 step-panel.js, single-view.js, compare-view.js
 js/app.js
@@ -119,6 +121,10 @@ Thêm nhóm = `js/categories/<nhóm>.js` + renderer + thư mục thuật toán. 
 - **v0.4.0 — Sắp xếp đợt 2:** Merge (top-down, chỉ chép nửa trái ra mảng tạm; mảng tạm không hiển thị, ghi ngược bằng
   `set`, bỏ `set` khi ô đích đã đúng giá trị), Heap (max-heap, xây kiểu Floyd, vun đống bằng vòng lặp).
   Chi tiết: `docs/specs/v0.4.0-merge-sort.md`, `docs/specs/v0.4.0-heap-sort.md`.
+- **v0.5.0 — Sắp xếp đợt 3 + step "Đọc":** step `read` cấp nhóm (legend "Đang đọc", bộ lọc "Đọc", chấm tam giác trong panel,
+  ưu tiên màu swap > compare > read > pivot > sorted). Counting (bản ổn định, k = max thực tế, mảng đếm/mảng tạm ẩn),
+  Radix (LSD cơ số 10, 10 nhóm, có `read` khi tìm max). Chi tiết: `docs/specs/v0.5.0-buoc-doc.md`,
+  `docs/specs/v0.5.0-counting-sort.md`, `docs/specs/v0.5.0-radix-sort.md`, `docs/design/v0.5.0-buoc-doc.md`.
 
 ## Quy ước code
 - Mỗi file **JS và CSS** < 300 dòng; hàm ngắn, tên rõ nghĩa (tiếng Anh), comment tiếng Việt.

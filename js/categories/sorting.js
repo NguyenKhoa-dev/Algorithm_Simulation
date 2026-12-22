@@ -76,14 +76,14 @@
   // ---------- State và applyStep ----------
   function initState(input) {
     return {
-      array: input.slice(), compare: [], swap: [], pivot: null, range: null,
+      array: input.slice(), compare: [], swap: [], read: [], pivot: null, range: null,
       sorted: input.map(function () { return false; }), done: false
     };
   }
 
   function cloneState(s) {
     return {
-      array: s.array.slice(), compare: s.compare.slice(), swap: s.swap.slice(), pivot: s.pivot,
+      array: s.array.slice(), compare: s.compare.slice(), swap: s.swap.slice(), read: s.read.slice(), pivot: s.pivot,
       range: s.range ? s.range.slice() : null, sorted: s.sorted.slice(), done: s.done
     };
   }
@@ -99,6 +99,7 @@
   function applyStep(state, step) {
     state.compare = [];
     state.swap = [];
+    state.read = [];
     switch (step.type) {
       case 'compare':
         state.compare = [step.i, step.j];
@@ -116,6 +117,9 @@
       case 'set':
         state.array[step.i] = step.value;
         state.swap = [step.i];
+        break;
+      case 'read':
+        state.read = [step.i];
         break;
       case 'pivot':
         state.pivot = step.i;
@@ -141,12 +145,13 @@
     { key: 'comparisons', label: 'So sánh', dom: 'compares', inc: { compare: 1 } },
     { key: 'swaps', label: 'Hoán đổi', dom: 'swaps', inc: { swap: 1 } },
     { key: 'writes', label: 'Ghi', dom: 'writes', inc: { swap: 2, set: 1 } },
-    { key: 'accesses', label: 'Truy cập mảng', dom: 'accesses', inc: { compare: 2, swap: 4, set: 1 } }
+    { key: 'accesses', label: 'Truy cập mảng', dom: 'accesses', inc: { compare: 2, swap: 4, set: 1, read: 1 } }
   ];
 
   const legend = [
     { key: 'default', label: 'Chưa sắp xếp' },
     { key: 'compare', label: 'Đang so sánh' },
+    { key: 'read', label: 'Đang đọc' },
     { key: 'swap', label: 'Hoán đổi / ghi' },
     { key: 'pivot', label: 'Pivot' },
     { key: 'range', label: 'Đoạn đang xét' },
@@ -203,6 +208,12 @@
         return validRange(step.range, n) ? null : 'markSorted: range không hợp lệ.';
       }
       case 'range': return (step.range === null || validRange(step.range, n)) ? null : 'range: không hợp lệ.';
+      case 'read':
+        if (!idx(step.i)) return 'read: i ngoài [0, n-1].';
+        if (step.j !== undefined || step.value !== undefined || step.range !== undefined) {
+          return 'read: không được có j, value hoặc range.';
+        }
+        return null;
       case 'done': return null;
       default: return 'type không hợp lệ.';
     }
@@ -221,13 +232,14 @@
     inputSchema: inputSchema, createInput: createInput, parseInput: parseInput,
     initState: initState, applyStep: applyStep, cloneState: cloneState,
     statKeys: statKeys, legend: legend,
-    stepTypes: ['compare', 'swap', 'set', 'pivot', 'markSorted', 'range', 'done'],
-    // Bộ lọc loại bước cho panel "Tất cả các bước" (phân hoạch 7 loại step)
+    stepTypes: ['compare', 'swap', 'set', 'pivot', 'markSorted', 'range', 'read', 'done'],
+    // Bộ lọc loại bước cho panel "Tất cả các bước" (phân hoạch 8 loại step)
     stepFilters: [
       { id: 'compare', label: 'So sánh', types: ['compare'] },
       { id: 'write', label: 'Hoán đổi / ghi', types: ['swap', 'set'] },
       { id: 'sorted', label: 'Đúng vị trí', types: ['markSorted', 'done'] },
-      { id: 'partition', label: 'Pivot / đoạn', types: ['pivot', 'range'] }
+      { id: 'partition', label: 'Pivot / đoạn', types: ['pivot', 'range'] },
+      { id: 'read', label: 'Đọc', types: ['read'] }
     ],
     test: { inputs: testInputs, validateStep: validateStep, verify: verify }
   });

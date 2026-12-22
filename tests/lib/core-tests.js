@@ -57,14 +57,14 @@ function statsTests(T, env) {
   const keys = cat.statKeys;
   const orderOk = H.eq(keys.map(function (k) { return k.key + '|' + k.label; }),
     ['comparisons|So sánh', 'swaps|Hoán đổi', 'writes|Ghi', 'accesses|Truy cập mảng']);
-  const table = { compare: [1, 0, 0, 2], swap: [0, 1, 2, 4], set: [0, 0, 1, 1], pivot: [0, 0, 0, 0], markSorted: [0, 0, 0, 0], range: [0, 0, 0, 0], done: [0, 0, 0, 0] };
+  const table = { compare: [1, 0, 0, 2], swap: [0, 1, 2, 4], set: [0, 0, 1, 1], pivot: [0, 0, 0, 0], markSorted: [0, 0, 0, 0], range: [0, 0, 0, 0], read: [0, 0, 0, 1], done: [0, 0, 0, 0] };
   const bad = [];
   Object.keys(table).forEach(function (t) {
     const c = AS.stats.create(keys);
     AS.stats.apply(c, keys, { type: t });
     if (!H.eq(Object.keys(c).map(function (k) { return c[k]; }), table[t])) bad.push(t + '=' + JSON.stringify(c));
   });
-  T.check('13', orderOk && bad.length === 0, orderOk ? (bad.join(';') || 'bảng tăng đúng cho 7 loại step') : 'sai thứ tự/nhãn statKeys');
+  T.check('13', orderOk && bad.length === 0, orderOk ? (bad.join(';') || 'bảng tăng đúng cho 8 loại step') : 'sai thứ tự/nhãn statKeys');
   const b = mkPlayer(AS, 'bubble-sort', X.BUBBLE_INPUT);
   const q = mkPlayer(AS, 'quick-sort', X.QUICK_INPUT);
   T.check('14', b.total === 21 && H.eq(b.getFinalStats(), X.BUBBLE_FINAL) && q.total === 29 && H.eq(q.getFinalStats(), X.QUICK_FINAL),

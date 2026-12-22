@@ -1,0 +1,33 @@
+'use strict';
+/* Kiểm tra lịch sử bằng git (chỉ đọc): các lần phát hành cũ có đóng băng các vùng cấm không.
+   Trả về null nếu không có git hoặc thiếu commit (test gọi sẽ ghi SKIP, không FAIL). */
+const cp = require('child_process');
+const H = require('./harness');
+
+const COMMITS = { '0.2.0': '64dae7e', '0.3.0': 'eac3324', '0.4.0': 'ad0b6ec' };
+
+function git(args) {
+  try { return cp.execFileSync('git', args, { cwd: H.ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; }
+}
+
+// Tên file đổi giữa hai bản phát hành; null nếu không đọc được git
+function changedBetween(fromVer, toVer) {
+  const out = git(['diff', '--name-only', COMMITS[fromVer], COMMITS[toVer]]);
+  return out === null ? null : out.split('\n').filter(Boolean);
+}
+
+// Dòng thêm/xóa của một file giữa hai bản phát hành
+function diffLines(fromVer, toVer, file) {
+  const out = git(['diff', COMMITS[fromVer], COMMITS[toVer], '--', file]);
+  if (out === null) return null;
+  const l = out.split('\n');
+  return {
+    added: l.filter(function (x) { return /^\+[^+]/.test(x); }).map(function (x) { return x.slice(1).trim(); }),
+    removed: l.filter(function (x) { return /^-[^-]/.test(x); })
+  };
+}
+
+const FORBIDDEN = /^js\/(core|ui|renderers|categories)\//;
+const forbiddenIn = function (files) { return files.filter(function (f) { return FORBIDDEN.test(f) && f !== 'js/core/namespace.js'; }); };
+
+module.exports = { COMMITS, git, changedBetween, diffLines, forbiddenIn };

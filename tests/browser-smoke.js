@@ -6,8 +6,9 @@ const V = require('./lib/version');
 const panel = require('./lib/panel-smoke');
 const batch1 = require('./lib/batch1-browser');
 const batch2 = require('./lib/batch2-browser');
+const batch3 = require('./lib/batch3-browser');
 
-// Lọc nhóm: --only=main,batch1,batch2,panel (mặc định chạy tất cả)
+// Lọc nhóm: --only=main,batch1,batch2,batch3,panel (mặc định chạy tất cả)
 const onlyArg = process.argv.filter(function (a) { return a.indexOf('--only=') === 0; })[0];
 const only = onlyArg ? onlyArg.slice(7).split(',') : null;
 const want = function (g) { return !only || only.indexOf(g) >= 0; };
@@ -49,7 +50,7 @@ async function main() {
     check('39', init.tabs[0] === 'sorting:true:false' && init.tabs.slice(1).every(function (t) { return /:false:true$/.test(t); }) && init.soonVisible.slice(1).every(Boolean) &&
       init.checked[0] === true && init.checked[1] === false && init.size === '30' && init.kind === 'random' && init.speed === '20' && init.single && !init.compare && !init.empty && init.title === 'Bubble Sort',
       JSON.stringify(init));
-    check('45a', init.explain === 'Sẵn sàng. Nhấn Phát (Space) để bắt đầu.' && init.pseudo === 10 && init.legend === 6, 'explain="' + init.explain + '", dòng mã giả=' + init.pseudo + ', legend=' + init.legend);
+    check('45a', init.explain === 'Sẵn sàng. Nhấn Phát (Space) để bắt đầu.' && init.pseudo === 10 && init.legend === 7, 'explain="' + init.explain + '", dòng mã giả=' + init.pseudo + ', legend=' + init.legend);
     const canvasInk = await ev(`(()=>{const c=document.getElementById('single-canvas');const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const s=new Set();for(let i=0;i<d.length;i+=4*50)s.add(d[i]+','+d[i+1]+','+d[i+2]);return {w:c.width,h:c.height,cssW:c.clientWidth,dpr:devicePixelRatio,colors:s.size}})()`);
     check('canvas', canvasInk.w > 100 && canvasInk.colors >= 2 && canvasInk.w === Math.round(canvasInk.cssW * canvasInk.dpr), JSON.stringify(canvasInk));
     // Token màu từ css/tokens.css: canvas phải vẽ đúng màu --bar-default theo từng theme
@@ -218,6 +219,7 @@ async function main() {
     }
     if (want('batch1')) await batch1.run(B, check);
     if (want('batch2')) await batch2.run(B, check);
+    if (want('batch3')) await batch3.run(B, check);
     // ---- Panel "Tất cả các bước" (v0.2.0) trên trang mới ----
     if (want('panel')) await panel.run(B, check);
     B.close();

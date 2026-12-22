@@ -28,6 +28,7 @@
   --bar-swap: #e8743b;      /* cam đỏ: hoán đổi / ghi giá trị */
   --bar-pivot: #cc79a7;     /* hồng tím: pivot */
   --bar-sorted: #2fbf8f;    /* lục lam: đã đúng vị trí */
+  --bar-read: #56b4e9;      /* xanh da trời (Okabe-Ito): đang đọc, không so sánh/ghi; ~7.7:1 trên --canvas-bg */
   --bar-range-dim: 0.35;    /* độ mờ (opacity 0-1) cho phần NGOÀI đoạn đang xử lý */
   --bar-text: #e8eaf6;      /* số trên cột (nếu vẽ) */
   --canvas-bg: #121631;
@@ -68,6 +69,7 @@ html.light {
   --bar-swap: #d55e00;
   --bar-pivot: #a8467f;
   --bar-sorted: #00806a;
+  --bar-read: #0072b2;      /* xanh dương đậm (Okabe-Ito): đang đọc; ~4.9:1 trên --canvas-bg */
   --bar-range-dim: 0.4;
   --bar-text: #1a1d33;
   --canvas-bg: #f8f9ff;
