@@ -5,8 +5,9 @@ const cdp = require('./lib/cdp');
 const V = require('./lib/version');
 const panel = require('./lib/panel-smoke');
 const batch1 = require('./lib/batch1-browser');
+const batch2 = require('./lib/batch2-browser');
 
-// Lọc nhóm: --only=main,batch1,panel (mặc định chạy tất cả)
+// Lọc nhóm: --only=main,batch1,batch2,panel (mặc định chạy tất cả)
 const onlyArg = process.argv.filter(function (a) { return a.indexOf('--only=') === 0; })[0];
 const only = onlyArg ? onlyArg.slice(7).split(',') : null;
 const want = function (g) { return !only || only.indexOf(g) >= 0; };
@@ -206,16 +207,17 @@ async function main() {
     await ev("document.activeElement.blur()");
     check('42e', f1 === true && f2 === false, 'Space khi focus nút Play: sau lần 1 phát=' + f1 + ', sau lần 2 phát=' + f2);
     const st2 = await ev("AlgoSim.selfTest({verbose:false})");
-    check('38b', st2.ok === true && st2.cases === 246, 'selfTest trong trình duyệt: ok=' + st2.ok + ' cases=' + st2.cases);
+    check('38b', st2.ok === true && st2.cases === V.SELFTEST_CASES, 'selfTest trong trình duyệt: ok=' + st2.ok + ' cases=' + st2.cases);
     const finalErrs = logs.filter(function (l) { return /error|exception/.test(l.type); });
     check('1-flow', finalErrs.length === 0, 'sau toàn bộ luồng thao tác: error/exception=' + finalErrs.length + ' ' + JSON.stringify(finalErrs));
     logs.length = 0;
     await send('Page.navigate', { url: 'file:///' + ROOT.replace(/\\/g, '/') + '/index.html?selftest' });
     await sleep(3500);
-    check('38c', logs.some(function (l) { return l.type === 'info' && /selfTest PASS: 6 thuật toán, 246 ca, 0 lỗi/.test(l.text); }) && logs.filter(function (l) { return l.type === 'error'; }).length === 0,
+    check('38c', logs.some(function (l) { return l.type === 'info' && new RegExp('selfTest PASS: ' + V.ALGO_IDS.length + ' thuật toán, ' + V.SELFTEST_CASES + ' ca, 0 lỗi').test(l.text); }) && logs.filter(function (l) { return l.type === 'error'; }).length === 0,
       '?selftest: ' + JSON.stringify(logs.map(function (l) { return l.type + ':' + String(l.text).slice(0, 70); })));
     }
     if (want('batch1')) await batch1.run(B, check);
+    if (want('batch2')) await batch2.run(B, check);
     // ---- Panel "Tất cả các bước" (v0.2.0) trên trang mới ----
     if (want('panel')) await panel.run(B, check);
     B.close();

@@ -23,7 +23,7 @@ function run() {
   const order = H.scriptOrder();
   const iQ = order.indexOf('js/algorithms/sorting/quick.js');
   const iU = order.indexOf('js/ui/view-utils.js');
-  add('R4', iQ >= 0 && H.eq(order.slice(iQ + 1, iQ + 5), NEW_FILES) && iQ + 5 === iU,
+  add('R4', iQ >= 0 && H.eq(order.slice(iQ + 1, iQ + 5), NEW_FILES) && iQ + 5 <= iU && order.slice(iQ + 5, iU).every(function (f) { return /^js\/algorithms\//.test(f); }),
     'sau quick.js: ' + order.slice(iQ + 1, iU + 1).join(' > '));
 
   // V1: ràng buộc từng file
@@ -55,32 +55,34 @@ function run() {
   // W1
   const ns = /AlgoSim\.VERSION\s*=\s*'([^']+)'|AS\.VERSION\s*=\s*'([^']+)'/.exec(H.read('js/core/namespace.js'));
   const ver = ns && (ns[1] || ns[2]);
-  add('W1', ver === '0.3.0' && V.VERSION === '0.3.0', 'namespace.js VERSION=' + ver + ', hằng test=' + V.VERSION);
+  add('W1', ver === V.VERSION, 'namespace.js VERSION=' + ver + ', hằng test=' + V.VERSION);
   // W2
   const hits = [];
+  const vre = new RegExp(V.VERSION.replace(/\./g, '\\.'));
   const walk = function (d) {
     fs.readdirSync(path.join(H.ROOT, d), { withFileTypes: true }).forEach(function (e) {
       const rel = d + '/' + e.name;
       if (e.isDirectory()) walk(rel);
-      else if (e.name.endsWith('.js') && /0\.3\.0/.test(H.read(rel))) hits.push(rel);
+      else if (e.name.endsWith('.js') && vre.test(H.read(rel))) hits.push(rel);
     });
   };
   walk('js');
-  add('W2', H.eq(hits, ['js/core/namespace.js']) && !/0\.3\.0/.test(html), '0.3.0 trong js/: ' + hits.join(',') + '; trong index.html: ' + /0\.3\.0/.test(html));
+  add('W2', H.eq(hits, ['js/core/namespace.js']) && !vre.test(html), V.VERSION + ' trong js/: ' + hits.join(',') + '; trong index.html: ' + vre.test(html));
   // W4
   const rd = H.read('README.md');
-  const must = ['Phiên bản: 0.3.0', 'Bubble Sort', 'Quick Sort', 'Cocktail Shaker Sort', 'Selection Sort', 'Insertion Sort', 'Shell Sort', 'cocktail.js', 'selection.js', 'insertion.js', 'shell.js',
+  const must = ['Phiên bản: ' + V.VERSION, 'Bubble Sort', 'Quick Sort', 'Cocktail Shaker Sort', 'Selection Sort', 'Insertion Sort', 'Shell Sort', 'cocktail.js', 'selection.js', 'insertion.js', 'shell.js',
     'CHANGELOG.md', 'Xem tất cả các bước', 'step-panel', 'step-model', 'virtual-list', 'stepFilters', 'Cách chạy', 'Tính năng', 'Thuật toán hiện có', 'Phím tắt',
     'Cấu trúc thư mục', 'Thêm thuật toán', 'Kiểm thử', 'node tests/run-selftest.js', 'index.html?selftest', 'AlgoSim.selfTest()', 'Semantic Versioning', '<script>'];
   const miss = must.filter(function (m) { return rd.indexOf(m) < 0; });
   add('W4', miss.length === 0, miss.length ? 'thiếu: ' + miss.join(', ') : 'README có đủ ' + must.length + ' chuỗi bắt buộc');
   // W5
   const cl = H.read('CHANGELOG.md');
-  const m = /## \[Unreleased\]\s*\n\s*\n## \[0\.3\.0\] - 2026-12-22\n### Added\n([\s\S]*?)\n## \[0\.2\.0\]/.exec(cl);
+  // Lịch sử: mục [0.3.0] (bản phát hành đợt 1) vẫn còn, chỉ có ### Added với 4 tên; không phụ thuộc bản hiện tại
+  const m = new RegExp('## \\[0\\.3\\.0\\] - ' + V.HISTORY_DATES['0.3.0'] + '\\n### Added\\n([\\s\\S]*?)\\n## \\[0\\.2\\.0\\]').exec(cl);
   const vers = (cl.match(/^## \[\d+\.\d+\.\d+\]/gm) || []).join(',');
   const names = ['Cocktail Shaker Sort', 'Selection Sort', 'Insertion Sort', 'Shell Sort'];
   const okNames = !!m && names.every(function (n) { return m[1].indexOf(n) >= 0; }) && !/###\s+(?!Added)/.test(m[1]);
-  add('W5', okNames && vers === '## [0.3.0],## [0.2.0],## [0.1.0]', 'Unreleased trống rồi 0.3.0 có Added: ' + !!m + '; đủ 4 tên, chỉ Added: ' + okNames + '; mục: ' + vers);
+  add('W5', okNames && vers.indexOf('## [0.3.0],## [0.2.0],## [0.1.0]') >= 0, 'mục lịch sử [0.3.0] có Added: ' + !!m + '; đủ 4 tên, chỉ Added: ' + okNames + '; mục: ' + vers);
   return res;
 }
 

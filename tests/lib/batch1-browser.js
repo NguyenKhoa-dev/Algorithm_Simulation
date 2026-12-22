@@ -29,10 +29,10 @@ module.exports.run = async function (B, check) {
   const errs = B.logs.filter(function (l) { return /error|exception/.test(l.type); });
   const infos = B.logs.filter(function (l) { return l.type === 'info' && l.text === 'Mô phỏng thuật toán v' + V.VERSION; });
   const badge = await ev("document.getElementById('app-version').textContent");
-  check('W3', V.VERSION === '0.3.0' && badge === 'v0.3.0' && infos.length === 1, 'badge=' + badge + ', dòng info khớp x' + infos.length);
+  check('W3', badge === 'v' + V.VERSION && infos.length === 1, 'badge=' + badge + ', dòng info khớp x' + infos.length);
   check('U6a', errs.length === 0, 'console error/exception khi tải: ' + errs.length + ' ' + JSON.stringify(errs));
   const list = await ev("({ids:[...document.querySelectorAll('#algo-list [data-algo-id]')].map(e=>e.dataset.algoId),checked:[...document.querySelectorAll('#algo-list [data-algo-id]')].filter(e=>e.querySelector('input').checked).map(e=>e.dataset.algoId)})");
-  check('U1', JSON.stringify(list.ids) === JSON.stringify(E.IDS) && JSON.stringify(list.checked) === '["bubble-sort"]', 'danh sách=' + list.ids.join(',') + '; chọn sẵn=' + list.checked.join(','));
+  check('U1', JSON.stringify(list.ids) === JSON.stringify(V.ALGO_IDS) && JSON.stringify(list.checked) === '["bubble-sort"]', 'danh sách=' + list.ids.join(',') + '; chọn sẵn=' + list.checked.join(','));
 
   // U2, U3, U6b: từng thuật toán mới ở xem đơn
   await manual(MANUAL);

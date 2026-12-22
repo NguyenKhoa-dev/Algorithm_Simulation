@@ -7,6 +7,9 @@ const Sort = require('./lib/sort-tests');
 const V020 = require('./lib/stepmodel-tests');
 const B1 = require('./lib/batch1-tests');
 const B1S = require('./lib/batch1-static');
+const B2 = require('./lib/batch2-tests');
+const B2S = require('./lib/batch2-static');
+const V = require('./lib/version');
 
 // Lọc nhóm: node tests/run-selftest.js --only=batch1,static (mặc định chạy tất cả)
 const onlyArg = process.argv.filter(function (a) { return a.indexOf('--only=') === 0; })[0];
@@ -37,7 +40,7 @@ function guard(name, fn, group) {
     }
     if (want('load')) {
       const r = env.AS.selfTest({ verbose: false });
-      T.check('36/' + (sc ? 'structuredClone' : 'JSON-fallback'), r.ok && r.cases === 246, 'ok=' + r.ok + ' cases=' + r.cases);
+      T.check('36/' + (sc ? 'structuredClone' : 'JSON-fallback'), r.ok && r.cases === V.SELFTEST_CASES, 'ok=' + r.ok + ' cases=' + r.cases);
     }
     if (!sc) {
       guard('registry', function () { Core.registryTests(T, H.load()); });
@@ -55,11 +58,16 @@ function guard(name, fn, group) {
         const e = H.load();
         B1.registerTests(T, e); B1.stepTests(T, e); B1.formulaTests(T, e); B1.msgTests(T, e); B1.invariantTests(T, e); B1.stabilityTests(T, e);
       }, 'batch1');
+      guard('batch2', function () {
+        const e = H.load();
+        B2.registerTests(T, e); B2.exampleTests(T, e); B2.edgeTests(T, e); B2.commonTests(T, e); B2.mergeInvariants(T, e); B2.heapInvariants(T, e); B2.playerTests(T, e);
+      }, 'batch2');
     }
   }, '*');
 });
 guard('static', function () { Static.run().forEach(function (r) { results.push(r); }); });
 guard('static-batch1', function () { B1S.run().forEach(function (r) { results.push(r); }); });
+guard('static-batch2', function () { B2S.run().forEach(function (r) { results.push(r); }); }, 'batch2');
 guard('static-v020', function () { V020.staticV020(function (id, ok, ev) { results.push({ id: id, ok: !!ok, evidence: ev }); }); });
 
 let fail = 0;

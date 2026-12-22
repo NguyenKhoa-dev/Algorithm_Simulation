@@ -3,6 +3,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+### Added
+- Thuật toán Merge Sort (top-down, chỉ chép nửa trái ra mảng tạm, ghi ngược bằng `set`).
+- Thuật toán Heap Sort (max-heap, xây heap kiểu Floyd, vun đống bằng vòng lặp).
+
 ## [0.3.0] - 2026-12-22
 ### Added
 - Thuật toán Cocktail Shaker Sort (hai chiều, dừng sớm, thu hẹp hai biên).

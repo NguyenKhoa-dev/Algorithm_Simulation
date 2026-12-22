@@ -79,8 +79,10 @@ Step là object thuần, chỉ chứa số/chuỗi/`null` hoặc mảng 2 số `
 - **`range`**: dùng khi thuật toán làm việc trên một đoạn liên tục (lượt, đoạn đệ quy, dãy con). Không có đoạn rõ thì
   không bắt buộc; có thể yield `range: null` để bỏ làm mờ.
 - **`pivot`**: chỉ dùng cho pivot thật (họ Quick). Không mượn để đánh dấu "nhỏ nhất hiện tại" hay phần tử khác.
-- **Mảng phụ** (temp của Merge, mảng đếm của Counting, bucket của Radix): state không có chỗ hiển thị; chưa có quy ước
-  chung → xem Câu hỏi mở. Spec thuật toán liên quan phải nêu rõ lựa chọn và chờ người dùng chốt.
+- **Mảng phụ** (temp của Merge, mảng đếm của Counting, bucket của Radix), người dùng đã chốt: **chỉ hiện mảng chính**.
+  Mảng phụ chỉ là biến cục bộ trong generator, không đưa vào state/step, không sửa `sorting.js`/renderer. Giá trị ghi
+  ngược vào mảng chính bằng `set`; `msg` nêu rõ nguồn (vd `Ghi 5 từ nửa trái (L[0], mảng tạm) vào a[1]`). Đọc mảng phụ
+  không có step nên không tính bộ đếm (§2). Mẫu áp dụng: `docs/specs/v0.4.0-merge-sort.md`.
 - Không thêm `type` mới hay sửa `sorting.js` trong spec thuật toán; nếu thật sự cần, nêu thành câu hỏi mở (đụng `stepFilters`, renderer).
 
 ## 6. Mẫu spec một thuật toán (`docs/specs/<tên>.md`, ~100–200 dòng)
@@ -108,8 +110,10 @@ Step là object thuần, chỉ chứa số/chuỗi/`null` hoặc mảng 2 số `
       thêm đúng một thẻ `<script>` trong nhóm algorithms của `index.html`; trang tải không lỗi console.
 
 ## 8. Câu hỏi mở (chung, cần người dùng chốt trước khi đặc tả Merge/Counting/Radix)
-1. Mảng phụ không hiển thị: chấp nhận chỉ hiện các `set` ghi ngược vào mảng chính (đơn giản, không đổi `sorting.js`)
-   hay mở rộng state/renderer để vẽ mảng phụ (đụng `sorting.js`, renderer, phải tăng phạm vi QA)?
-2. Merge: `compare` giữa hai phần tử đã chép ra mảng tạm dùng chỉ số nào (vị trí gốc trong mảng chính có thể đã bị ghi đè)?
+1. **Đã chốt (người dùng):** chỉ hiện mảng chính, ghi ngược bằng `set`, không đổi `sorting.js`/renderer (xem §5).
+   ~~Mảng phụ không hiển thị: chấp nhận chỉ hiện các `set` ghi ngược vào mảng chính hay mở rộng state/renderer để vẽ mảng phụ?~~
+2. **Đã chốt (Analyst, spec Merge §3):** `compare` dùng `i = k` (ô đích sắp được ghi) và `j = r` (vị trí thật của phần tử
+   đầu nửa phải, chưa bị ghi đè vì luôn `k < r`); msg ghi rõ giá trị `L[p]` của mảng tạm. Không dùng vị trí gốc của
+   phần tử nửa trái vì ô đó có thể đã bị ghi đè.
 3. Counting/Radix không so sánh: chấp nhận So sánh = 0 và chỉ có `set` (+ có thể `range`) không? Bước đếm/phân bucket
    (đọc mảng, không ghi) có cần step riêng để người học thấy không (hiện không có type "đọc")?

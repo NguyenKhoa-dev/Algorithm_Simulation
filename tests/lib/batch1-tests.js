@@ -11,7 +11,7 @@ const run = function (AS, id, input) { return AS.utils.collectSteps(AS.get(id), 
 function registerTests(T, env) {
   const AS = env.AS;
   const ids = AS.listByCategory('sorting').map(function (a) { return a.id; });
-  T.check('R1', H.eq(ids, E.IDS), 'listByCategory(sorting)=' + ids.join(','));
+  T.check('R1', H.eq(ids.slice(0, E.IDS.length), E.IDS), 'listByCategory(sorting) bắt đầu bằng 6 thuật toán đợt 1 đúng thứ tự: ' + ids.join(','));
   const bad = [];
   E.NEW_IDS.forEach(function (id) {
     const a = AS.get(id);

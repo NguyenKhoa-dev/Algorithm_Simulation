@@ -32,7 +32,7 @@ function registryTests(T, env) {
     H.eq(cats.map(function (c) { return c.enabled; }), [true, false, false, false]) &&
     H.eq(cats.slice(1).map(function (c) { return c.name + '/' + c.icon; }), ['Tìm kiếm/search', 'Đồ thị/network', 'Tìm đường/route']),
     JSON.stringify(cats.map(function (c) { return [c.id, c.enabled, c.name, c.icon]; })));
-  T.check('9', H.eq(AS.listByCategory('sorting').map(function (a) { return a.id; }), ['bubble-sort', 'quick-sort', 'cocktail-sort', 'selection-sort', 'insertion-sort', 'shell-sort']) &&
+  T.check('9', H.eq(AS.listByCategory('sorting').map(function (a) { return a.id; }), V.ALGO_IDS) &&
     AS.listByCategory('nope').length === 0, 'listByCategory(sorting)=' + AS.listByCategory('sorting').map(function (a) { return a.id; }));
   const dupA = AS.get('bubble-sort');
   const dupC = AS.getCategory('sorting');

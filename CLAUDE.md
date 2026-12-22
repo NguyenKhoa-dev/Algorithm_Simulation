@@ -4,7 +4,7 @@ Web app mô phỏng từng bước hoạt động của các thuật toán, có 
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Dự án sẽ có nhiều nhóm thuật toán;
 **giai đoạn hiện tại chỉ làm nhóm Sắp xếp**.
 
-**Phiên bản hiện tại: 0.3.0** (Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell Sort; xem tất cả các bước). Đặc tả chi tiết của từng phiên bản nằm ở
+**Phiên bản hiện tại: 0.4.0** (Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap Sort; xem tất cả các bước). Đặc tả chi tiết của từng phiên bản nằm ở
 `docs/specs/`; CLAUDE.md chỉ tóm tắt. Khi CLAUDE.md và spec lệch nhau, spec mới nhất là nguồn sự thật về hành vi.
 
 ## Ràng buộc kỹ thuật (bắt buộc)
@@ -80,8 +80,8 @@ css/step-panel.css  panel "Tất cả các bước" (trượt phải, thanh lọ
 js/core/        namespace.js (VERSION), utils.js, stats.js, registry.js, player.js (Player + Clock), selftest.js
 js/categories/  sorting.js, upcoming.js (nhóm "Sắp ra mắt")
 js/renderers/   array-bars.js
-js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js
-                        (sắp tới: merge, heap, counting, radix)
+js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js,
+                        merge.js, heap.js  (sắp tới: counting, radix)
 js/ui/          view-utils.js, controls.js, sidebar.js, step-model.js (không DOM), virtual-list.js,
                 step-panel.js, single-view.js, compare-view.js
 js/app.js
@@ -116,6 +116,9 @@ Thêm nhóm = `js/categories/<nhóm>.js` + renderer + thư mục thuật toán. 
 - **v0.3.0 — Sắp xếp đợt 1:** Cocktail Shaker (hai chiều, dừng sớm), Selection (chọn min, chỉ swap khi m ≠ i),
   Insertion (giữ khóa, dịch bằng step `set`), Shell (dãy Knuth, khởi tạo h < ⌊n/3⌋).
   Chi tiết: `docs/specs/v0.3.0-sap-xep-dot-1.md`.
+- **v0.4.0 — Sắp xếp đợt 2:** Merge (top-down, chỉ chép nửa trái ra mảng tạm; mảng tạm không hiển thị, ghi ngược bằng
+  `set`, bỏ `set` khi ô đích đã đúng giá trị), Heap (max-heap, xây kiểu Floyd, vun đống bằng vòng lặp).
+  Chi tiết: `docs/specs/v0.4.0-merge-sort.md`, `docs/specs/v0.4.0-heap-sort.md`.
 
 ## Quy ước code
 - Mỗi file **JS và CSS** < 300 dòng; hàm ngắn, tên rõ nghĩa (tiếng Anh), comment tiếng Việt.

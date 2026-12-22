@@ -30,7 +30,8 @@ const EXPECTED_ORDER = [
   'js/core/namespace.js', 'js/core/utils.js', 'js/core/stats.js', 'js/core/registry.js', 'js/core/player.js',
   'js/core/selftest.js', 'js/categories/sorting.js', 'js/categories/upcoming.js', 'js/renderers/array-bars.js',
   'js/algorithms/sorting/bubble.js', 'js/algorithms/sorting/quick.js', 'js/algorithms/sorting/cocktail.js',
-  'js/algorithms/sorting/selection.js', 'js/algorithms/sorting/insertion.js', 'js/algorithms/sorting/shell.js'
+  'js/algorithms/sorting/selection.js', 'js/algorithms/sorting/insertion.js', 'js/algorithms/sorting/shell.js', 'js/algorithms/sorting/merge.js',
+  'js/algorithms/sorting/heap.js'
 ];
 const EXPECTED_UI = [
   'js/ui/view-utils.js', 'js/ui/controls.js', 'js/ui/sidebar.js', 'js/ui/step-model.js', 'js/ui/virtual-list.js',
