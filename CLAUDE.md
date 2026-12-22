@@ -209,7 +209,9 @@ Agent con bắt đầu **không có ngữ cảnh** cuộc trò chuyện. Mỗi l
 
 **Khi giao việc cho QA**, prompt phải có thêm:
 - **Danh sách thay đổi:** mọi file đã tạo/sửa/xóa trong lần này, lấy từ báo cáo của developer/designer
-  và các file bạn tự sửa (dự án chưa dùng git nên QA không tự tìm được).
+  và các file bạn tự sửa. Dự án dùng git (remote `origin`, nhánh `main`): đối chiếu thêm với
+  `git status` / `git diff --stat` để không sót file. QA cũng được dùng các lệnh git chỉ đọc
+  (`status`, `diff`, `log`) để tự kiểm, nhưng không commit/push.
 - **Vùng ảnh hưởng dự kiến:** tra theo bảng ảnh hưởng ở mục "Kiểm thử". QA được mở rộng nếu thấy thiếu,
   nhưng phải ghi lý do.
 - **Tiêu chí cần kiểm:** chỉ các mục trong spec thuộc thay đổi này, không phải toàn bộ spec.
