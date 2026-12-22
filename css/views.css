@@ -1,0 +1,98 @@
+/* ==========================================================================
+   views.css - vùng hiển thị chính: canvas + legend, mã giả, giải thích + lịch sử,
+   thẻ thông tin, bộ đếm, chế độ so sánh, trạng thái rỗng. Nạp thứ 4/5.
+   ========================================================================== */
+
+/* ---------- 7. CANVAS, LEGEND ---------- */
+.canvas-wrap {
+  position: relative; background: var(--canvas-bg);
+  border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+#single-canvas-wrap { height: clamp(220px, 42vh, 420px); }
+.compare-canvas-wrap { height: 150px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; font-size: 0.8125rem; color: var(--text-muted); }
+.legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+/* Ô màu legend: JS gán style.background = var(--bar-xxx) hoặc dùng data-token */
+.legend-swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border); }
+.legend-swatch[data-token="default"] { background: var(--bar-default); }
+.legend-swatch[data-token="compare"] { background: var(--bar-compare); }
+.legend-swatch[data-token="swap"] { background: var(--bar-swap); }
+.legend-swatch[data-token="pivot"] { background: var(--bar-pivot); }
+.legend-swatch[data-token="sorted"] { background: var(--bar-sorted); }
+.legend-swatch[data-token="range"] { background: var(--bar-default); opacity: var(--bar-range-dim); }
+
+/* ---------- 8. MÃ GIẢ, GIẢI THÍCH ---------- */
+.pseudo { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0; margin: 0; list-style: none; counter-reset: ln; }
+.pseudo-line {
+  counter-increment: ln; display: flex; gap: 0.75rem; padding: 0.2rem 0.9rem;
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: 0.8125rem;
+  border-left: 3px solid transparent; white-space: pre; overflow-x: auto;
+  transition: background var(--dur), border-color var(--dur);
+}
+.pseudo-line::before { content: counter(ln); min-width: 1.5rem; text-align: right; color: var(--text-muted); user-select: none; }
+/* JS bật is-active lên đúng dòng của step.line (chỉ 1 dòng tại một thời điểm) */
+.pseudo-line.is-active { background: var(--code-active-bg); border-left-color: var(--code-active-bar); font-weight: 600; }
+
+.explain-now {
+  font-size: 1.0625rem; font-weight: 500; line-height: 1.5; padding: 0.9rem 1rem;
+  border-left: 4px solid var(--accent); background: var(--surface-2); border-radius: var(--radius-sm);
+  min-height: 3.6rem;
+}
+.history { list-style: none; margin: 0; padding: 0; font-size: 0.8125rem; color: var(--text-muted); max-height: 11rem; overflow-y: auto; }
+.history li { padding: 0.25rem 0; border-bottom: 1px dashed var(--border); }
+.history li:first-child { color: var(--text); }
+.history .step-no { display: inline-block; min-width: 3rem; font-weight: 600; }
+
+/* ---------- 9. THẺ THÔNG TIN, BỘ ĐẾM ---------- */
+.info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem 1rem; font-size: 0.875rem; }
+.info-grid dt { color: var(--text-muted); font-size: 0.75rem; }
+.info-grid dd { margin: 0; font-weight: 600; font-family: ui-monospace, Consolas, monospace; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+.stat { background: var(--surface-2); border-radius: var(--radius-sm); padding: 0.4rem 0.6rem; text-align: center; }
+.stat-label { display: block; font-size: 0.6875rem; color: var(--text-muted); }
+.stat-value { display: block; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- 10. CHẾ ĐỘ SO SÁNH ---------- */
+#compare-grid { display: grid; gap: 0.9rem; grid-template-columns: 1fr; }
+#compare-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+#compare-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+/* Mobile: luôn 1 cột */
+@media (max-width: 767px) { #compare-grid.cols-2, #compare-grid.cols-3 { grid-template-columns: 1fr; } }
+
+.compare-card { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; position: relative; }
+.compare-card.is-finished { border-color: var(--success); }
+
+/* Huy hiệu thứ hạng: hiện số + chữ, không chỉ dựa vào màu */
+.rank-badge {
+  display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.05rem 0.55rem;
+  border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.rank-badge[data-rank="1"] { background: #f5c542; color: #2a1f00; border-color: #f5c542; }
+.rank-badge[data-rank="2"] { background: #cfd5e6; color: #1b2033; border-color: #cfd5e6; }
+.rank-badge[data-rank="3"] { background: #d99a6c; color: #2a1500; border-color: #d99a6c; }
+
+.summary-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.summary-table th, .summary-table td { padding: 0.55rem 0.7rem; text-align: right; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.summary-table th:nth-child(-n+2), .summary-table td:nth-child(-n+2) { text-align: left; }
+.summary-table th button {
+  background: none; border: 0; color: var(--text-muted); font: inherit; font-weight: 600;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem; min-height: 32px;
+}
+.summary-table th button:hover { color: var(--text); }
+/* JS đặt aria-sort="ascending|descending" lên <th> đang sắp xếp */
+.summary-table th[aria-sort] button { color: var(--accent); }
+.summary-table th[aria-sort="ascending"] button::after { content: "▲"; font-size: 0.65rem; }
+.summary-table th[aria-sort="descending"] button::after { content: "▼"; font-size: 0.65rem; }
+.table-scroll { overflow-x: auto; }
+
+/* ---------- 11. TRẠNG THÁI RỖNG ---------- */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 50vh; text-align: center; padding: 2rem; color: var(--text-muted);
+  border: 2px dashed var(--border); border-radius: var(--radius);
+}

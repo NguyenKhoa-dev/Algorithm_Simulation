@@ -1,0 +1,89 @@
+/* ==========================================================================
+   base.css - nền tảng (body, focus, sr-only, reduced-motion) và thành phần dùng chung:
+   thẻ, panel, nút, ô nhập, slider, nhóm nút chọn. Nạp thứ 2/5.
+   ========================================================================== */
+
+/* ---------- 3. NỀN TẢNG ---------- */
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  transition: background var(--dur), color var(--dur);
+}
+.muted { color: var(--text-muted); }
+
+/* Focus rõ ràng cho mọi phần tử tương tác */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Chỉ dành cho trình đọc màn hình */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ---------- 4. THẺ / PANEL / NÚT ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.panel-title {
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 40px; min-width: 40px; padding: 0 0.85rem;
+  background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-weight: 500; font-size: 0.875rem; cursor: pointer;
+  transition: background var(--dur), border-color var(--dur), transform var(--dur);
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn-primary { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+.btn-ghost { background: transparent; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+
+/* Nút Play/Pause: class is-playing => hiện icon Pause, ẩn icon Play */
+#btn-play .icon-pause { display: none; }
+#btn-play.is-playing .icon-play { display: none; }
+#btn-play.is-playing .icon-pause { display: inline-block; }
+#btn-play { min-width: 52px; min-height: 48px; border-radius: 999px; }
+
+/* Ô nhập */
+.field {
+  width: 100%; background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 0.55rem 0.7rem; font-size: 0.875rem;
+}
+.field:focus-visible { outline-offset: 0; }
+.field.is-invalid { border-color: var(--danger); }
+.field-error { color: var(--danger); font-size: 0.8125rem; }
+
+/* Slider */
+input[type="range"] { accent-color: var(--accent); width: 100%; cursor: pointer; height: 24px; }
+
+/* Nhóm nút chọn (radio dạng viên thuốc) */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.seg label {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 40px; padding: 0.3rem 0.5rem; cursor: pointer;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 0.8125rem; transition: background var(--dur), border-color var(--dur);
+}
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg input:checked + span { font-weight: 600; }
+.seg label:has(input:checked) { background: var(--code-active-bg); border-color: var(--accent); }
+.seg label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }

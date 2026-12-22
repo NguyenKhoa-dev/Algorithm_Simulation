@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<!-- Chế độ màu: mặc định tối (không cần class). Thêm class "light" lên <html> để chuyển sáng. -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mô phỏng thuật toán</title>
+
+  <!-- Font + Tailwind + Lucide (CDN) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Map token CSS sang tên màu Tailwind (vd: bg-surface, text-muted, border-line)
+    tailwind.config = {
+      theme: { extend: {
+        colors: {
+          app: 'var(--bg)', surface: 'var(--surface)', surface2: 'var(--surface-2)',
+          line: 'var(--border)', ink: 'var(--text)', muted: 'var(--text-muted)', accent: 'var(--accent)'
+        },
+        fontFamily: { sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'] }
+      } }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/views.css">
+  <link rel="stylesheet" href="css/controls.css">
+  <link rel="stylesheet" href="css/step-panel.css">
+</head>
+<body class="min-h-screen">
+
+<!-- Thông báo cho trình đọc màn hình (JS ghi nội dung khi hoàn tất, lỗi...) -->
+<div id="sr-announcer" class="sr-only" aria-live="polite"></div>
+
+<!-- ======================= 1. HEADER ======================= -->
+<header class="sticky top-0 z-30 border-b border-line bg-surface">
+  <div class="flex items-center gap-3 px-3 sm:px-5 h-14">
+    <!-- Nút mở drawer sidebar (chỉ mobile/tablet) -->
+    <button id="btn-sidebar-open" class="btn btn-ghost lg:hidden" aria-label="Mở bảng cài đặt" aria-controls="sidebar" aria-expanded="false">
+      <i data-lucide="menu"></i>
+    </button>
+    <div id="app-logo" class="flex items-center gap-2">
+      <i data-lucide="workflow" class="text-accent"></i>
+      <h1 id="app-title" class="font-bold text-base sm:text-lg">Mô phỏng thuật toán</h1>
+      <span id="app-version" class="version-badge" title="Phiên bản ứng dụng">v0.0.0</span>
+    </div>
+    <div class="ml-auto">
+      <button id="btn-theme" class="btn btn-ghost" aria-label="Chuyển giao diện sáng/tối" title="Chuyển sáng/tối">
+        <i data-lucide="sun-moon"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab nhóm thuật toán: JS sinh từ registry bằng #tpl-category-tab -->
+  <nav class="px-3 sm:px-5 pb-2 overflow-x-auto" aria-label="Nhóm thuật toán">
+    <div id="category-tabs" class="flex gap-2" role="tablist"></div>
+  </nav>
+</header>
+
+<div class="flex">
+  <!-- Nền mờ khi drawer mở (JS bỏ class hidden khi mở) -->
+  <div id="sidebar-backdrop" class="hidden lg:hidden" aria-hidden="true"></div>
+
+  <!-- ======================= 2. SIDEBAR ======================= -->
+  <aside id="sidebar" class="lg:sticky lg:top-[96px] lg:self-start lg:h-[calc(100vh-96px)] lg:w-80 lg:shrink-0 overflow-y-auto p-4 space-y-5" aria-label="Cài đặt">
+    <div class="flex items-center justify-between lg:hidden">
+      <span class="font-semibold">Cài đặt</span>
+      <button id="btn-sidebar-close" class="btn btn-ghost" aria-label="Đóng bảng cài đặt"><i data-lucide="x"></i></button>
+    </div>
+
+    <!-- 2a. Dữ liệu đầu vào -->
+    <section aria-labelledby="h-input" class="space-y-3">
+      <h2 id="h-input" class="panel-title">Dữ liệu đầu vào</h2>
+
+      <div>
+        <label for="input-size" class="flex justify-between text-sm mb-1">
+          <span>Kích thước</span><output id="input-size-value" for="input-size" class="font-semibold">30</output>
+        </label>
+        <input id="input-size" type="range" min="5" max="200" step="1" value="30">
+      </div>
+
+      <fieldset id="input-kind-group" class="border-0 p-0 m-0">
+        <legend class="text-sm mb-1">Kiểu dữ liệu</legend>
+        <div class="seg">
+          <label><input type="radio" name="input-kind" id="input-kind-random" value="random" checked><span>Ngẫu nhiên</span></label>
+          <label><input type="radio" name="input-kind" id="input-kind-nearly" value="nearly-sorted"><span>Gần như đã sắp xếp</span></label>
+          <label><input type="radio" name="input-kind" id="input-kind-reversed" value="reversed"><span>Đảo ngược</span></label>
+          <label><input type="radio" name="input-kind" id="input-kind-duplicates" value="duplicates"><span>Nhiều giá trị trùng</span></label>
+        </div>
+      </fieldset>
+
+      <button id="btn-generate" class="btn btn-primary w-full"><i data-lucide="shuffle"></i>Tạo dữ liệu mới</button>
+
+      <div>
+        <label for="input-manual" class="text-sm block mb-1">Nhập tay (cách nhau bởi dấu phẩy hoặc khoảng trắng)</label>
+        <div class="flex gap-2">
+          <input id="input-manual" class="field" type="text" inputmode="numeric" placeholder="vd: 5, 3, 8, 1" aria-describedby="input-manual-error">
+          <button id="btn-apply-manual" class="btn">Áp dụng</button>
+        </div>
+        <!-- Lỗi nhập: JS bỏ "hidden", ghi nội dung, thêm class is-invalid cho #input-manual -->
+        <p id="input-manual-error" class="field-error mt-1 hidden" role="alert"></p>
+      </div>
+    </section>
+
+    <!-- 2b. Chọn thuật toán -->
+    <section aria-labelledby="h-algos" class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 id="h-algos" class="panel-title">Thuật toán <span id="algo-count" class="font-semibold">0/6</span></h2>
+        <div class="flex gap-1">
+          <button id="btn-select-all" class="btn btn-ghost !min-h-[32px] !px-2 text-xs">Chọn tất cả</button>
+          <button id="btn-select-none" class="btn btn-ghost !min-h-[32px] !px-2 text-xs">Bỏ chọn</button>
+        </div>
+      </div>
+      <!-- Giới hạn 6: JS bỏ "hidden" khi người dùng cố chọn quá 6 -->
+      <p id="algo-limit-note" class="text-xs hidden" style="color: var(--danger)" role="status">Chỉ chọn tối đa 6 thuật toán cùng lúc.</p>
+      <ul id="algo-list" class="space-y-2 list-none p-0 m-0"></ul>
+    </section>
+  </aside>
+
+  <!-- ======================= 3. VÙNG CHÍNH ======================= -->
+  <main id="main-area" class="flex-1 min-w-0 p-3 sm:p-5 space-y-4">
+
+    <!-- Công tắc chế độ xem (JS quyết định có dùng hay tự chuyển theo số thuật toán đã chọn) -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div id="view-mode" class="seg" role="group" aria-label="Chế độ xem" style="grid-template-columns: auto auto">
+        <label><input type="radio" name="view-mode" id="view-mode-single" value="single" checked><span>Xem đơn</span></label>
+        <label><input type="radio" name="view-mode" id="view-mode-compare" value="compare"><span>So sánh</span></label>
+      </div>
+      <!-- Legend: JS sinh từ category.legend bằng #tpl-legend-item -->
+      <div id="legend" class="legend" aria-label="Chú giải màu"></div>
+    </div>
+
+    <!-- 3a. Trạng thái rỗng (chưa chọn thuật toán) -->
+    <section id="empty-state" class="empty-state">
+      <i data-lucide="mouse-pointer-click" style="width:40px;height:40px"></i>
+      <p class="font-semibold text-ink">Chưa chọn thuật toán nào</p>
+      <p class="text-sm">Hãy tích chọn 1–6 thuật toán ở thanh bên để bắt đầu mô phỏng.</p>
+    </section>
+
+    <!-- 3b. XEM ĐƠN (JS thêm/bỏ class hidden) -->
+    <section id="single-view" class="hidden space-y-4" aria-label="Xem đơn một thuật toán">
+      <div class="flex flex-wrap items-baseline gap-3">
+        <h2 id="single-title" class="text-xl font-bold">Tên thuật toán</h2>
+        <span id="single-status" class="rank-badge">Sẵn sàng</span>
+      </div>
+
+      <div id="single-canvas-wrap" class="canvas-wrap">
+        <canvas id="single-canvas" role="img" aria-label="Biểu đồ cột mô phỏng thuật toán"></canvas>
+      </div>
+
+      <div id="single-stats" class="stats" aria-label="Bộ đếm">
+        <div class="stat"><span class="stat-label">So sánh</span><span class="stat-value" id="stat-compares" data-stat="compares">0</span></div>
+        <div class="stat"><span class="stat-label">Ghi</span><span class="stat-value" id="stat-writes" data-stat="writes">0</span></div>
+        <div class="stat"><span class="stat-label">Truy cập</span><span class="stat-value" id="stat-accesses" data-stat="accesses">0</span></div>
+        <div class="stat"><span class="stat-label">Bước</span><span class="stat-value" id="stat-steps" data-stat="steps">0</span></div>
+      </div>
+
+      <div class="grid gap-4 xl:grid-cols-2">
+        <div class="space-y-2 min-w-0">
+          <h3 class="panel-title">Mã giả</h3>
+          <!-- JS đổ <li class="pseudo-line"> từ #tpl-pseudo-line; bật is-active theo step.line -->
+          <ol id="pseudocode-list" class="pseudo" aria-label="Mã giả"></ol>
+        </div>
+        <div class="space-y-3 min-w-0">
+          <h3 class="panel-title">Bước hiện tại</h3>
+          <p id="explain-current" class="explain-now" aria-live="off">Nhấn Play để bắt đầu.</p>
+          <div class="history-head flex items-center justify-between">
+            <h3 class="panel-title">10 bước gần nhất</h3>
+            <!-- Mở #step-panel. JS đặt aria-expanded theo trạng thái panel. Nằm trong #single-view nên chỉ hiện ở xem đơn -->
+            <div class="tip">
+              <button id="btn-step-panel-open" class="btn btn-ghost btn-icon-sm" aria-label="Xem tất cả các bước" aria-controls="step-panel" aria-expanded="false" aria-describedby="step-panel-open-tip"><i data-lucide="maximize-2"></i></button>
+              <div id="step-panel-open-tip" class="tip-body" role="tooltip">Xem tất cả các bước</div>
+            </div>
+          </div>
+          <ol id="explain-history" class="history"></ol>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <h3 class="panel-title mb-2">Thông tin thuật toán</h3>
+        <dl class="info-grid">
+          <div><dt>Tốt nhất</dt><dd id="info-best">-</dd></div>
+          <div><dt>Trung bình</dt><dd id="info-avg">-</dd></div>
+          <div><dt>Xấu nhất</dt><dd id="info-worst">-</dd></div>
+          <div><dt>Bộ nhớ</dt><dd id="info-space">-</dd></div>
+          <div><dt>Ổn định</dt><dd id="info-stable">-</dd></div>
+          <div><dt>Tại chỗ</dt><dd id="info-inplace">-</dd></div>
+        </dl>
+        <p id="info-description" class="text-sm muted mt-3"></p>
+      </div>
+    </section>
+
+    <!-- 3c. SO SÁNH (JS thêm/bỏ class hidden) -->
+    <section id="compare-view" class="hidden space-y-4" aria-label="So sánh nhiều thuật toán">
+      <!-- JS đặt class cols-1 | cols-2 | cols-3 và đổ #tpl-compare-card -->
+      <div id="compare-grid" class="cols-2"></div>
+
+      <div class="card p-4">
+        <h3 class="panel-title mb-2">Bảng tổng kết</h3>
+        <div class="table-scroll">
+          <table id="summary-table" class="summary-table">
+            <thead>
+              <tr>
+                <th scope="col"><button data-sort-key="rank">Hạng</button></th>
+                <th scope="col"><button data-sort-key="name">Thuật toán</button></th>
+                <th scope="col"><button data-sort-key="compares">So sánh</button></th>
+                <th scope="col"><button data-sort-key="writes">Ghi</button></th>
+                <th scope="col"><button data-sort-key="accesses">Truy cập</button></th>
+                <th scope="col"><button data-sort-key="steps">Bước</button></th>
+              </tr>
+            </thead>
+            <tbody id="summary-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ======================= 4. THANH ĐIỀU KHIỂN CỐ ĐỊNH ======================= -->
+<!-- is-idle: chưa có thuật toán -> mờ + không bấm. Nút nào cần khoá thì gán thuộc tính disabled. -->
+<footer id="control-bar" class="is-idle" aria-label="Điều khiển mô phỏng">
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2 max-w-6xl mx-auto ctrl-active-only">
+    <div class="flex items-center gap-2">
+      <button id="btn-reset" class="btn" aria-label="Về đầu (R)" title="Reset (R)" disabled><i data-lucide="rotate-ccw"></i></button>
+      <button id="btn-prev" class="btn" aria-label="Lùi một bước (←)" title="Lùi (←)" disabled><i data-lucide="skip-back"></i></button>
+      <!-- JS bật/tắt class is-playing; cập nhật aria-label "Phát (Space)" / "Tạm dừng (Space)" -->
+      <button id="btn-play" class="btn btn-primary" aria-label="Phát (Space)" title="Phát / Tạm dừng (Space)" disabled>
+        <i data-lucide="play" class="icon-play"></i><i data-lucide="pause" class="icon-pause"></i>
+      </button>
+      <button id="btn-next" class="btn" aria-label="Tới một bước (→)" title="Tới (→)" disabled><i data-lucide="skip-forward"></i></button>
+    </div>
+
+    <div class="flex items-center gap-2 flex-1 min-w-[160px]">
+      <input id="input-timeline" type="range" min="0" max="0" step="1" value="0" aria-label="Dòng thời gian" disabled>
+      <span class="step-label">Bước <span id="step-current">0</span> / <span id="step-total">0</span></span>
+    </div>
+
+    <div class="speed-box">
+      <i data-lucide="gauge" class="shrink-0"></i>
+      <input id="input-speed" type="range" min="1" max="200" step="1" value="20" aria-label="Tốc độ (bước mỗi giây)">
+      <span class="speed-text whitespace-nowrap"><span id="speed-value">20</span> bước/s</span>
+    </div>
+
+    <div class="tip hidden sm:block">
+      <button id="btn-shortcuts" class="btn btn-ghost" aria-label="Phím tắt" aria-describedby="shortcut-hint"><i data-lucide="keyboard"></i></button>
+      <div id="shortcut-hint" class="tip-body" role="tooltip">
+        <kbd>Space</kbd> Phát/Tạm dừng<br><kbd>←</kbd> Lùi 1 bước<br><kbd>→</kbd> Tới 1 bước<br><kbd>R</kbd> Reset<br><kbd>L</kbd> Xem tất cả các bước (xem đơn)
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ======================= 4b. PANEL "TẤT CẢ CÁC BƯỚC" ======================= -->
+<!-- Đóng: aria-hidden="true", không có class is-open. Mở: bỏ aria-hidden, thêm is-open. Chỉ dùng ở xem đơn. -->
+<aside id="step-panel" role="dialog" aria-modal="false" aria-labelledby="step-panel-title" aria-hidden="true">
+  <header class="step-panel-head">
+    <h2 id="step-panel-title">Tất cả các bước</h2>
+    <span id="step-panel-count" class="step-panel-count" aria-live="off">(0 / 0)</span>
+    <button id="btn-step-panel-close" class="btn btn-ghost btn-icon-sm ml-auto" aria-label="Đóng danh sách bước"><i data-lucide="x"></i></button>
+  </header>
+
+  <div class="step-panel-tools">
+    <!-- JS sinh nút từ khai báo nhóm bằng #tpl-step-filter -->
+    <div id="step-panel-filters" class="seg step-filters" role="radiogroup" aria-label="Lọc theo loại bước"></div>
+    <label class="step-toggle" for="step-panel-show-future">
+      <input id="step-panel-show-future" type="checkbox"><span>Hiện cả bước chưa chạy</span>
+    </label>
+  </div>
+
+  <div class="step-panel-body">
+    <!-- Vùng cuộn cố định chiều cao -->
+    <div id="step-panel-viewport">
+      <div id="step-panel-spacer"><!-- JS đặt height = số dòng * --history-row-h -->
+        <!-- Lớp chứa dòng: JS đặt transform: translateY(px) và đổ #tpl-step-row -->
+        <div id="step-panel-rows" role="listbox" aria-label="Danh sách các bước"></div>
+      </div>
+    </div>
+    <button id="btn-step-panel-jump" class="btn btn-primary step-panel-jump" hidden><i data-lucide="locate-fixed"></i>Về bước hiện tại</button>
+    <div id="step-panel-empty" class="step-panel-empty" hidden>
+      <i data-lucide="filter-x" style="width:32px;height:32px"></i>
+      <p class="font-semibold">Không có bước nào khớp</p>
+      <p>Hãy chọn loại bước khác hoặc bật "Hiện cả bước chưa chạy".</p>
+    </div>
+  </div>
+</aside>
+
+<!-- ======================= 5. TEMPLATE ======================= -->
+<!-- Nút lọc của panel: JS đặt input.value = id loại lọc, input.name giữ "step-filter", điền nhãn; nút đang chọn: input.checked -->
+<template id="tpl-step-filter">
+  <label><input type="radio" name="step-filter" data-role="input" value=""><span data-role="label"></span></label>
+</template>
+
+<!-- Một dòng của danh sách cuộn ảo. JS điền data-step-index, data-type (loại step), số bước, msg; thêm is-current / is-future.
+     Bật aria-selected="true" + aria-current="step" cho dòng hiện tại; aria-posinset/aria-setsize theo vị trí trong danh sách đã lọc. -->
+<template id="tpl-step-row">
+  <button type="button" class="step-row" role="option" aria-selected="false" data-step-index="" data-type="">
+    <span class="step-row-dot" data-role="dot" data-type="" aria-hidden="true"></span>
+    <span class="step-row-no" data-role="no"></span>
+    <span class="step-row-msg" data-role="msg"></span>
+  </button>
+</template>
+
+<!-- Tab nhóm. Nhóm chưa làm: JS thêm class is-soon + aria-disabled="true" + bỏ hidden của [data-role=soon]. Nhóm đang chọn: is-active + aria-selected="true" -->
+<template id="tpl-category-tab">
+  <button class="cat-tab" role="tab" aria-selected="false" data-category-id="">
+    <i data-lucide="arrow-up-down" data-role="icon"></i>
+    <span data-role="label"></span>
+    <span class="soon-badge hidden" data-role="soon">Sắp ra mắt</span>
+  </button>
+</template>
+
+<!-- Mục thuật toán trong sidebar. Điền data-algo-id, tên, độ phức tạp (vd "O(n log n)") -->
+<template id="tpl-algo-item">
+  <li>
+    <label class="algo-item" data-algo-id="">
+      <input type="checkbox" data-role="checkbox">
+      <span class="flex-1">
+        <span class="block font-medium text-sm" data-role="name"></span>
+        <span class="block text-xs muted" data-role="complexity"></span>
+      </span>
+    </label>
+  </li>
+</template>
+
+<!-- Một ô legend. Đặt data-token = default|compare|swap|pivot|sorted|range trên [data-role=swatch] -->
+<template id="tpl-legend-item">
+  <span class="legend-item"><span class="legend-swatch" data-role="swatch" data-token=""></span><span data-role="label"></span></span>
+</template>
+
+<!-- Một dòng mã giả -->
+<template id="tpl-pseudo-line">
+  <li class="pseudo-line" data-line=""></li>
+</template>
+
+<!-- Khung thuật toán ở chế độ so sánh. Khi xong: thêm is-finished vào article, bỏ hidden của [data-role=rank] và đặt data-rank -->
+<template id="tpl-compare-card">
+  <article class="card compare-card" data-algo-id="">
+    <header class="flex items-center justify-between gap-2">
+      <h3 class="font-semibold text-sm" data-role="name"></h3>
+      <span class="rank-badge hidden" data-role="rank" data-rank=""></span>
+    </header>
+    <div class="canvas-wrap compare-canvas-wrap"><canvas data-role="canvas" role="img"></canvas></div>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">So sánh</span><span class="stat-value" data-stat="compares">0</span></div>
+      <div class="stat"><span class="stat-label">Ghi</span><span class="stat-value" data-stat="writes">0</span></div>
+      <div class="stat"><span class="stat-label">Truy cập</span><span class="stat-value" data-stat="accesses">0</span></div>
+      <div class="stat"><span class="stat-label">Bước</span><span class="stat-value" data-stat="steps">0</span></div>
+    </div>
+  </article>
+</template>
+
+<!-- Một dòng bảng tổng kết -->
+<template id="tpl-summary-row">
+  <tr data-algo-id="">
+    <td data-role="rank"></td>
+    <td data-role="name"></td>
+    <td data-role="compares"></td>
+    <td data-role="writes"></td>
+    <td data-role="accesses"></td>
+    <td data-role="steps"></td>
+  </tr>
+</template>
+
+<!-- Thứ tự bắt buộc, KHÔNG dùng ES module (phải chạy được qua file://): core -> categories -> renderers -> algorithms -> ui -> app -->
+<script src="js/core/namespace.js"></script>
+<script src="js/core/utils.js"></script>
+<script src="js/core/stats.js"></script>
+<script src="js/core/registry.js"></script>
+<script src="js/core/player.js"></script>
+<script src="js/core/selftest.js"></script>
+<script src="js/categories/sorting.js"></script>
+<script src="js/categories/upcoming.js"></script>
+<script src="js/renderers/array-bars.js"></script>
+<script src="js/algorithms/sorting/bubble.js"></script>
+<script src="js/algorithms/sorting/quick.js"></script>
+<script src="js/ui/view-utils.js"></script>
+<script src="js/ui/controls.js"></script>
+<script src="js/ui/sidebar.js"></script>
+<script src="js/ui/step-model.js"></script>
+<script src="js/ui/virtual-list.js"></script>
+<script src="js/ui/step-panel.js"></script>
+<script src="js/ui/single-view.js"></script>
+<script src="js/ui/compare-view.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

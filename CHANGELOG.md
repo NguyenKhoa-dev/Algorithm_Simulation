@@ -1,0 +1,23 @@
+# Changelog
+Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Định dạng theo Keep a Changelog, phiên bản theo Semantic Versioning.
+
+## [Unreleased]
+
+## [0.2.0] - 2026-12-22
+### Added
+- Xem tất cả các bước (chế độ xem đơn): nút phóng to cạnh "10 bước gần nhất" mở panel bên phải; cuộn ảo chịu được hàng chục nghìn bước; lọc theo loại bước; tùy chọn hiện cả bước chưa chạy; bấm một bước để tua tới bước đó; tự theo bước hiện tại kèm nút "Về bước hiện tại".
+- Phím tắt L (bật/tắt panel), Esc (đóng panel).
+- Trường tùy chọn `stepFilters` trong khai báo nhóm; nhóm Sắp xếp khai báo 4 bộ lọc: So sánh, Hoán đổi / ghi, Đúng vị trí, Pivot / đoạn.
+### Changed
+- Tách `css/style.css` thành 5 file `tokens`, `base`, `layout`, `views`, `controls` (mỗi file < 300 dòng); giao diện không đổi.
+- Thêm `css/step-panel.css` (nạp sau cùng) cho panel mới.
+### Fixed
+- Chế độ xem đơn bị cuộn ngang trên màn hình 375px (cột lưới chứa mã giả không co được).
+
+## [0.1.0] - 2026-12-22
+### Added
+- Khung dự án: core (registry, player, clock, stats, utils, selfTest), nhóm Sắp xếp, renderer cột.
+- Thuật toán Bubble Sort (dừng sớm) và Quick Sort (Lomuto, pivot giữa).
+- Xem đơn: mã giả tô sáng, giải thích tiếng Việt, lịch sử 10 bước, bộ đếm.
+- So sánh tối đa 6 thuật toán với đồng hồ chung, thứ hạng và bảng tổng kết.
+- Dữ liệu đầu vào 4 kiểu + nhập tay có kiểm tra; phím tắt Space, ←, →, R.

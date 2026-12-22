@@ -1,0 +1,79 @@
+/* ==========================================================================
+   Mô phỏng thuật toán - tokens.css
+   Chứa: design tokens dark (mặc định, :root) và light (html.light).
+   Chế độ màu: :root = DARK. Thêm class "light" lên <html> để chuyển sang sáng.
+   Nạp đầu tiên (1/5): tokens -> base -> layout -> views -> controls.
+   ========================================================================== */
+
+/* ---------- 1. DESIGN TOKENS: DARK (mặc định) ---------- */
+:root {
+  color-scheme: dark;
+
+  /* Nền / chữ / viền */
+  --bg: #0f1220;
+  --surface: #171b2e;
+  --surface-2: #1f2440;
+  --border: #2d3358;
+  --text: #e8eaf6;          /* tương phản trên --bg: ~14:1 */
+  --text-muted: #a5abd0;    /* ~7:1 trên --surface */
+  --accent: #7c9cff;        /* nút chính, focus; ~7:1 trên --bg */
+  --accent-contrast: #0b1020;
+  --danger: #ff8a80;
+  --success: #5fd6a4;
+
+  /* Màu cột canvas (renderer đọc bằng getComputedStyle) - bảng Okabe-Ito, an toàn cho mù màu.
+     Ngoài màu còn khác độ sáng: default tối nhất, compare sáng nhất. */
+  --bar-default: #5b6aa8;   /* xanh chàm xám: phần tử chưa xử lý */
+  --bar-compare: #f0e442;   /* vàng: đang so sánh */
+  --bar-swap: #e8743b;      /* cam đỏ: hoán đổi / ghi giá trị */
+  --bar-pivot: #cc79a7;     /* hồng tím: pivot */
+  --bar-sorted: #2fbf8f;    /* lục lam: đã đúng vị trí */
+  --bar-range-dim: 0.35;    /* độ mờ (opacity 0-1) cho phần NGOÀI đoạn đang xử lý */
+  --bar-text: #e8eaf6;      /* số trên cột (nếu vẽ) */
+  --canvas-bg: #121631;
+
+  /* Mã giả tô sáng */
+  --code-bg: #121631;
+  --code-active-bg: rgba(124, 156, 255, 0.2);
+  --code-active-bar: #7c9cff;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  --dur: 150ms;             /* mọi animation <= 200ms */
+
+  /* Panel "Tất cả các bước" - JS đọc --history-row-h bằng getComputedStyle */
+  --history-row-h: 36px;                      /* chiều cao CỐ ĐỊNH của một dòng (cuộn ảo) */
+  --step-panel-w: clamp(320px, 40vw, 380px);  /* bề rộng panel desktop/tablet */
+  --ctrl-h: 4.5rem;                           /* chiều cao thanh điều khiển 1 hàng; panel chừa chỗ này */
+  --step-future-opacity: 0.6;                 /* độ mờ dòng bước chưa chạy */
+}
+
+/* ---------- 2. TOKENS: LIGHT ---------- */
+html.light {
+  color-scheme: light;
+  --bg: #f4f5fb;
+  --surface: #ffffff;
+  --surface-2: #eceef8;
+  --border: #cdd1e6;
+  --text: #1a1d33;          /* ~15:1 */
+  --text-muted: #4c5273;    /* ~7:1 trên trắng */
+  --accent: #3d5afe;
+  --accent-contrast: #ffffff;
+  --danger: #b3261e;
+  --success: #0b7a55;
+
+  --bar-default: #8a95c7;
+  --bar-compare: #e0b400;
+  --bar-swap: #d55e00;
+  --bar-pivot: #a8467f;
+  --bar-sorted: #00806a;
+  --bar-range-dim: 0.4;
+  --bar-text: #1a1d33;
+  --canvas-bg: #f8f9ff;
+
+  --code-bg: #f8f9ff;
+  --code-active-bg: rgba(61, 90, 254, 0.14);
+  --code-active-bar: #3d5afe;
+  --shadow: 0 4px 18px rgba(30, 40, 90, 0.12);
+}

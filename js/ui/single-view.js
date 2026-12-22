@@ -1,0 +1,100 @@
+/* Chế độ xem đơn: canvas, bộ đếm, mã giả tô sáng, giải thích + lịch sử, thẻ thông tin. */
+(function (AS) {
+  'use strict';
+  const ui = (AS.ui = AS.ui || {});
+  const READY_MSG = 'Sẵn sàng. Nhấn Phát (Space) để bắt đầu.';
+  const HISTORY_SIZE = 10;
+
+  function yesNo(v) { return v ? 'Có' : 'Không'; }
+
+  // Dựng danh sách mã giả bằng template
+  function buildPseudocode(list, lines) {
+    const tpl = ui.$('tpl-pseudo-line').content.firstElementChild;
+    const items = [];
+    list.textContent = '';
+    lines.forEach(function (text, k) {
+      const li = tpl.cloneNode(true);
+      li.dataset.line = String(k + 1);
+      li.textContent = text;
+      list.appendChild(li);
+      items.push(li);
+    });
+    return items;
+  }
+
+  function fillInfo(algo) {
+    const $ = ui.$;
+    $('info-best').textContent = algo.complexity.best;
+    $('info-avg').textContent = algo.complexity.avg;
+    $('info-worst').textContent = algo.complexity.worst;
+    $('info-space').textContent = algo.complexity.space;
+    $('info-stable').textContent = yesNo(algo.stable);
+    $('info-inplace').textContent = yesNo(algo.inPlace);
+    $('info-description').textContent = algo.description;
+  }
+
+  function mount(cat, entry, clock) {
+    const $ = ui.$;
+    const algo = entry.algo;
+    const player = entry.player || null;
+    const statRefs = ui.buildStats($('single-stats'), cat.statKeys, 'stat-');
+    const lines = buildPseudocode($('pseudocode-list'), algo.pseudocode);
+    const history = $('explain-history');
+    const renderer = player ? AS.getRenderer(cat.renderer).create($('single-canvas')) : null;
+    let activeLine = null;
+
+    $('single-title').textContent = algo.name;
+    fillInfo(algo);
+    history.textContent = '';
+    if (!player) {
+      $('explain-current').textContent = entry.error;
+      $('single-status').textContent = 'Lỗi';
+      return { destroy: function () {}, resize: function () {} };
+    }
+
+    // Lịch sử: tối đa 10 step gần nhất, mới nhất ở trên, tính lại từ index
+    function renderHistory(steps) {
+      history.textContent = '';
+      const from = Math.max(0, player.index - HISTORY_SIZE);
+      for (let k = player.index - 1; k >= from; k--) {
+        const li = document.createElement('li');
+        const no = document.createElement('span');
+        no.className = 'step-no';
+        no.textContent = '#' + (k + 1);
+        li.appendChild(no);
+        li.appendChild(document.createTextNode(' ' + steps[k].msg));
+        history.appendChild(li);
+      }
+    }
+
+    function updateStatus() {
+      const s = clock.status();
+      const text = player.isEnd() && player.total > 0 ? 'Hoàn tất'
+        : s === 'playing' ? 'Đang chạy' : s === 'ready' ? 'Sẵn sàng' : 'Tạm dừng';
+      $('single-status').textContent = text;
+    }
+
+    function update() {
+      renderer.draw(player.getState());
+      ui.fillStats(statRefs, cat.statKeys, player);
+      const step = player.currentStep();
+      $('explain-current').textContent = step ? step.msg : READY_MSG;
+      if (activeLine) activeLine.classList.remove('is-active');
+      activeLine = (step && step.line) ? lines[step.line - 1] : null;
+      if (activeLine) activeLine.classList.add('is-active');
+      renderHistory(entry.steps);
+      updateStatus();
+    }
+
+    const offTick = clock.on('tick', update);
+    const offStatus = clock.on('status', updateStatus);
+    update();
+
+    return {
+      destroy: function () { offTick(); offStatus(); renderer.destroy(); },
+      resize: function () { renderer.resize(); }
+    };
+  }
+
+  ui.singleView = { mount: mount };
+})(window.AlgoSim);

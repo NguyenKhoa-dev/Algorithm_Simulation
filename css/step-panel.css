@@ -1,0 +1,99 @@
+/* ==========================================================================
+   step-panel.css - panel "Tất cả các bước": panel trượt từ phải, thanh lọc,
+   danh sách cuộn ảo, nút "Về bước hiện tại", trạng thái rỗng.
+   Nạp thứ 6/6 (sau controls.css): tokens -> base -> layout -> views -> controls -> step-panel.
+   Đặc tả: docs/design/ (tài liệu "xem tất cả các bước")
+   ========================================================================== */
+
+/* ---------- 13. NÚT MỞ PANEL (cạnh tiêu đề "10 bước gần nhất") ---------- */
+.btn-icon-sm { min-height: 32px; min-width: 32px; padding: 0; }
+.btn-icon-sm svg { width: 16px; height: 16px; }
+/* Tooltip của nút nằm cạnh phải => canh phải, không tràn khỏi khung */
+.history-head .tip .tip-body { white-space: nowrap; }
+/* Nút chỉ hiện ở chế độ xem đơn: nằm trong #single-view nên tự ẩn khi #single-view hidden.
+   Khi panel đang mở, nút ở trạng thái "đã nhấn" (JS đặt aria-expanded="true"). */
+#btn-step-panel-open[aria-expanded="true"] { border-color: var(--accent); background: var(--code-active-bg); }
+
+/* ---------- 14. PANEL ---------- */
+#step-panel {
+  position: fixed; top: 96px; right: 0; bottom: var(--ctrl-h); z-index: 25;
+  width: var(--step-panel-w); display: flex; flex-direction: column;
+  background: var(--surface); border-left: 1px solid var(--border); box-shadow: var(--shadow);
+  transform: translateX(100%); visibility: hidden;
+  transition: transform var(--dur) ease-out, visibility 0s linear var(--dur); /* ẩn khỏi Tab sau khi trượt xong */
+}
+#step-panel.is-open { transform: translateX(0); visibility: visible; transition-delay: 0s; }
+
+/* Desktop/tablet: vùng chính co lại để panel KHÔNG che canvas (ResizeObserver tự vẽ lại) */
+@media (min-width: 769px) {
+  #main-area { transition: margin-right var(--dur) ease-out; }
+  body:has(#step-panel.is-open) #main-area { margin-right: var(--step-panel-w); }
+}
+/* Mobile: toàn màn hình, nằm trên header + thanh điều khiển + drawer */
+@media (max-width: 768px) {
+  #step-panel {
+    top: 0; bottom: 0; width: 100%; z-index: 50; border-left: 0;
+    padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+.step-panel-head {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 0.75rem 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.step-panel-head h2 { font-size: 1rem; font-weight: 700; margin: 0; }
+.step-panel-count { font-size: 0.8125rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- 15. THANH LỌC ---------- */
+.step-panel-tools { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); display: grid; gap: 0.6rem; }
+/* Tái dùng .seg, nhưng số nút tuỳ nhóm -> xếp tự động, cho phép xuống dòng */
+.step-filters.seg { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.step-filters.seg label { min-height: 34px; padding: 0.2rem 0.7rem; border-radius: 999px; font-size: 0.75rem; }
+.step-toggle { display: flex; align-items: center; gap: 0.5rem; min-height: 32px; font-size: 0.8125rem; cursor: pointer; }
+.step-toggle input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.step-toggle:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- 16. DANH SÁCH CUỘN ẢO ---------- */
+.step-panel-body { position: relative; flex: 1; min-height: 0; }
+/* Vùng cuộn cố định chiều cao: JS đọc scrollTop + clientHeight để tính dòng cần vẽ */
+#step-panel-viewport { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* Phần tử đệm: JS đặt style.height = tổng số dòng * --history-row-h */
+#step-panel-spacer { position: relative; width: 100%; height: 0; }
+/* Lớp chứa dòng: JS đặt style.transform = translateY(<px>) */
+#step-panel-rows { position: absolute; top: 0; left: 0; right: 0; will-change: transform; margin: 0; padding: 0; }
+
+.step-row {
+  display: grid; grid-template-columns: 10px 3.25rem minmax(0, 1fr); align-items: center; gap: 0.4rem;
+  width: 100%; height: var(--history-row-h); padding: 0 0.9rem 0 0.7rem; text-align: left;
+  background: transparent; color: var(--text); border: 0; border-bottom: 1px dashed var(--border);
+  border-left: 4px solid transparent; font: inherit; font-size: 0.8125rem; cursor: pointer;
+  transition: background var(--dur);
+}
+.step-row:hover { background: var(--surface-2); }
+.step-row:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 0; }
+.step-row-no { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.step-row-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* một dòng, cắt bằng "…" */
+.step-row-dot { width: 8px; height: 8px; border-radius: 2px; background: var(--bar-default); }
+.step-row-dot[data-type="compare"] { background: var(--bar-compare); border-radius: 50%; }
+.step-row-dot[data-type="swap"], .step-row-dot[data-type="set"] { background: var(--bar-swap); }
+.step-row-dot[data-type="pivot"] { background: var(--bar-pivot); transform: rotate(45deg); }
+.step-row-dot[data-type="markSorted"], .step-row-dot[data-type="done"] { background: var(--bar-sorted); }
+
+/* Bước hiện tại: nền + thanh trái 4px + chữ đậm + mũi tên (không chỉ dựa vào màu) */
+.step-row.is-current { background: var(--code-active-bg); border-left-color: var(--code-active-bar); font-weight: 600; }
+.step-row.is-current .step-row-no { color: var(--text); }
+.step-row.is-current .step-row-no::after { content: " \25B8"; }
+/* Bước chưa chạy (chỉ có khi bật "Hiện cả bước chưa chạy") */
+.step-row.is-future { opacity: var(--step-future-opacity); font-style: italic; }
+
+/* ---------- 17. NÚT NỔI + TRẠNG THÁI RỖNG ---------- */
+.step-panel-jump {
+  position: absolute; left: 50%; bottom: 0.75rem; z-index: 2; transform: translateX(-50%);
+  box-shadow: var(--shadow); border-radius: 999px;
+}
+.step-panel-jump[hidden], .step-panel-empty[hidden] { display: none; }
+.step-panel-empty {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.4rem; padding: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.875rem; pointer-events: none;
+}
+.step-panel-empty .font-semibold { color: var(--text); }
