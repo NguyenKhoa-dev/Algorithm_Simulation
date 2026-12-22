@@ -145,7 +145,7 @@ module.exports.run = async function (B, check) {
   await click('btn-select-none'); await sleep(300);
   s = await S();
   check('21', cmpClosed && !s.open && s.exp === 'false', 'sang so sánh: đóng + nút ẩn=' + cmpClosed + '; bỏ chọn hết: open=' + s.open);
-  await click('btn-select-all'); await sleep(200);
+  await ev("(()=>{document.getElementById('btn-select-none').click();const b=document.querySelectorAll('#algo-list input');b[0].click();b[1].click()})()"); await sleep(200); // đúng Bubble + Quick (không chọn cả 6)
   await ev("document.querySelectorAll('#algo-list input')[1].click()"); await sleep(300); // còn Bubble
   await sleep(100); s = await S();
   check('11b', s.btnVis && s.exp === 'false' && !s.open, 'quay lại xem đơn: nút hiện=' + s.btnVis);

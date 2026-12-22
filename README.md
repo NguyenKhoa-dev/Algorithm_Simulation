@@ -1,6 +1,6 @@
 # Mô phỏng thuật toán
 
-Phiên bản: 0.2.0 (xem [CHANGELOG.md](CHANGELOG.md))
+Phiên bản: 0.3.0 (xem [CHANGELOG.md](CHANGELOG.md))
 
 Web app mô phỏng từng bước hoạt động của các thuật toán, có giải thích tiếng Việt, tô sáng mã giả
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Giai đoạn hiện tại: nhóm **Sắp xếp**.
@@ -22,6 +22,10 @@ Nhấp đúp `index.html` để mở bằng trình duyệt (Chrome, Edge, Firefo
 |---|---|---|
 | Bubble Sort (dừng sớm) | O(n²) | Có |
 | Quick Sort (Lomuto, pivot giữa) | O(n log n) | Không |
+| Cocktail Shaker Sort (hai chiều, dừng sớm) | O(n²) | Có |
+| Selection Sort | O(n²) | Không |
+| Insertion Sort (dịch bằng phép ghi) | O(n²) | Có |
+| Shell Sort (dãy Knuth 1, 4, 13, 40, 121) | O(n√n) | Không |
 
 ## Phím tắt
 | Phím | Hành động |
@@ -42,7 +46,7 @@ css/            tokens, base, layout, views, controls, step-panel (nạp theo đ
 js/core/        namespace, utils, stats, registry, player (Player + Clock), selftest
 js/categories/  sorting.js, upcoming.js (nhóm "Sắp ra mắt")
 js/renderers/   array-bars.js
-js/algorithms/sorting/  bubble.js, quick.js
+js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js
 js/ui/          view-utils, controls, sidebar, step-model, virtual-list, step-panel, single-view, compare-view
 js/app.js
 tests/          công cụ kiểm thử (QA)

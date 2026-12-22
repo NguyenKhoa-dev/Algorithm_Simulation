@@ -4,7 +4,7 @@ Web app mô phỏng từng bước hoạt động của các thuật toán, có 
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Dự án sẽ có nhiều nhóm thuật toán;
 **giai đoạn hiện tại chỉ làm nhóm Sắp xếp**.
 
-**Phiên bản hiện tại: 0.2.0** (Bubble Sort, Quick Sort; xem tất cả các bước). Đặc tả chi tiết của từng phiên bản nằm ở
+**Phiên bản hiện tại: 0.3.0** (Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell Sort; xem tất cả các bước). Đặc tả chi tiết của từng phiên bản nằm ở
 `docs/specs/`; CLAUDE.md chỉ tóm tắt. Khi CLAUDE.md và spec lệch nhau, spec mới nhất là nguồn sự thật về hành vi.
 
 ## Ràng buộc kỹ thuật (bắt buộc)
@@ -58,7 +58,8 @@ trong `js/categories/upcoming.js` → hiện tab "Sắp ra mắt".
 
 **Step:** trường chung `{ type, line, msg }` (`line` = dòng mã giả 1..n, riêng `done` có `line: null`;
 `msg` = giải thích tiếng Việt). Step chỉ chứa giá trị nguyên thủy, không giữ tham chiếu tới mảng dữ liệu.
-Nhóm Sắp xếp: `type ∈ compare | swap | set | pivot | markSorted | range | done`, kèm `i, j, value, range`.
+Nhóm Sắp xếp: `type ∈ compare | swap | set | pivot | markSorted | range | done`, kèm `i, j, value, range`
+(`set`: `i` = chỉ số đích, `value` = giá trị ghi; `compare` của Insertion/Shell so khóa với `a[i]`, chỉ số `j` là ô trống).
 Không yield `swap` khi `i === j`; steps luôn kết thúc bằng đúng một `done` và mọi phần tử đã `markSorted`.
 
 **Bộ đếm nhóm Sắp xếp** (nhất quán cho mọi thuật toán): `compare` → So sánh +1, Truy cập +2;
@@ -79,12 +80,13 @@ css/step-panel.css  panel "Tất cả các bước" (trượt phải, thanh lọ
 js/core/        namespace.js (VERSION), utils.js, stats.js, registry.js, player.js (Player + Clock), selftest.js
 js/categories/  sorting.js, upcoming.js (nhóm "Sắp ra mắt")
 js/renderers/   array-bars.js
-js/algorithms/sorting/  bubble.js, quick.js  (sắp tới: cocktail, selection, insertion, shell, merge, heap, counting, radix)
+js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js
+                        (sắp tới: merge, heap, counting, radix)
 js/ui/          view-utils.js, controls.js, sidebar.js, step-model.js (không DOM), virtual-list.js,
                 step-panel.js, single-view.js, compare-view.js
 js/app.js
 tests/          run-selftest.js, browser-smoke.js, lib/ (chỉ QA, không nhúng vào index.html)
-docs/specs/     đặc tả từ Analyst (theo phiên bản, vd v0.1.0-khung-du-an.md)
+docs/specs/     đặc tả từ Analyst (theo phiên bản, vd v0.1.0-khung-du-an.md; _quy-uoc-sap-xep.md = quy ước chung)
 docs/design/    đặc tả giao diện từ Designer
 docs/qa/        báo cáo kiểm thử từ QA
 ```
@@ -111,6 +113,9 @@ Thêm nhóm = `js/categories/<nhóm>.js` + renderer + thư mục thuật toán. 
   (desktop không che canvas, mobile toàn màn hình); danh sách cuộn ảo `#0..#N`, lọc theo `stepFilters`,
   mặc định chỉ hiện bước đã chạy (tùy chọn hiện bước tương lai), tự theo bước hiện tại khi phát,
   bấm/Enter để tua (pause + seek qua Clock), `Esc` đóng. Chi tiết: `docs/specs/v0.2.0-xem-tat-ca-buoc.md`.
+- **v0.3.0 — Sắp xếp đợt 1:** Cocktail Shaker (hai chiều, dừng sớm), Selection (chọn min, chỉ swap khi m ≠ i),
+  Insertion (giữ khóa, dịch bằng step `set`), Shell (dãy Knuth, khởi tạo h < ⌊n/3⌋).
+  Chi tiết: `docs/specs/v0.3.0-sap-xep-dot-1.md`.
 
 ## Quy ước code
 - Mỗi file **JS và CSS** < 300 dòng; hàm ngắn, tên rõ nghĩa (tiếng Anh), comment tiếng Việt.
@@ -197,6 +202,19 @@ một dòng hiển nhiên, cập nhật CLAUDE.md khi người dùng yêu cầu.
 
 Các bước độc lập với nhau thì chạy song song. Ví dụ: analyst đặc tả 3 thuật toán khác nhau cùng lúc,
 hoặc designer làm giao diện trong khi analyst viết spec thuật toán.
+
+### Giao việc cho analyst nhanh và gọn
+Phần tốn thời gian của analyst là **suy nghĩ**, không phải đọc file. Vì vậy:
+- **Mỗi thuật toán giao cho một analyst riêng, tất cả gọi song song trong cùng một lượt.** Mỗi agent ghi một file
+  `docs/specs/<phiên-bản>-<id-thuật-toán>.md`. Không gộp nhiều thuật toán vào một lần giao việc.
+  Phần chung của đợt phát hành (version, CHANGELOG, thứ tự `<script>`) do agent chính ghi trong prompt developer,
+  không bắt analyst nào gánh.
+- Chỉ rõ trong prompt các file cần đọc (thường là `docs/specs/_quy-uoc-sap-xep.md`, `js/categories/sorting.js`,
+  một thuật toán mẫu). Không bảo analyst "đọc spec cũ" hay "tìm hiểu dự án".
+- Mức suy nghĩ mặc định của analyst là `medium` (frontmatter `.claude/agents/analyst.md`). Chỉ truyền
+  `effort: "high"` khi giao việc khó thật sự: đánh giá kiến trúc, thêm nhóm mới, thuật toán có nhiều biến thể dễ sai.
+- `docs/specs/_quy-uoc-sap-xep.md` là file quy ước chung (step, bộ đếm, mẫu spec, tiêu chí nghiệm thu chung) do analyst
+  duy trì. Khi quy ước của nhóm Sắp xếp thay đổi, giao analyst cập nhật file này.
 
 ## Cách giao việc cho agent con
 Agent con bắt đầu **không có ngữ cảnh** cuộc trò chuyện. Mỗi lần giao việc, prompt phải có:

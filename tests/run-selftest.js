@@ -1,17 +1,25 @@
 'use strict';
-/* QA: chạy toàn bộ kiểm thử tự động. Dùng: node tests/run-selftest.js  (thoát mã 1 nếu có lỗi) */
+/* QA: chạy toàn bộ kiểm thử tự động. Dùng: node tests/run-selftest.js [--only=nhóm,...]  (thoát mã 1 nếu có lỗi) */
 const H = require('./lib/harness');
 const Static = require('./lib/static');
 const Core = require('./lib/core-tests');
 const Sort = require('./lib/sort-tests');
 const V020 = require('./lib/stepmodel-tests');
+const B1 = require('./lib/batch1-tests');
+const B1S = require('./lib/batch1-static');
+
+// Lọc nhóm: node tests/run-selftest.js --only=batch1,static (mặc định chạy tất cả)
+const onlyArg = process.argv.filter(function (a) { return a.indexOf('--only=') === 0; })[0];
+const only = onlyArg ? onlyArg.slice(7).split(',') : null;
+const want = function (g) { return !only || only.indexOf(g) >= 0; };
 
 const results = [];
 const T = {
   check: function (id, ok, evidence) { results.push({ id: id, ok: !!ok, evidence: evidence }); }
 };
 
-function guard(name, fn) {
+function guard(name, fn, group) {
+  if (group !== '*' && !want(group || name)) return;
   try { fn(); } catch (e) { T.check(name + '/EXCEPTION', false, e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : String(e)); }
 }
 
@@ -23,12 +31,14 @@ function guard(name, fn) {
       return ['window', 'console', 'performance', 'requestAnimationFrame', 'cancelAnimationFrame', 'structuredClone'].indexOf(k) < 0;
     });
     const winKeys = Object.keys(env.window);
-    if (!sc) {
+    if (!sc && want('load')) {
       T.check('3', winKeys.length === 1 && winKeys[0] === 'AlgoSim' && leaked.length === 0 && typeof env.sandbox.document === 'undefined',
         'nạp ' + env.files.length + ' file không lỗi; window keys=' + winKeys + '; global rò rỉ=' + (leaked.join(',') || 'không'));
     }
-    const r = env.AS.selfTest({ verbose: false });
-    T.check('36/' + (sc ? 'structuredClone' : 'JSON-fallback'), r.ok && r.cases === 82, 'ok=' + r.ok + ' cases=' + r.cases);
+    if (want('load')) {
+      const r = env.AS.selfTest({ verbose: false });
+      T.check('36/' + (sc ? 'structuredClone' : 'JSON-fallback'), r.ok && r.cases === 246, 'ok=' + r.ok + ' cases=' + r.cases);
+    }
     if (!sc) {
       guard('registry', function () { Core.registryTests(T, H.load()); });
       guard('stepFilters', function () { V020.registryFilterTests(T, H.load()); });
@@ -41,10 +51,15 @@ function guard(name, fn) {
       guard('algorithms', function () { Sort.algorithmTests(T, H.load()); });
       guard('examples', function () { Sort.exampleAndEdgeTests(T, H.load()); });
       guard('selfTest', function () { Sort.selfTestTests(T); });
+      guard('batch1', function () {
+        const e = H.load();
+        B1.registerTests(T, e); B1.stepTests(T, e); B1.formulaTests(T, e); B1.msgTests(T, e); B1.invariantTests(T, e); B1.stabilityTests(T, e);
+      }, 'batch1');
     }
-  });
+  }, '*');
 });
 guard('static', function () { Static.run().forEach(function (r) { results.push(r); }); });
+guard('static-batch1', function () { B1S.run().forEach(function (r) { results.push(r); }); });
 guard('static-v020', function () { V020.staticV020(function (id, ok, ev) { results.push({ id: id, ok: !!ok, evidence: ev }); }); });
 
 let fail = 0;

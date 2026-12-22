@@ -198,7 +198,7 @@ function selfTestTests(T) {
   const env = H.load();
   const AS = env.AS;
   const r = AS.selfTest({ verbose: false });
-  T.check('36', r.ok === true && r.algorithms === 2 && r.cases === 82 && r.failures.length === 0 && env.logs.length === 0,
+  T.check('36', r.ok === true && r.algorithms === 6 && r.cases === 246 && r.failures.length === 0 && env.logs.length === 0,
     'ok=' + r.ok + ' algorithms=' + r.algorithms + ' cases=' + r.cases + ' failures=' + r.failures.length + ' console calls=' + env.logs.length);
   // 37: thuật toán hỏng trong môi trường riêng
   const e2 = H.load();
@@ -211,7 +211,7 @@ function selfTestTests(T) {
     'ok=' + (r2 && r2.ok) + ', failures=' + (r2 ? r2.failures.length : 'n/a') + ', ném lỗi=' + threw);
   const e3 = H.load();
   e3.AS.selfTest({ verbose: true });
-  const pass = e3.logs.some(function (l) { return l.method === 'info' && /selfTest PASS: 2 thuật toán, 82 ca, 0 lỗi/.test(l.args[0]); }) &&
+  const pass = e3.logs.some(function (l) { return l.method === 'info' && /selfTest PASS: 6 thuật toán, 246 ca, 0 lỗi/.test(l.args[0]); }) &&
     e3.logs.some(function (l) { return l.method === 'table'; });
   T.check('38s', pass, 'verbose:true in dòng PASS + console.table (mô phỏng; kiểm tay #38 trên trình duyệt)');
 }

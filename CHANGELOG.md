@@ -3,6 +3,13 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+### Added
+- Thuật toán Cocktail Shaker Sort (hai chiều, dừng sớm, thu hẹp hai biên).
+- Thuật toán Selection Sort (chọn phần tử nhỏ nhất, chỉ hoán đổi khi cần).
+- Thuật toán Insertion Sort (giữ khóa, dịch phần tử bằng phép ghi).
+- Thuật toán Shell Sort (dãy khoảng cách Knuth 1, 4, 13, 40, 121).
+
 ## [0.2.0] - 2026-12-22
 ### Added
 - Xem tất cả các bước (chế độ xem đơn): nút phóng to cạnh "10 bước gần nhất" mở panel bên phải; cuộn ảo chịu được hàng chục nghìn bước; lọc theo loại bước; tùy chọn hiện cả bước chưa chạy; bấm một bước để tua tới bước đó; tự theo bước hiện tại kèm nút "Về bước hiện tại".

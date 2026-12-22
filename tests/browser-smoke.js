@@ -4,8 +4,15 @@
 const cdp = require('./lib/cdp');
 const V = require('./lib/version');
 const panel = require('./lib/panel-smoke');
+const batch1 = require('./lib/batch1-browser');
+
+// Lọc nhóm: --only=main,batch1,panel (mặc định chạy tất cả)
+const onlyArg = process.argv.filter(function (a) { return a.indexOf('--only=') === 0; })[0];
+const only = onlyArg ? onlyArg.slice(7).split(',') : null;
+const want = function (g) { return !only || only.indexOf(g) >= 0; };
 
 const ROOT = cdp.ROOT;
+const FIRST_TWO = "(()=>{document.getElementById('btn-select-none').click();const b=document.querySelectorAll('#algo-list input');b[0].click();b[1].click()})()";
 const sleep = cdp.sleep;
 const results = [];
 let chrome = '';
@@ -19,6 +26,7 @@ async function main() {
   const ev = B.ev;
   const key = B.key;
   try {
+    if (want('main')) {
     await B.navigate('');
     // ---- Tải trang ----
     const errs = logs.filter(function (l) { return l.type === 'error' || l.type === 'exception' || l.type === 'log-error'; });
@@ -127,7 +135,7 @@ async function main() {
     const noneAfterKey = await ev("document.getElementById('btn-play').classList.contains('is-playing')");
     check('40b', one.s !== 'none' && one.c === 'none' && none.e !== 'none' && none.s === 'none' && none.play && none.prev && none.next && none.reset && none.tl && none.sp && none.idle && noneAfterKey === false,
       'còn 1: ' + JSON.stringify(one) + '; bỏ hết: ' + JSON.stringify(none) + '; Space khi rỗng phát=' + noneAfterKey);
-    await ev("document.getElementById('btn-select-all').click()");
+    await ev(FIRST_TWO); // chọn lại đúng Bubble + Quick (danh sách có 6 thuật toán nên không dùng Chọn tất cả)
     await sleep(100);
 
     // ---- Nhập tay (#44, #43) ----
@@ -198,16 +206,18 @@ async function main() {
     await ev("document.activeElement.blur()");
     check('42e', f1 === true && f2 === false, 'Space khi focus nút Play: sau lần 1 phát=' + f1 + ', sau lần 2 phát=' + f2);
     const st2 = await ev("AlgoSim.selfTest({verbose:false})");
-    check('38b', st2.ok === true && st2.cases === 82, 'selfTest trong trình duyệt: ok=' + st2.ok + ' cases=' + st2.cases);
+    check('38b', st2.ok === true && st2.cases === 246, 'selfTest trong trình duyệt: ok=' + st2.ok + ' cases=' + st2.cases);
     const finalErrs = logs.filter(function (l) { return /error|exception/.test(l.type); });
     check('1-flow', finalErrs.length === 0, 'sau toàn bộ luồng thao tác: error/exception=' + finalErrs.length + ' ' + JSON.stringify(finalErrs));
     logs.length = 0;
     await send('Page.navigate', { url: 'file:///' + ROOT.replace(/\\/g, '/') + '/index.html?selftest' });
     await sleep(3500);
-    check('38c', logs.some(function (l) { return l.type === 'info' && /selfTest PASS: 2 thuật toán, 82 ca, 0 lỗi/.test(l.text); }) && logs.filter(function (l) { return l.type === 'error'; }).length === 0,
+    check('38c', logs.some(function (l) { return l.type === 'info' && /selfTest PASS: 6 thuật toán, 246 ca, 0 lỗi/.test(l.text); }) && logs.filter(function (l) { return l.type === 'error'; }).length === 0,
       '?selftest: ' + JSON.stringify(logs.map(function (l) { return l.type + ':' + String(l.text).slice(0, 70); })));
+    }
+    if (want('batch1')) await batch1.run(B, check);
     // ---- Panel "Tất cả các bước" (v0.2.0) trên trang mới ----
-    await panel.run(B, check);
+    if (want('panel')) await panel.run(B, check);
     B.close();
   } catch (e) {
     B.close();
