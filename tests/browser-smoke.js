@@ -9,6 +9,7 @@ const batch2 = require('./lib/batch2-browser');
 const batch3 = require('./lib/batch3-browser');
 const search = require('./lib/search-browser');
 const search2 = require('./lib/search2-browser');
+const search3 = require('./lib/search3-browser');
 const layout = require('./lib/layout-sidebar');
 
 // Lọc nhóm: --only=main,batch1,batch2,batch3,layout,search,panel (mặc định chạy tất cả)
@@ -223,7 +224,7 @@ async function main() {
     if (want('batch1')) await batch1.run(B, check);
     if (want('batch2')) await batch2.run(B, check);
     if (want('batch3')) await batch3.run(B, check);
-    if (want('search')) { await search.run(B, check); await search2.run(B, check); }
+    if (want('search')) { await search.run(B, check); await search2.run(B, check); await search3.run(B, check); }
     if (want('layout')) await layout.run(B, check);
     // ---- Panel "Tất cả các bước" (v0.2.0) trên trang mới ----
     if (want('panel')) await panel.run(B, check);

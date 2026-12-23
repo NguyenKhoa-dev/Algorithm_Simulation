@@ -1,6 +1,6 @@
 # Mô phỏng thuật toán
 
-Phiên bản: 0.7.0 (xem [CHANGELOG.md](CHANGELOG.md))
+Phiên bản: 0.8.0 (xem [CHANGELOG.md](CHANGELOG.md))
 
 Web app mô phỏng từng bước hoạt động của các thuật toán, có giải thích tiếng Việt, tô sáng mã giả
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Hiện có hai nhóm: **Sắp xếp** và **Tìm kiếm**.
@@ -39,6 +39,8 @@ Nhấp đúp `index.html` để mở bằng trình duyệt (Chrome, Edge, Firefo
 | Binary Search (bản lặp, đoạn đóng) | O(log n) | Có |
 | Jump Search (khối ⌊√n⌋, so phần tử cuối khối) | O(√n) | Có |
 | Interpolation Search (bản lặp, nội suy theo giá trị hai đầu) | O(log log n) trung bình, O(n) xấu nhất | Có |
+| Exponential Search (nhân đôi bound rồi tìm nhị phân trong đoạn) | O(log n) | Có |
+| Ternary Search (hai điểm chia ba đoạn, so mid2 khi cần) | O(log n) | Có |
 
 ## Phím tắt
 | Phím | Hành động |
@@ -60,7 +62,7 @@ js/core/        namespace, utils, stats, registry, player (Player + Clock), self
 js/categories/  sorting.js, searching.js, upcoming.js (nhóm "Sắp ra mắt")
 js/renderers/   array-bars.js, array-search.js
 js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js, merge.js, heap.js, counting.js, radix.js
-js/algorithms/searching/  linear.js, binary.js, jump.js, interpolation.js
+js/algorithms/searching/  linear.js, binary.js, jump.js, interpolation.js, exponential.js, ternary.js
 js/ui/          view-utils, controls, sidebar, step-model, virtual-list, step-panel, single-view, compare-view
 js/app.js
 tests/          công cụ kiểm thử (QA)

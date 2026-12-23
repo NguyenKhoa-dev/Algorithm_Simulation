@@ -3,6 +3,6 @@
   'use strict';
   var AS = (window.AlgoSim = window.AlgoSim || {});
   // NGUỒN DUY NHẤT của số phiên bản (semver). Khi tăng phiên bản: sửa ở đây + README.md + CHANGELOG.md
-  AS.VERSION = '0.7.0';
+  AS.VERSION = '0.8.0';
   AS.APP_NAME = 'Mô phỏng thuật toán';
 })();

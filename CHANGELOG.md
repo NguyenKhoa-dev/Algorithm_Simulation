@@ -3,6 +3,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-23
+### Added
+- Thuật toán Exponential Search (nhân đôi bound để khoanh đoạn chứa x, rồi tìm nhị phân; không so lại ô đã so).
+- Thuật toán Ternary Search (hai điểm mid1, mid2 chia vùng thành ba đoạn; chỉ so mid2 khi a[mid1] < x).
+
 ## [0.7.0] - 2026-12-23
 ### Added
 - Thuật toán Jump Search (khối ⌊√n⌋, so phần tử cuối khối rồi quét tuần tự trong khối).

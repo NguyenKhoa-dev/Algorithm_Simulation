@@ -3,6 +3,21 @@
    Gọi từ tests/browser-smoke.js nhóm search, sau search-browser. */
 const sleep = require('./cdp').sleep;
 const V = require('./version');
+const R1 = require('./search-ref');
+const R2 = require('./search2-ref');
+const R3 = require('./search3-ref');
+
+// Kết quả kỳ vọng của bảng tổng kết (mô hình tham chiếu): tên → [hạng, tổng bước, so sánh]
+function expectedRows(a, x) {
+  const refs = { 'linear-search': R1.linear, 'binary-search': R1.binary, 'jump-search': R2.jump, 'interpolation-search': R2.interp, 'exponential-search': R3.exponential, 'ternary-search': R3.ternary };
+  const rows = V.SEARCH_IDS.map(function (id) {
+    const st = refs[id](a, x);
+    return { name: id.split('-').map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(' '), total: st.length, cmp: st.filter(function (q) { return q.type === 'compare'; }).length };
+  });
+  rows.forEach(function (r) { r.rank = 1 + rows.filter(function (o) { return o.total < r.total; }).length; });
+  return rows;
+}
+const A10N = [2, 5, 9, 14, 20, 27, 33, 41, 48, 56];
 
 const A10 = '2 5 9 14 20 27 33 41 48 56';
 const U10 = '10 20 30 40 50 60 70 80 90 100';
@@ -26,11 +41,11 @@ module.exports.run = async function (B, check) {
   await B.navigate('');
   await click('#category-tabs [data-category-id="searching"]');
   await sleep(400);
-  // N1: danh sách có 4 thuật toán, 2 mới chọn được
+  // N1: danh sách có đủ thuật toán (V.SEARCH_IDS); chọn Jump, Interpolation thì chỉ hai ô đó được tick
   const list = await ev("[...document.querySelectorAll('#algo-list [data-algo-id]')].map(e=>e.dataset.algoId+'|'+e.textContent.replace(/\\s+/g,' ').trim().slice(0,40))");
   await pickAlgos(['jump-search', 'interpolation-search']);
   const sel = await ev("[...document.querySelectorAll('#algo-list [data-algo-id]')].map(e=>e.querySelector('input').checked).join()");
-  check('N1-list', list.map(function (s) { return s.split('|')[0]; }).join() === V.SEARCH_IDS.join() && /Jump Search/.test(list[2]) && /Interpolation Search/.test(list[3]) && sel === 'false,false,true,true', JSON.stringify([list, sel]));
+  check('N1-list', list.map(function (s) { return s.split('|')[0]; }).join() === V.SEARCH_IDS.join() && /Jump Search/.test(list[2]) && /Interpolation Search/.test(list[3]) && sel === V.SEARCH_IDS.map(function (id) { return id === 'jump-search' || id === 'interpolation-search'; }).join(), JSON.stringify([list, sel]));
 
   // N2: Jump xem đơn, ví dụ A (x = 41, 11 step)
   await manual(A10); await target('41');
@@ -77,7 +92,7 @@ module.exports.run = async function (B, check) {
   const closed = await ev("!document.getElementById('step-panel').classList.contains('is-open')");
   check('N4-panel', pn.open && pn.filters === 'all,compare,region,result' && pn.types === 'compare,done,found,range' && pn.rows >= 11 && /^compare(,compare)+$/.test(onlyCmp) && onlyCmp.split(',').length === 5 && jump === '6' && closed, JSON.stringify([pn, onlyCmp, jump, closed]));
 
-  // N5: so sánh cả 4 thuật toán, x = 41 (có) rồi x = 30 (không có)
+  // N5: so sánh mọi thuật toán Tìm kiếm, x = 41 (có) rồi x = 30 (không có)
   const play = async function () {
     await ev("(()=>{const s=document.getElementById('input-speed');s.value=200;s.dispatchEvent(new Event('input',{bubbles:true}))})()");
     await click('#btn-play'); await sleep(2200);
@@ -91,14 +106,15 @@ module.exports.run = async function (B, check) {
   await play();
   const t1 = await table();
   const by = {}; t1.rows.forEach(function (r) { const c = r.split('|'); by[c[1]] = c; });
-  const exp = { 'Binary Search': ['1', '6', '2', '2'], 'Interpolation Search': ['2', '8', '4', '4'], 'Jump Search': ['3', '11', '5', '5'], 'Linear Search': ['3', '11', '8', '8'] };
-  const okRows = Object.keys(exp).every(function (n) { const c = by[n]; return c && c[0] === exp[n][0] && c[2] === exp[n][1] && c[3] === exp[n][2] && c[4] === exp[n][3] && c[7] === 'a[7]'; });
-  check('N5-compare-found', t1.head === 'Hạng|Thuật toán|Tổng bước|So sánh|Truy cập mảng|Độ phức tạp TB|Cần mảng sắp xếp|Kết quả' && t1.rows.length === 4 && t1.canv === 4 && t1.show !== 'none' && okRows &&
-    by['Jump Search'][5] === 'O(√n)' && by['Interpolation Search'][5] === 'O(log log n)' && by['Jump Search'][6] === 'Có' && by['Interpolation Search'][6] === 'Có' && by['Linear Search'][6] === 'Không', JSON.stringify(t1));
+  const expRows = expectedRows(A10N, 41);
+  const okRows = expRows.every(function (e) { const c = by[e.name]; return c && c[0] === String(e.rank) && c[2] === String(e.total) && c[3] === String(e.cmp) && c[4] === String(e.cmp) && c[7] === 'a[7]'; });
+  check('N5-compare-found', t1.head === 'Hạng|Thuật toán|Tổng bước|So sánh|Truy cập mảng|Độ phức tạp TB|Cần mảng sắp xếp|Kết quả' && t1.rows.length === V.SEARCH_IDS.length && t1.canv === V.SEARCH_IDS.length && t1.show !== 'none' && okRows &&
+    by['Jump Search'][5] === 'O(√n)' && by['Interpolation Search'][5] === 'O(log log n)' && by['Jump Search'][6] === 'Có' && by['Interpolation Search'][6] === 'Có' && by['Linear Search'][6] === 'Không' && by['Exponential Search'][5] === 'O(log n)' && by['Ternary Search'][5] === 'O(log n)' && by['Exponential Search'][6] === 'Có' && by['Ternary Search'][6] === 'Có', JSON.stringify(t1));
   await target('30');
   await play();
   const t2 = await table();
-  check('N5-compare-notfound', t2.rows.length === 4 && t2.rows.every(function (r) { return r.split('|')[7] === 'Không tìm thấy'; }), JSON.stringify(t2.rows));
+  check('N5-compare-notfound', t2.rows.length === V.SEARCH_IDS.length && t2.rows.every(function (r) { return r.split('|')[7] === 'Không tìm thấy'; }) &&
+    expectedRows(A10N, 30).every(function (e) { const c = t2.rows.map(function (r) { return r.split('|'); }).filter(function (r) { return r[1] === e.name; })[0]; return c && c[0] === String(e.rank) && c[2] === String(e.total) && c[3] === String(e.cmp); }), JSON.stringify(t2.rows));
   await ev("document.querySelectorAll('#summary-table thead th button, #summary-table thead th')[7].click()");
-  check('N-console', errs().length === 0, 'sau luồng Jump/Interpolation: error/exception=' + errs().length + ' ' + JSON.stringify(errs()));
+  check('N-console', errs().length === 0, 'sau luồng Jump/Interpolation + so sánh 6 thuật toán: error/exception=' + errs().length + ' ' + JSON.stringify(errs()));
 };
