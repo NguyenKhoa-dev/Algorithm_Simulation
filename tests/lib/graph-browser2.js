@@ -35,7 +35,7 @@ module.exports.run = async function (B, check) {
     se.tAria === 'Chọn nhanh giá trị cần tìm' && se.tModes === 'Có trong mảng|Không có trong mảng' && se.desc === 'input-manual-hint input-manual-error' && se.canvasAria === so0.canvasAria && se.dt === 'Tốt nhất,Trung bình,Xấu nhất,Bộ nhớ,Cần mảng sắp xếp' &&
     se.stats === 'So sánh|Truy cập mảng|Bước', JSON.stringify(se));
   check('G15-switch', g.tabs === '0010' && se.tabs === '0100' && g2.tabs === '0010' && so2.tabs === '1000' && g2.opts && g2.optRows === 1 && g2.tb && g2.hint && g2.sizeLabel === 'Số đỉnh' && g2.mMode === 'text' && g2.tModes === 'Đỉnh 0|Ngẫu nhiên' &&
-    g2.filters === 'Tất cả|Thăm đỉnh|Hàng đợi / ngăn xếp|Xét cạnh' && so2.filters === so0.filters && !so2.opts && !so2.hint && so2.canvasAria === so0.canvasAria,
+    g2.filters === 'Tất cả|Thăm đỉnh|Hàng đợi / ngăn xếp|Xét cạnh|Chu trình / xung đột' && so2.filters === so0.filters && !so2.opts && !so2.hint && so2.canvasAria === so0.canvasAria,
     'chuyển Sắp xếp → Đồ thị → Sắp xếp → Tìm kiếm → Đồ thị → Sắp xếp: khối tùy chọn/gợi ý/target/legend/bộ lọc đổi đúng: ' + JSON.stringify([g.tabs, se.tabs, g2.filters, so2.filters]));
   // Công tắc về mặc định khi quay lại nhóm Đồ thị
   await go('graph');

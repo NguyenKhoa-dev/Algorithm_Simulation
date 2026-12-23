@@ -10,6 +10,7 @@
     const sizeEl = $('input-size');
     const manualEl = $('input-manual');
     const extras = ui.inputExtras.init(handlers); // khối giá trị cần tìm + tùy chọn
+    let options = {}; // giá trị tùy chọn hiện tại của nhóm (để làm mờ thuật toán không hợp)
     // Chữ gốc trong HTML, khôi phục khi nhóm không khai báo nhãn riêng
     const sizeLabel0 = $('input-size-label').textContent;
     const manualLabel0 = $('input-manual-label').textContent;
@@ -113,10 +114,20 @@
         return c.closest('[data-algo-id]').dataset.algoId;
       });
     }
+    // Thông báo tự bỏ chọn (rỗng = ẩn); đặt chữ sau khi hiện để vùng thông báo đọc được
+    function showDropNote(text) {
+      const el = $('algo-drop-note');
+      ui.show(el, !!text);
+      el.textContent = text || '';
+    }
+    function isAvailable(id) { return AS.unmetRequirement(AS.get(id), options) === null; }
     function syncLimit() {
       const boxes = Array.prototype.slice.call($('algo-list').querySelectorAll('input'));
       const count = boxes.filter(function (b) { return b.checked; }).length;
-      boxes.forEach(function (b) { b.disabled = !b.checked && count >= MAX_SELECT; });
+      boxes.forEach(function (b) {
+        const id = b.closest('[data-algo-id]').dataset.algoId;
+        b.disabled = !isAvailable(id) || (!b.checked && count >= MAX_SELECT);
+      });
       $('algo-count').textContent = count + '/' + MAX_SELECT;
       ui.show($('algo-limit-note'), count >= MAX_SELECT);
     }
@@ -129,7 +140,14 @@
         li.querySelector('[data-algo-id]').dataset.algoId = a.id;
         li.querySelector('[data-role=name]').textContent = a.name;
         li.querySelector('[data-role=complexity]').textContent = 'TB: ' + a.complexity.avg;
-        li.querySelector('[data-role=checkbox]').checked = selectedIds.indexOf(a.id) >= 0;
+        const reason = AS.unmetRequirement(a, options);
+        const label = li.querySelector('[data-algo-id]');
+        const hint = li.querySelector('[data-role=hint]');
+        label.classList.toggle('is-unavailable', !!reason);
+        if (reason) { label.setAttribute('aria-disabled', 'true'); label.title = reason; } else label.removeAttribute('aria-disabled');
+        hint.textContent = reason || '';
+        ui.show(hint, !!reason);
+        li.querySelector('[data-role=checkbox]').checked = !reason && selectedIds.indexOf(a.id) >= 0;
         list.appendChild(li);
       });
       syncLimit();
@@ -139,15 +157,17 @@
       handlers.onSelection(ids);
     }
     $('algo-list').addEventListener('change', function () {
+      showDropNote('');
       syncLimit();
       handlers.onSelection(checkedIds());
     });
     $('btn-select-all').addEventListener('click', function () {
-      const all = AS.listByCategory(cat.id).map(function (a) { return a.id; });
+      showDropNote('');
+      const all = AS.listByCategory(cat.id).map(function (a) { return a.id; }).filter(isAvailable);
       selectIds(all.slice(0, MAX_SELECT));
       if (all.length > MAX_SELECT) ui.show($('algo-limit-note'), true);
     });
-    $('btn-select-none').addEventListener('click', function () { selectIds([]); });
+    $('btn-select-none').addEventListener('click', function () { showDropNote(''); selectIds([]); });
 
     // ----- Drawer mobile -----
     const sidebar = $('sidebar');
@@ -162,9 +182,18 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drawer(false); });
     ui.show($('sidebar-backdrop'), false);
 
+    // Dựng lại danh sách sau khi đổi tùy chọn (mờ/bỏ mờ), kèm thông báo tự bỏ chọn nếu có
+    function refreshAlgos(selectedIds, opts, note) {
+      options = opts || {};
+      renderAlgos(selectedIds);
+      showDropNote(note);
+    }
+
     // Nạp nhóm mới vào thanh bên
     function setCategory(c, state) {
       cat = c;
+      options = state.options || {};
+      showDropNote('');
       const sc = c.inputSchema.size;
       sizeEl.min = String(sc.min);
       sizeEl.max = String(sc.max);
@@ -189,7 +218,7 @@
       ui.refreshIcons();
     }
 
-    return { setCategory: setCategory, showTarget: extras.showTarget };
+    return { setCategory: setCategory, showTarget: extras.showTarget, refreshAlgos: refreshAlgos };
   }
 
   ui.sidebar = { init: init };

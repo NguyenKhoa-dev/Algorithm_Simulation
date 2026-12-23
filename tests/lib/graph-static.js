@@ -7,10 +7,12 @@ const V = require('./version');
 const Hist = require('./history');
 
 const NEW_JS = ['js/categories/graph-data.js', 'js/categories/graph-msg.js', 'js/categories/graph-test.js', 'js/categories/graph.js',
-  'js/renderers/graph-nodes.js', 'js/renderers/graph-strip.js', 'js/algorithms/graph/bfs.js', 'js/algorithms/graph/dfs.js', 'js/ui/input-extras.js'];
+  'js/renderers/graph-nodes.js', 'js/renderers/graph-strip.js', 'js/algorithms/graph/bfs.js', 'js/algorithms/graph/dfs.js', 'js/ui/input-extras.js',
+  'js/categories/graph-gen.js', 'js/categories/graph-ref.js', 'js/categories/graph-cases.js', 'js/renderers/graph-layout.js', 'js/renderers/graph-style.js'].concat(
+  ['connected-components', 'cycle-detection', 'bipartite-check', 'topo-kahn', 'topo-dfs'].map(function (id) { return 'js/algorithms/graph/' + id + '.js'; }));
 const CHANGED_JS = ['js/app.js', 'js/categories/upcoming.js', 'js/core/registry.js', 'js/core/selftest.js', 'js/ui/compare-view.js', 'js/ui/sidebar.js', 'js/ui/single-view.js'];
 const CSS = ['css/layout.css', 'css/step-panel.css', 'css/tokens.css', 'css/views.css'];
-const ALGO = ['js/algorithms/graph/bfs.js', 'js/algorithms/graph/dfs.js'];
+const ALGO = ['js/algorithms/graph/bfs.js', 'js/algorithms/graph/dfs.js'].concat(['connected-components', 'cycle-detection', 'bipartite-check', 'topo-kahn', 'topo-dfs'].map(function (id) { return 'js/algorithms/graph/' + id + '.js'; }));
 
 const TOKENS = {
   dark: { 'graph-node-unvisited': '#7d86b8', 'graph-node-frontier': '#56b4e9', 'graph-node-current': '#f0e442', 'graph-node-finished': '#2fbf8f', 'graph-node-unreachable': '#e8743b', 'graph-node-text': '#e8eaf6',
@@ -40,7 +42,7 @@ function fileRules() {
     if (!/^\/\*.*[ăâêôơưđáàạảãéèẹẻẽíìịỉĩóòọỏõúùụủũýỳỵỷỹ]/.test(txt)) bad.push(f + ' comment đầu file không phải tiếng Việt');
     if (/\bwindow\.(?!AlgoSim)/.test(txt) && !/renderers/.test(f)) bad.push(f + ' đụng window khác AlgoSim');
   });
-  ALGO.concat(['js/categories/graph-data.js', 'js/categories/graph-msg.js', 'js/categories/graph-test.js', 'js/categories/graph.js']).forEach(function (f) {
+  ALGO.concat(['js/categories/graph-data.js', 'js/categories/graph-msg.js', 'js/categories/graph-test.js', 'js/categories/graph.js', 'js/categories/graph-gen.js', 'js/categories/graph-ref.js', 'js/categories/graph-cases.js']).forEach(function (f) {
     if (/\b(setTimeout|setInterval|Promise|async |await |document|getElementById|querySelector)\b/.test(H.read(f))) bad.push(f + ' dùng DOM/hẹn giờ/async');
   });
   return bad;
@@ -63,13 +65,15 @@ function run() {
   const order = H.scriptOrder();
   const cnt = NEW_JS.map(function (f) { return order.filter(function (o) { return o === f; }).length; });
   const at = function (f) { return order.indexOf(f); };
-  const ordOk = at('js/categories/searching.js') < at('js/categories/graph-data.js') && at('js/categories/graph-data.js') < at('js/categories/graph-msg.js') &&
-    at('js/categories/graph-msg.js') < at('js/categories/graph-test.js') && at('js/categories/graph-test.js') < at('js/categories/graph.js') && at('js/categories/graph.js') < at('js/categories/upcoming.js') &&
-    at('js/renderers/array-search.js') < at('js/renderers/graph-strip.js') && at('js/renderers/graph-strip.js') < at('js/renderers/graph-nodes.js') &&
-    at('js/algorithms/searching/ternary.js') + 1 === at('js/algorithms/graph/bfs.js') && at('js/algorithms/graph/bfs.js') + 1 === at('js/algorithms/graph/dfs.js') &&
-    at('js/algorithms/graph/dfs.js') + 1 === at('js/ui/view-utils.js') && at('js/ui/controls.js') < at('js/ui/input-extras.js') && at('js/ui/input-extras.js') + 1 === at('js/ui/sidebar.js');
+  const chain = function (list) { return list.every(function (f, i) { return i === 0 || at(list[i - 1]) < at(f); }); };
+  const adjacent = function (list) { return list.every(function (f, i) { return i === 0 || at(list[i - 1]) + 1 === at(f); }); };
+  const g = function (x) { return 'js/algorithms/graph/' + x + '.js'; };
+  const ordOk = chain(['searching', 'graph-gen', 'graph-data', 'graph-ref', 'graph-msg', 'graph-cases', 'graph-test', 'graph', 'upcoming'].map(function (x) { return 'js/categories/' + x + '.js'; })) &&
+    chain(['array-search', 'graph-strip', 'graph-layout', 'graph-style', 'graph-nodes'].map(function (x) { return 'js/renderers/' + x + '.js'; })) &&
+    adjacent(['js/algorithms/searching/ternary.js'].concat(['bfs', 'dfs', 'connected-components', 'cycle-detection', 'bipartite-check', 'topo-kahn', 'topo-dfs'].map(g), ['js/ui/view-utils.js'])) &&
+    at('js/ui/controls.js') < at('js/ui/input-extras.js') && at('js/ui/input-extras.js') + 1 === at('js/ui/sidebar.js');
   const css = (html.match(/css\/[a-z-]+\.css/g) || []).join();
-  add('G16-script', cnt.every(function (c) { return c === 1; }) && ordOk && css === 'css/tokens.css,css/base.css,css/layout.css,css/views.css,css/controls.css,css/step-panel.css', 'mỗi file mới đúng một thẻ <script> (' + cnt.join('') + '), thứ tự nạp đúng (graph-data<msg<test<graph<upcoming; strip<nodes; searching<bfs<dfs<view-utils; input-extras ngay trước sidebar); thứ tự CSS không đổi');
+  add('G16-script', cnt.every(function (c) { return c === 1; }) && ordOk && css === 'css/tokens.css,css/base.css,css/layout.css,css/views.css,css/controls.css,css/step-panel.css', 'mỗi file mới đúng một thẻ <script> (' + cnt.join('') + '), thứ tự nạp đúng spec đợt §4.8 (categories, renderers, 7 thuật toán đồ thị liền nhau sau ternary, input-extras ngay trước sidebar); thứ tự CSS không đổi');
   // Khung không đổi so với 0.8.0 (git chỉ đọc)
   const ch = Hist.git(['diff', '--name-only', Hist.COMMITS['0.8.0']]);
   if (ch === null) { res.push({ id: 'G14-frozen', ok: true, warn: true, evidence: 'SKIP: không có git' }); } else {

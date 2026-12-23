@@ -8,7 +8,8 @@
   const renderers = {};
 
   // Khóa dành riêng của thuật toán, không được dùng làm key infoFields
-  const RESERVED = ['id', 'category', 'name', 'complexity', 'description', 'pseudocode', 'run', 'verify'];
+  const RESERVED = ['id', 'category', 'name', 'complexity', 'description', 'pseudocode', 'run', 'verify', 'requires', 'legendTags'];
+const TAG_RE = /^[a-z][a-z0-9-]*$/;
 
   function fail(msg) { throw new Error('[AlgoSim] ' + msg); }
   function isStr(v) { return typeof v === 'string' && v.length > 0; }
@@ -110,6 +111,18 @@
     if (o.hint !== undefined && typeof o.hint !== 'string') {
       fail('Nhóm "' + cid + '": tùy chọn "' + o.id + '" có "hint" không phải chuỗi.');
     }
+    ['requiredOnHint', 'requiredOffHint'].forEach(function (f) {
+      if (o[f] !== undefined && !isStr(o[f])) fail('Nhóm "' + cid + '": tùy chọn "' + o.id + '" có "' + f + '" không phải chuỗi.');
+    });
+  }
+
+  // "legend[].tag" (tùy chọn): chuỗi dạng id, dùng để lọc legend theo thuật toán đang chọn
+  function checkLegendTags(c) {
+    c.legend.forEach(function (item) {
+      if (item && item.tag !== undefined && !(typeof item.tag === 'string' && TAG_RE.test(item.tag))) {
+        fail('Nhóm "' + c.id + '": legend "' + item.key + '" có "tag" không hợp lệ.');
+      }
+    });
   }
 
   // Các trường tùy chọn mở rộng: inputSchema.options, sizeOf, canvasLabel, manual.input*
@@ -157,7 +170,7 @@
     if (typeof def.icon !== 'string') fail('Nhóm "' + def.id + '" thiếu trường "icon".');
     if (typeof def.enabled !== 'boolean') fail('Nhóm "' + def.id + '" thiếu trường "enabled".');
     if (AS.getCategory(def.id)) fail('Nhóm "' + def.id + '" đã được đăng ký.');
-    if (def.enabled) { checkEnabledCategory(def); checkStepFilters(def); checkTarget(def); checkInfoFields(def); checkExtras(def); }
+    if (def.enabled) { checkEnabledCategory(def); checkStepFilters(def); checkTarget(def); checkInfoFields(def); checkExtras(def); checkLegendTags(def); }
     categories.push(Object.freeze(def));
     return def;
   }
@@ -188,8 +201,57 @@
     if (Object.prototype.toString.call(algo.run) !== '[object GeneratorFunction]') {
       fail('Thuật toán "' + id + '": "run" phải là generator function.');
     }
+    checkRequires(algo);
+    checkAlgoTags(algo);
     algorithms.push(Object.freeze(algo));
     return algo;
+  }
+
+  // "requires" (tùy chọn): { <optionId>: boolean }, khóa phải là tùy chọn của nhóm
+  function checkRequires(algo) {
+    const r = algo.requires;
+    if (r === undefined) return;
+    const id = algo.id;
+    if (!r || typeof r !== 'object' || Array.isArray(r) || Object.keys(r).length === 0) {
+      fail('Thuật toán "' + id + '": "requires" phải là object không rỗng.');
+    }
+    const opts = AS.getCategory(algo.category).inputSchema.options || [];
+    Object.keys(r).forEach(function (k) {
+      if (!opts.some(function (o) { return o.id === k; })) {
+        fail('Thuật toán "' + id + '": "requires" dùng tùy chọn "' + k + '" không có trong nhóm.');
+      }
+      if (typeof r[k] !== 'boolean') fail('Thuật toán "' + id + '": "requires.' + k + '" phải là boolean.');
+    });
+  }
+
+  // "legendTags" (tùy chọn): mảng chuỗi, mỗi tag phải có trong legend của nhóm
+  function checkAlgoTags(algo) {
+    const t = algo.legendTags;
+    if (t === undefined) return;
+    const known = (AS.getCategory(algo.category).legend || []).map(function (l) { return l.tag; });
+    const list = Array.isArray(t) ? t : [t];
+    list.forEach(function (x) {
+      if (typeof x !== 'string' || known.indexOf(x) < 0) {
+        fail('Thuật toán "' + algo.id + '": "legendTags" có tag "' + x + '" không có trong legend của nhóm.');
+      }
+    });
+  }
+
+  // Lý do thuật toán không dùng được với các tùy chọn hiện tại (null = dùng được)
+  function unmetRequirement(algo, options) {
+    const r = algo && algo.requires;
+    if (!r) return null;
+    const opts = AS.getCategory(algo.category).inputSchema.options || [];
+    const keys = Object.keys(r);
+    for (let i = 0; i < keys.length; i++) {
+      const o = opts.filter(function (x) { return x.id === keys[i]; })[0];
+      if (!o) continue;
+      const cur = options && options[keys[i]] !== undefined ? options[keys[i]] : o.default === true;
+      if (cur !== r[keys[i]]) {
+        return r[keys[i]] ? (o.requiredOnHint || 'Cần bật "' + o.label + '"') : (o.requiredOffHint || 'Cần tắt "' + o.label + '"');
+      }
+    }
+    return null;
   }
 
   function registerRenderer(id, renderer) {
@@ -205,6 +267,7 @@
 
   AS.registerCategory = registerCategory;
   AS.register = register;
+  AS.unmetRequirement = unmetRequirement;
   AS.registerRenderer = registerRenderer;
   AS.getCategory = function (id) { return findById(categories, id); };
   AS.listCategories = function () { return categories.slice(); };

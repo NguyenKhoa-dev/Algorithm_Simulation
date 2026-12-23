@@ -16,11 +16,15 @@
     $('view-mode-compare').checked = count > 1;
   }
 
-  function renderLegend(cat) {
+  // Legend: mục không có tag luôn hiện; mục có tag hiện khi ít nhất một thuật toán đang chạy khai báo tag đó (legendTags)
+  function renderLegend(cat, algos) {
     const wrap = $('legend');
     const tpl = $('tpl-legend-item').content.firstElementChild;
     wrap.textContent = '';
-    cat.legend.forEach(function (item) {
+    const shown = cat.legend.filter(function (item) {
+      return !item.tag || algos.some(function (a) { return (a.legendTags || []).indexOf(item.tag) >= 0; });
+    });
+    shown.forEach(function (item) {
       const el = tpl.cloneNode(true);
       el.querySelector('[data-role=swatch]').dataset.token = item.key;
       el.querySelector('[data-role=label]').textContent = item.label;
@@ -57,12 +61,15 @@
     S.input = composeInput(cat);
     ui.stepPanel.detach(); // panel ngừng đọc dữ liệu cũ (vẫn nhớ đang mở)
     if (S.view) { S.view.destroy(); S.view = null; }
+    // Phòng thủ: không bao giờ chạy thuật toán không hợp với tùy chọn hiện tại
+    S.selectedIds = S.selectedIds.filter(function (id) { return AS.unmetRequirement(AS.get(id), S.options) === null; });
     S.entries = S.selectedIds.map(AS.get).filter(Boolean).map(function (algo) {
       const r = AS.utils.collectSteps(algo, S.input);
       if (r.error) return { algo: algo, error: r.error };
-      const player = AS.createPlayer({ category: cat, steps: r.steps, initialState: cat.initState(S.input) });
+      const player = AS.createPlayer({ category: cat, steps: r.steps, initialState: cat.initState(S.input, algo) });
       return { algo: algo, steps: r.steps, player: player };
     });
+    renderLegend(cat, S.entries.map(function (e) { return e.algo; }));
     clock.setPlayers(S.entries.filter(function (e) { return e.player; }).map(function (e) { return e.player; }));
 
     const n = S.entries.length;
@@ -91,8 +98,8 @@
       S.target = cat.pickTarget(S.data, S.targetMode, Math.random, S.options);
     }
     S.inputSource = 'generated';
-    S.selectedIds = AS.listByCategory(id).slice(0, 1).map(function (a) { return a.id; });
-    renderLegend(cat);
+    S.selectedIds = AS.listByCategory(id).filter(function (a) { return AS.unmetRequirement(a, S.options) === null; })
+      .slice(0, 1).map(function (a) { return a.id; });
     sidebar.setCategory(cat, S);
     rebuild();
   }
@@ -121,8 +128,25 @@
   }
 
   // Bật/tắt một tùy chọn của nhóm (vd "Có hướng"): giữ dữ liệu và đỉnh bắt đầu, chỉ dựng lại
+  // Thuật toán không còn hợp bị bỏ chọn kèm thông báo; nếu không còn gì thì chọn thuật toán hợp đầu tiên
   function onOption(id, value) {
+    const cat = currentCategory();
     S.options[id] = value;
+    const ok = function (a) { return AS.unmetRequirement(a, S.options) === null; };
+    const dropped = S.selectedIds.map(AS.get).filter(function (a) { return !ok(a); });
+    S.selectedIds = S.selectedIds.filter(function (i) { return ok(AS.get(i)); });
+    let added = null;
+    if (dropped.length > 0 && S.selectedIds.length === 0) {
+      added = AS.listByCategory(cat.id).filter(ok)[0] || null;
+      if (added) S.selectedIds = [added.id];
+    }
+    let note = '';
+    if (dropped.length > 0) {
+      const label = cat.inputSchema.options.filter(function (o) { return o.id === id; })[0].label;
+      note = 'Đã bỏ chọn ' + dropped.map(function (a) { return a.name; }).join(', ') + ' vì không dùng được khi ' +
+        (value ? 'bật' : 'tắt') + ' "' + label + '".' + (added ? ' Đã chọn ' + added.name + ' thay thế.' : '');
+    }
+    sidebar.refreshAlgos(S.selectedIds, S.options, note);
     rebuild();
   }
 

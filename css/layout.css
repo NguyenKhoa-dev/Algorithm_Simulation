@@ -95,3 +95,20 @@
 /* Khi đã đủ 6: JS đặt disabled lên checkbox chưa chọn -> item mờ */
 .algo-item:has(input:disabled:not(:checked)) { opacity: 0.45; cursor: not-allowed; }
 .algo-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
+/* Thuật toán không hợp tùy chọn nhóm (vd "Có hướng"): mờ tên + checkbox, giữ gợi ý đọc rõ (không mờ cả mục) */
+.algo-item.is-unavailable, .algo-item.is-unavailable:has(input:disabled:not(:checked)) {
+  opacity: 1; cursor: not-allowed; border-style: dashed; background: transparent;
+}
+.algo-item.is-unavailable:hover { border-color: var(--border); }
+.algo-item.is-unavailable input, .algo-item.is-unavailable [data-role="name"], .algo-item.is-unavailable [data-role="complexity"] { opacity: 0.5; }
+.algo-hint { display: block; margin-top: 0.2rem; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+.algo-hint.hidden { display: none; }
+/* Thông báo tự bỏ chọn khi đổi công tắc (role=status) */
+.algo-drop-note {
+  margin: 0; padding: 0.5rem 0.65rem; font-size: 0.8125rem; line-height: 1.45; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-sm);
+  animation: algo-note-in var(--dur) ease-out;
+}
+.algo-drop-note.hidden { display: none; }
+@keyframes algo-note-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .algo-drop-note { animation: none; } }

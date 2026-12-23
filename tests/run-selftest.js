@@ -25,6 +25,11 @@ const GG = require('./lib/graph-group');
 const GA = require('./lib/graph-algos');
 const GS = require('./lib/graph-static');
 const GM = require('./lib/graph-mutation');
+const G1 = require('./lib/graph1-tests');
+const G1G = require('./lib/graph1-group');
+const G1R = require('./lib/graph1-regress');
+const G1S = require('./lib/graph1-static');
+const G1M = require('./lib/graph1-mutation');
 const V = require('./lib/version');
 
 // Lọc nhóm: node tests/run-selftest.js --only=batch1,static (mặc định chạy tất cả)
@@ -99,6 +104,14 @@ guard('graph', function () {
 }, 'graph');
 guard('static-graph', function () { GS.run().forEach(function (r) { results.push(r); }); }, 'graph');
 guard('graph-mutation', function () { GM.run(T); }, 'graph-mutation');
+guard('graph1', function () {
+  const e = H.load();
+  G1.metaTests(T, e); G1.exampleTests(T, e); G1.edgeTests(T, e); G1.randomTests(T, e); G1.kahnNoSourceTests(T, e);
+  G1G.registryTests(T, H.load()); G1G.stateTests(T, H.load());
+  G1R.dagTests(T, H.load()); G1R.headTests(T, H.load()); G1R.selfTestTests(T, H.load()); G1R.conclusionTests(T, H.load());
+}, 'graph1');
+guard('static-graph1', function () { G1S.run().forEach(function (r) { results.push(r); }); }, 'graph1');
+guard('graph1-mutation', function () { G1M.run(T); }, 'graph1-mutation');
 guard('mutation', function () { S3M.run(T); }, 'mutation');
 guard('static', function () { Static.run().forEach(function (r) { results.push(r); }); });
 guard('static-batch1', function () { B1S.run().forEach(function (r) { results.push(r); }); });

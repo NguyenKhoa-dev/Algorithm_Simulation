@@ -2,18 +2,18 @@
 /* Hằng duy nhất cho phiên bản đang kiểm thử. Khi phát hành bản mới chỉ cần sửa file này
    (mọi test khác so khớp với hằng này: namespace.js, README, CHANGELOG, badge, console, danh sách thuật toán, số ca selfTest). */
 module.exports = {
-  VERSION: '0.9.1',
+  VERSION: '0.10.0',
   RELEASE_DATE: '2026-12-23',
-  PREVIOUS: ['0.9.0', '0.8.0', '0.7.0', '0.6.0', '0.5.1', '0.5.0', '0.4.0', '0.3.0', '0.2.0', '0.1.0'],
+  PREVIOUS: ['0.9.1', '0.9.0', '0.8.0', '0.7.0', '0.6.0', '0.5.1', '0.5.0', '0.4.0', '0.3.0', '0.2.0', '0.1.0'],
   // Ngày phát hành của các bản đã qua (dùng cho kiểm tra lịch sử CHANGELOG)
-  HISTORY_DATES: { '0.4.0': '2026-12-22', '0.3.0': '2026-12-22', '0.5.0': '2026-12-22', '0.5.1': '2026-12-22', '0.6.0': '2026-12-22', '0.7.0': '2026-12-23', '0.8.0': '2026-12-23', '0.9.0': '2026-12-23' },
+  HISTORY_DATES: { '0.4.0': '2026-12-22', '0.3.0': '2026-12-22', '0.5.0': '2026-12-22', '0.5.1': '2026-12-22', '0.6.0': '2026-12-22', '0.7.0': '2026-12-23', '0.8.0': '2026-12-23', '0.9.0': '2026-12-23', '0.9.1': '2026-12-23' },
   ALGO_IDS: ['bubble-sort', 'quick-sort', 'cocktail-sort', 'selection-sort', 'insertion-sort', 'shell-sort', 'merge-sort', 'heap-sort', 'counting-sort', 'radix-sort'],
   // Tám thuật toán cũ (trước đợt 3) và sáu thuật toán trước đợt 2, dùng cho kiểm tra lịch sử
   ALGO_IDS_V040: ['bubble-sort', 'quick-sort', 'cocktail-sort', 'selection-sort', 'insertion-sort', 'shell-sort', 'merge-sort', 'heap-sort'],
   SEARCH_IDS: ['linear-search', 'binary-search', 'jump-search', 'interpolation-search', 'exponential-search', 'ternary-search'],
-  GRAPH_IDS: ['bfs', 'dfs'],
+  GRAPH_IDS: ['bfs', 'dfs', 'connected-components', 'cycle-detection', 'bipartite-check', 'topo-kahn', 'topo-dfs'],
   // Số thuật toán và số ca selfTest của TOÀN BỘ app (Sắp xếp + Tìm kiếm + Đồ thị)
-  SELFTEST_CASES: 840
+  SELFTEST_CASES: 1152
 };
 // Số thuật toán suy ra từ hai danh sách id, không viết cứng
 module.exports.ALL_ALGO_COUNT = module.exports.ALGO_IDS.length + module.exports.SEARCH_IDS.length + module.exports.GRAPH_IDS.length;

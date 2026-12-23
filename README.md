@@ -1,6 +1,6 @@
 # Mô phỏng thuật toán
 
-Phiên bản: 0.9.1 (xem [CHANGELOG.md](CHANGELOG.md))
+Phiên bản: 0.10.0 (xem [CHANGELOG.md](CHANGELOG.md))
 
 Web app mô phỏng từng bước hoạt động của các thuật toán, có giải thích tiếng Việt, tô sáng mã giả
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Hiện có ba nhóm: **Sắp xếp**, **Tìm kiếm** và **Đồ thị**.
@@ -13,7 +13,7 @@ Nhấp đúp `index.html` để mở bằng trình duyệt (Chrome, Edge, Firefo
 - Tab nhóm thuật toán (Sắp xếp, Tìm kiếm và Đồ thị đang dùng; Tìm đường: sắp ra mắt).
 - Dữ liệu đầu vào: kích thước 5–200, 4 kiểu (ngẫu nhiên, gần sắp xếp, đảo ngược, ít giá trị khác nhau), nhập tay có kiểm tra.
 - Nhóm Tìm kiếm: mảng luôn sắp xếp tăng (nhập tay tự sắp xếp và báo), 3 kiểu dữ liệu, ô "Giá trị cần tìm (x)" với nút "Có trong mảng" / "Không có trong mảng"; so sánh theo tổng số bước, bảng tổng kết có cột "Kết quả".
-- Nhóm Đồ thị: 4–16 đỉnh, 5 kiểu đồ thị tự sinh (thưa, dày, cây, lưới, không liên thông) hoặc nhập danh sách cạnh `0-1, 1-2`, ô "Đỉnh bắt đầu (s)" với nút "Đỉnh 0" / "Ngẫu nhiên", công tắc "Có hướng" (mặc định vô hướng); canvas vẽ đồ thị kèm dải hàng đợi / ngăn xếp; bảng tổng kết có cột "Thứ tự thăm", "Độ sâu cây", "Hàng chờ tối đa".
+- Nhóm Đồ thị: 4–16 đỉnh, 6 kiểu đồ thị tự sinh (thưa, dày, cây, lưới, không liên thông, phân tầng DAG) hoặc nhập danh sách cạnh `0-1, 1-2`, ô "Đỉnh bắt đầu (s)" với nút "Đỉnh 0" / "Ngẫu nhiên", công tắc "Có hướng" (mặc định vô hướng); canvas vẽ đồ thị kèm dải hàng đợi / ngăn xếp; bảng tổng kết có cột "Thứ tự thăm", "Độ sâu cây", "Hàng chờ tối đa", "Kết luận". Thuật toán không hợp với chế độ "Có hướng" hiện mờ kèm lý do; đổi công tắc làm thuật toán đang chọn hết hợp thì tự bỏ chọn và báo.
 - Chọn 1–6 thuật toán. Xem đơn: canvas cột, mã giả tô sáng, giải thích và lịch sử 10 bước, thẻ độ phức tạp, bộ đếm.
 - So sánh: lưới khung, đồng hồ chung, huy hiệu thứ hạng, bảng tổng kết.
 - Xem tất cả các bước (xem đơn): nút phóng to cạnh "10 bước gần nhất" mở panel bên phải (không che canvas), danh sách cuộn ảo chịu được hàng chục nghìn bước, lọc theo loại bước (do nhóm khai báo), tùy chọn hiện cả bước chưa chạy, bấm một bước để tua tới đó, nút "Về bước hiện tại".
@@ -48,8 +48,13 @@ Nhấp đúp `index.html` để mở bằng trình duyệt (Chrome, Edge, Firefo
 |---|---|---|
 | Breadth-First Search (BFS, hàng đợi, đánh dấu khi đưa vào hàng đợi) | O(V + E) | Có |
 | Depth-First Search (DFS, bản đệ quy, ngăn xếp lời gọi) | O(V + E) | Không |
+| Connected Components (BFS, chỉ vô hướng) | O(V + E) | Không |
+| Cycle Detection (DFS, cả hai chế độ, dừng ở chu trình đầu tiên) | O(V + E) | Không |
+| Bipartite Check (BFS, chỉ vô hướng, dừng ở xung đột đầu tiên) | O(V + E) | Không |
+| Topological Sort (Kahn, hàng đợi bậc vào 0, chỉ có hướng) | O(V + E) | Không |
+| Topological Sort (DFS, ba màu, chỉ có hướng) | O(V + E) | Không |
 
-Chỉ duyệt thành phần liên thông chứa đỉnh bắt đầu; danh sách kề luôn duyệt theo thứ tự tăng dần.
+BFS và DFS chỉ duyệt thành phần liên thông chứa đỉnh bắt đầu; năm thuật toán còn lại duyệt toàn đồ thị (không dùng đỉnh bắt đầu). Danh sách kề luôn duyệt theo thứ tự tăng dần.
 
 ## Phím tắt
 | Phím | Hành động |

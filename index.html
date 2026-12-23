@@ -149,6 +149,8 @@
       </div>
       <!-- Giới hạn 6: JS bỏ "hidden" khi người dùng cố chọn quá 6 -->
       <p id="algo-limit-note" class="text-xs hidden" style="color: var(--danger)" role="status">Chỉ chọn tối đa 6 thuật toán cùng lúc.</p>
+      <!-- Thông báo tự bỏ chọn khi đổi công tắc nhóm: JS ghi text + bỏ "hidden"; ẩn lại khi đổi chọn/nhóm/công tắc -->
+      <p id="algo-drop-note" class="algo-drop-note hidden" role="status" aria-live="polite"></p>
       <ul id="algo-list" class="space-y-2 list-none p-0 m-0"></ul>
     </section>
   </aside>
@@ -353,12 +355,14 @@
       <span class="flex-1">
         <span class="block font-medium text-sm" data-role="name"></span>
         <span class="block text-xs muted" data-role="complexity"></span>
+        <!-- Lý do không dùng được (vd Cần bật "Có hướng"): JS ghi text + bỏ "hidden"; thuật toán mờ thêm class is-unavailable lên label.algo-item -->
+        <span class="algo-hint hidden" data-role="hint"></span>
       </span>
     </label>
   </li>
 </template>
 
-<!-- Một ô legend. Đặt data-token = key của mục legend (default|compare|swap|pivot|sorted|range|read|eliminated|found|region|target|unvisited|frontier|current|finished|unreachable|activeEdge|treeEdge|start) trên [data-role=swatch] -->
+<!-- Một ô legend. Đặt data-token = key của mục legend (default|compare|swap|pivot|sorted|range|read|eliminated|found|region|target|unvisited|frontier|current|finished|unreachable|activeEdge|treeEdge|start|stuck|comp|sideA|sideB|cycleEdge) trên [data-role=swatch] -->
 <template id="tpl-legend-item">
   <span class="legend-item"><span class="legend-swatch" data-role="swatch" data-token=""></span><span data-role="label"></span></span>
 </template>
@@ -406,14 +410,19 @@
 <script src="js/core/selftest.js"></script>
 <script src="js/categories/sorting.js"></script>
 <script src="js/categories/searching.js"></script>
+<script src="js/categories/graph-gen.js"></script>
 <script src="js/categories/graph-data.js"></script>
+<script src="js/categories/graph-ref.js"></script>
 <script src="js/categories/graph-msg.js"></script>
+<script src="js/categories/graph-cases.js"></script>
 <script src="js/categories/graph-test.js"></script>
 <script src="js/categories/graph.js"></script>
 <script src="js/categories/upcoming.js"></script>
 <script src="js/renderers/array-bars.js"></script>
 <script src="js/renderers/array-search.js"></script>
 <script src="js/renderers/graph-strip.js"></script>
+<script src="js/renderers/graph-layout.js"></script>
+<script src="js/renderers/graph-style.js"></script>
 <script src="js/renderers/graph-nodes.js"></script>
 <script src="js/algorithms/sorting/bubble.js"></script>
 <script src="js/algorithms/sorting/quick.js"></script>
@@ -433,6 +442,11 @@
 <script src="js/algorithms/searching/ternary.js"></script>
 <script src="js/algorithms/graph/bfs.js"></script>
 <script src="js/algorithms/graph/dfs.js"></script>
+<script src="js/algorithms/graph/connected-components.js"></script>
+<script src="js/algorithms/graph/cycle-detection.js"></script>
+<script src="js/algorithms/graph/bipartite-check.js"></script>
+<script src="js/algorithms/graph/topo-kahn.js"></script>
+<script src="js/algorithms/graph/topo-dfs.js"></script>
 <script src="js/ui/view-utils.js"></script>
 <script src="js/ui/controls.js"></script>
 <script src="js/ui/input-extras.js"></script>

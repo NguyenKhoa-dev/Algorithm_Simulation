@@ -38,8 +38,8 @@ module.exports.run = async function (B, check) {
   const g1 = await ev(`(()=>{const t=[...document.querySelectorAll('#category-tabs .cat-tab')];return {tabs:t.map(x=>x.dataset.categoryId+':'+x.classList.contains('is-active')+':'+x.classList.contains('is-soon')),
     soon:t.map(x=>{const e=x.querySelector('[data-role=soon]');return e?getComputedStyle(e).display!=='none':false}),names:t.map(x=>x.textContent.replace(/\\s+/g,' ').trim()),
     ids:[...document.querySelectorAll('#algo-list [data-algo-id]')].map(e=>e.dataset.algoId),checked:[...document.querySelectorAll('#algo-list input')].map(i=>i.checked),title:document.getElementById('single-title').textContent}})()`);
-  check('G1', g1.tabs.join() === 'sorting:false:false,searching:false:false,graph:true:false,pathfinding:false:true' && g1.soon.join() === 'false,false,false,true' && g1.ids.join() === 'bfs,dfs' &&
-    g1.checked.join() === 'true,false' && g1.title === 'Breadth-First Search (BFS)', JSON.stringify(g1));
+  check('G1', g1.tabs.join() === 'sorting:false:false,searching:false:false,graph:true:false,pathfinding:false:true' && g1.soon.join() === 'false,false,false,true' && g1.ids.join() === 'bfs,dfs,connected-components,cycle-detection,bipartite-check,topo-kahn,topo-dfs' &&
+    g1.checked.join() === 'true,false,false,false,false,false,false' && g1.title === 'Breadth-First Search (BFS)', JSON.stringify(g1));
   // G2: sidebar
   const g2 = await ev(`(()=>{const v=function(e){return !e.classList.contains('hidden')};const sz=document.getElementById('input-size');
     return {sizeLabel:document.getElementById('input-size-label').textContent,min:sz.min,max:sz.max,val:sz.value,out:document.getElementById('input-size-value').textContent,
@@ -52,15 +52,15 @@ module.exports.run = async function (B, check) {
     tModes:[...document.querySelectorAll('#target-modes button')].map(b=>b.textContent+'|'+b.getAttribute('aria-pressed')).join(),tAria:document.getElementById('target-modes').getAttribute('aria-label'),
     legend:[...document.querySelectorAll('#legend .legend-item')].map(e=>e.textContent.trim()).join()}})()`);
   check('G2', g2.sizeLabel === 'Số đỉnh' && g2.min === '4' && g2.max === '16' && g2.val === '8' && g2.out === '8' &&
-    g2.radios === 'sparse|Thưa|true,dense|Dày|false,tree|Cây|false,grid|Lưới|false,disconnected|Không liên thông|false' && g2.opt && g2.sw === 'checkbox|switch|false|input-opt-directed-hint' && g2.swLabel === 'Có hướng' &&
+    g2.radios === 'sparse|Thưa|true,dense|Dày|false,tree|Cây|false,grid|Lưới|false,disconnected|Không liên thông|false,dag|Phân tầng (DAG)|false' && g2.opt && g2.sw === 'checkbox|switch|false|input-opt-directed-hint' && g2.swLabel === 'Có hướng' &&
     /Tắt/.test(g2.swState) && g2.hintTxt === 'Bật: cạnh u-v chỉ đi từ u sang v' && g2.mLabel === 'Nhập danh sách cạnh' && g2.mPh === 'VD: 0-1, 1-2, 2-3' && g2.mMode === 'text' && /^Cạnh dạng u-v/.test(g2.mHint) &&
     g2.tb && g2.tLabel === 'Đỉnh bắt đầu (s)' && g2.tVal === '0' && g2.tPh === 'VD: 0' && g2.tModes === 'Đỉnh 0|true,Ngẫu nhiên|false' && g2.tAria === 'Chọn nhanh đỉnh bắt đầu' &&
     g2.legend === 'Chưa thăm,Trong hàng đợi / ngăn xếp,Đang xét,Đã xong,Không tới được,Cạnh đang xét,Cạnh cây duyệt,Đỉnh bắt đầu (s)', JSON.stringify(g2));
   // G11: xem đơn
-  const g11 = await ev(`({dt:[...document.querySelectorAll('.info-grid dt')].map(e=>e.textContent).join(),sp:document.getElementById('info-shortestpath')&&document.getElementById('info-shortestpath').textContent,
+  const g11 = await ev(`({dt:[...document.querySelectorAll('.info-grid dt')].map(e=>e.textContent).join(),sp:document.getElementById('info-shortestpath')&&document.getElementById('info-shortestpath').textContent,wg:document.getElementById('info-wholegraph')&&document.getElementById('info-wholegraph').textContent,
     stable:!!document.getElementById('info-stable'),req:!!document.getElementById('info-requiressorted'),avg:document.getElementById('info-avg').textContent,aria:document.getElementById('single-canvas').getAttribute('aria-label'),
     pc:[...document.querySelectorAll('#pseudocode-list li')].length,st:[...document.querySelectorAll('#single-stats .stat')].map(e=>e.querySelector('.stat-label').textContent).join()})`);
-  check('G11', g11.dt === 'Tốt nhất,Trung bình,Xấu nhất,Bộ nhớ,Đường đi ngắn nhất' && g11.sp === 'Có' && !g11.stable && !g11.req && g11.avg === 'O(V + E)' && g11.aria === 'Đồ thị mô phỏng thuật toán duyệt' && g11.pc === 8 &&
+  check('G11', g11.dt === 'Tốt nhất,Trung bình,Xấu nhất,Bộ nhớ,Đường đi ngắn nhất,Duyệt toàn đồ thị' && g11.wg === 'Không' && g11.sp === 'Có' && !g11.stable && !g11.req && g11.avg === 'O(V + E)' && g11.aria === 'Đồ thị mô phỏng thuật toán duyệt' && g11.pc === 8 &&
     g11.st === 'Đỉnh đã thăm,Cạnh đã xét,Bước', JSON.stringify(g11));
   // Nhập tay: lỗi và note
   await input('input-manual', '0-1, x', 'btn-apply-manual');
@@ -177,10 +177,10 @@ module.exports.run = async function (B, check) {
     wide:[...document.querySelectorAll('#summary-table [data-col=text]')].map(e=>e.tagName).join(),sticky:getComputedStyle(document.querySelector('#summary-body tr td:nth-child(2)')).position}))()`);
   await shot('compare-dark');
   const r0 = (cmp.rows[0] || '').split('|'), r1 = (cmp.rows[1] || '').split('|');
-  check('G12', cmp.head === 'Hạng|Thuật toán|Tổng bước|Đỉnh đã thăm|Cạnh đã xét|Độ phức tạp TB|Đường đi ngắn nhất|Thứ tự thăm|Độ sâu cây|Hàng chờ tối đa' && cmp.rows.length === 2 && cmp.tbl !== 'none' && cmp.canv === 2 &&
+  check('G12', cmp.head === 'Hạng|Thuật toán|Tổng bước|Đỉnh đã thăm|Cạnh đã xét|Độ phức tạp TB|Đường đi ngắn nhất|Thứ tự thăm|Độ sâu cây|Hàng chờ tối đa|Kết luận' && cmp.rows.length === 2 && cmp.tbl !== 'none' && cmp.canv === 2 &&
     r0[0] === '1' && r1[0] === '1' && r0[2] === '26' && r1[2] === '26' && r0[3] === '5' && r0[4] === '10' && r0[6] === 'Có' && r1[6] === 'Không' && r0[7] === '0 → 1 → 2 → 3 → 4' && r1[7] === '0 → 1 → 3 → 2 → 4' &&
-    r0[8] === '3' && r1[8] === '3' && r0[9] === '2' && r1[9] === '4' && /^Hạng 1/.test(cmp.ranks) && cmp.ranks.split('|').every(function (x) { return /^Hạng 1/.test(x); }) && cmp.aria === 'Đồ thị mô phỏng thuật toán duyệt|Đồ thị mô phỏng thuật toán duyệt' &&
-    cmp.wide === 'TH,TD,TD' && cmp.sticky === 'static', JSON.stringify(cmp));
+    r0[8] === '3' && r1[8] === '3' && r0[9] === '2' && r1[9] === '4' && r0[10] === '—' && r1[10] === '—' && /^Hạng 1/.test(cmp.ranks) && cmp.ranks.split('|').every(function (x) { return /^Hạng 1/.test(x); }) && cmp.aria === 'Đồ thị mô phỏng thuật toán duyệt|Đồ thị mô phỏng thuật toán duyệt' &&
+    cmp.wide === 'TH,TH,TD,TD,TD,TD' && cmp.sticky === 'static', JSON.stringify(cmp));
   // Sắp xếp theo cột chữ và cột số không lỗi
   await ev("[...document.querySelectorAll('#summary-table thead th button')].forEach(b=>b.click())");
   check('G12-sort', errs().length === 0, 'bấm lần lượt mọi tiêu đề cột: error=' + errs().length);

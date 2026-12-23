@@ -41,31 +41,47 @@
     ctx.fillText(label, x + w / 2, y + h / 2 + 0.5);
   }
 
-  function paint(ctx, c, s, width, height, stripH) {
-    if (s.frontierKind === null) return;
-    const y0 = height - stripH;
-    const items = s.frontier;
-    const queue = s.frontierKind === 'queue';
+  const clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
+  const TWO_ROWS = { 'topo-kahn': 'queue', 'topo-dfs': 'stack' }; // bài toán có thêm hàng L → loại cấu trúc dữ liệu
+
+  // Chiều cao dải đáy: một hàng (Q/S) hoặc hai hàng (Q/S + L)
+  function height(s, canvasH) {
+    if (TWO_ROWS[s.task]) return 2 * clamp(0.12 * canvasH, 16, 26) + 4;
+    return clamp(0.16 * canvasH, 20, 30);
+  }
+
+  function line(ctx, c, width, y) {
     ctx.globalAlpha = 0.5;
     ctx.strokeStyle = c.edge;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(0, y0 + 0.5);
-    ctx.lineTo(width, y0 + 0.5);
+    ctx.moveTo(0, y + 0.5);
+    ctx.lineTo(width, y + 0.5);
     ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // Nhãn đầu hàng; trả về x bắt đầu của các ô
+  function title(ctx, c, text, y0, h, empty) {
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    const title = titleOf(s.frontierKind, width < 300, items.length === 0);
-    ctx.font = (items.length === 0 ? 'italic ' : 'bold ') + '11px ' + FONT;
-    ctx.globalAlpha = items.length === 0 ? 0.6 : 1;
+    ctx.font = (empty ? 'italic ' : 'bold ') + '11px ' + FONT;
+    ctx.globalAlpha = empty ? 0.6 : 1;
     ctx.fillStyle = c.barText;
-    ctx.fillText(title, 8, y0 + stripH / 2);
+    ctx.fillText(text, 8, y0 + h / 2);
     ctx.globalAlpha = 1;
-    if (items.length === 0) { ctx.textBaseline = 'alphabetic'; return; }
+    return 8 + ctx.measureText(text).width + 8;
+  }
 
-    const cellH = stripH - 8;
+  // Hàng hàng đợi / ngăn xếp: items = s.frontier, y0 = đỉnh hàng, h = chiều cao hàng, pad = lề dọc của ô
+  function paintFrontier(ctx, c, s, kind, width, y0, h, pad) {
+    const items = s.frontier;
+    const queue = kind === 'queue';
+    const text = titleOf(kind, width < 300, items.length === 0);
+    const x0 = title(ctx, c, text, y0, h, items.length === 0);
+    if (items.length === 0) return;
+    const cellH = h - pad;
     const cellW = Math.max(cellH, 20);
-    const x0 = 8 + ctx.measureText(title).width + 8;
     const fit = Math.floor((width - 8 - x0 + GAP) / (cellW + GAP));
     const hidden = items.length > fit;
     const shown = hidden ? Math.max(0, Math.floor((width - 8 - x0 - MORE_W + GAP) / (cellW + GAP))) : items.length;
@@ -73,19 +89,72 @@
     let x = x0 + (hidden && !queue ? MORE_W : 0);
     list.forEach(function (v, k) {
       const head = queue ? k === 0 : k === list.length - 1;
-      paintCell(ctx, c, x, y0 + 4, cellW, cellH, String(v), head, !queue && head && s.current === v);
+      paintCell(ctx, c, x, y0 + pad / 2, cellW, cellH, String(v), head, !queue && head && s.current === v);
       x += cellW + GAP;
     });
-    if (hidden) {
-      ctx.font = '11px ' + FONT;
-      ctx.textAlign = 'left';
-      ctx.globalAlpha = 0.7;
-      ctx.fillStyle = c.barText;
-      ctx.fillText('+' + (items.length - shown), queue ? x + 2 : x0, y0 + stripH / 2);
-      ctx.globalAlpha = 1;
+    if (hidden) more(ctx, c, '+' + (items.length - shown), queue ? x + 2 : x0, y0 + h / 2);
+  }
+
+  function more(ctx, c, text, x, y) {
+    ctx.font = '11px ' + FONT;
+    ctx.textAlign = 'left';
+    ctx.globalAlpha = 0.7;
+    ctx.fillStyle = c.barText;
+    ctx.fillText(text, x, y);
+    ctx.globalAlpha = 1;
+  }
+
+  // Ô của hàng L: viền liền, nền "đã xong"; ô mới nhất viền dày
+  function paintResultCell(ctx, c, x, y, w, h, label, newest) {
+    roundRect(ctx, x, y, w, h, 3);
+    ctx.globalAlpha = 0.25;
+    ctx.fillStyle = c.finished;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = newest ? 2.5 : 1.5;
+    ctx.strokeStyle = newest ? c.start : c.finished;
+    ctx.stroke();
+    ctx.fillStyle = c.text;
+    ctx.font = 'bold 11px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.fillText(label, x + w / 2, y + h / 2 + 0.5);
+  }
+
+  // Hàng L (kết quả tô-pô): Kahn thêm bên phải (cắt bên trái), DFS = đảo popped, thêm bên trái (cắt bên phải)
+  function paintResult(ctx, c, s, width, y0, h) {
+    const kahn = s.task === 'topo-kahn';
+    const items = kahn ? s.popped : s.popped.slice().reverse();
+    const x0 = title(ctx, c, items.length === 0 ? 'L: rỗng' : (width < 300 ? 'L:' : 'Kết quả L:'), y0, h, items.length === 0);
+    if (items.length === 0) return;
+    const cellH = h - 6;
+    const cellW = Math.max(cellH, 18);
+    const fit = Math.floor((width - 8 - x0 + GAP) / (cellW + GAP));
+    const hidden = items.length > fit;
+    const shown = hidden ? Math.max(0, Math.floor((width - 8 - x0 - MORE_W + GAP) / (cellW + GAP))) : items.length;
+    const list = kahn ? items.slice(items.length - shown) : items.slice(0, shown);
+    let x = x0 + (hidden && kahn ? MORE_W : 0);
+    list.forEach(function (v, k) {
+      paintResultCell(ctx, c, x, y0 + 3, cellW, cellH, String(v), kahn ? k === list.length - 1 : k === 0);
+      x += cellW + GAP;
+    });
+    if (hidden) more(ctx, c, '+' + (items.length - shown), kahn ? x0 : x + 2, y0 + h / 2);
+  }
+
+  function paint(ctx, c, s, width, canvasH, stripH) {
+    const fixed = TWO_ROWS[s.task];
+    const kind = s.frontierKind || fixed;
+    if (!kind) return;
+    const y0 = canvasH - stripH;
+    line(ctx, c, width, y0);
+    if (!fixed) {
+      paintFrontier(ctx, c, s, kind, width, y0, stripH, 8);
+    } else {
+      const rowH = (stripH - 4) / 2;
+      paintFrontier(ctx, c, s, kind, width, y0, rowH, 6);
+      paintResult(ctx, c, s, width, y0 + rowH + 4, rowH);
     }
     ctx.textBaseline = 'alphabetic';
   }
 
-  AS.graphStrip = { paint: paint };
+  AS.graphStrip = { paint: paint, height: height };
 })(window.AlgoSim);

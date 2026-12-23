@@ -50,6 +50,19 @@
   --graph-edge-examined: #b9c0ee;    /* cạnh đã xét (không phải cạnh cây), nét đứt 2px; ~9:1 */
   --graph-edge-active: #f0e442;      /* cạnh đang xét, 3px + chấm hai đầu + mũi chỉ chiều */
   --graph-edge-tree: #2fbf8f;        /* cạnh cây duyệt, nét liền 4px */
+  /* Đồ thị đợt 1: 8 màu thành phần (nền đặc, chữ --graph-node-text-on, luôn kèm số thành phần) */
+  --graph-comp-1: #6ea8ff;
+  --graph-comp-2: #ff9f5a;
+  --graph-comp-3: #5fd6a4;
+  --graph-comp-4: #e58bd0;
+  --graph-comp-5: #f2d45c;
+  --graph-comp-6: #a58bff;
+  --graph-comp-7: #4fd1d9;
+  --graph-comp-8: #ff7b7b;
+  --graph-side-a: #56b4e9;           /* phía A, nền đặc + chữ "A"; ~7.7:1 */
+  --graph-side-b: #e69f00;           /* phía B, nền đặc + chữ "B"; ~8:1 */
+  --graph-edge-cycle: #ff4d88;       /* cạnh chu trình/xung đột: liền 5px + quầng; ~5.3:1 */
+  --graph-node-stuck: #d79bff;       /* đỉnh kẹt (Kahn): viền đôi + nền 25%; ~8:1 */
 
   /* Mã giả tô sáng */
   --code-bg: #121631;
@@ -107,6 +120,18 @@ html.light {
   --graph-edge-examined: #3b4170;    /* ~9:1 */
   --graph-edge-active: #8a6d00;
   --graph-edge-tree: #00806a;
+  --graph-comp-1: #2f5fd0;           /* chữ trắng trên mọi màu thành phần >= 4.8:1 */
+  --graph-comp-2: #b45309;
+  --graph-comp-3: #0b7a55;
+  --graph-comp-4: #a8467f;
+  --graph-comp-5: #7a6200;
+  --graph-comp-6: #6d4fd1;
+  --graph-comp-7: #00758a;
+  --graph-comp-8: #b3261e;
+  --graph-side-a: #0072b2;           /* ~5.0:1 với chữ trắng */
+  --graph-side-b: #b35900;           /* ~4.8:1 với chữ trắng */
+  --graph-edge-cycle: #c2185b;       /* ~5.4:1 */
+  --graph-node-stuck: #8e24aa;       /* ~6.5:1 */
 
   --code-bg: #f8f9ff;
   --code-active-bg: rgba(61, 90, 254, 0.14);

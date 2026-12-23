@@ -4,8 +4,9 @@ Web app mô phỏng từng bước hoạt động của các thuật toán, có 
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Dự án có nhiều nhóm thuật toán;
 **đã làm: Sắp xếp, Tìm kiếm, Đồ thị**; còn "Sắp ra mắt": Tìm đường.
 
-**Phiên bản hiện tại: 0.9.1** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
-Radix Sort (có step "Đọc"); Tìm kiếm: Linear, Binary, Jump, Interpolation, Exponential, Ternary Search; Đồ thị: BFS, DFS; xem tất cả các bước. Đặc tả chi tiết của từng phiên bản nằm ở
+**Phiên bản hiện tại: 0.10.0** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
+Radix Sort (có step "Đọc"); Tìm kiếm: Linear, Binary, Jump, Interpolation, Exponential, Ternary Search; Đồ thị: BFS, DFS,
+Connected Components, Cycle Detection, Bipartite Check, Topological Sort (Kahn, DFS); xem tất cả các bước. Đặc tả chi tiết của từng phiên bản nằm ở
 `docs/specs/`; CLAUDE.md chỉ tóm tắt. Khi CLAUDE.md và spec lệch nhau, spec mới nhất là nguồn sự thật về hành vi.
 
 ## Ràng buộc kỹ thuật (bắt buộc)
@@ -22,7 +23,7 @@ Radix Sort (có step "Đọc"); Tìm kiếm: Linear, Binary, Jump, Interpolation
    không setTimeout/sleep/async/Promise.
 2. App thu toàn bộ steps vào mảng trước khi chạy (`AlgoSim.utils.collectSteps`).
 3. **Player** (`AlgoSim.createPlayer`) là đối tượng thuần, **không có hẹn giờ**: chỉ biết chuyển tới
-   bước k (`stepForward`, `stepBack`, `seek`, `reset`). Bước 0 = `initState(input)` chưa áp step nào.
+   bước k (`stepForward`, `stepBack`, `seek`, `reset`). Bước 0 = `initState(input, algo)` chưa áp step nào.
    Snapshot state + stats mỗi 50 bước; tua = khôi phục bản sao snapshot gần nhất rồi `applyStep` tới đích.
    Bất biến: state và stats sau mọi chuỗi tua/lùi phải giống hệt chạy thẳng tới cùng bước.
 4. **Clock** (`AlgoSim.createClock`) lo thời gian: play/pause/tốc độ (1–200 bước/giây) cho 1..6 player
@@ -40,7 +41,8 @@ AlgoSim.registerCategory({
   renderer,                             // id renderer đã đăng ký
   inputSchema,                          // UI dựng bảng dữ liệu đầu vào từ đây (size, kinds[{id,label,alias?}] → radio, defaultKind, manual,
                                         //   target? = { label, placeholder?, hint?, modes:[{id,label}], defaultMode } → ô giá trị cần tìm,
-                                        //   options? = [{ id, label, type: 'toggle', hint?, default }] → công tắc (vd "Có hướng"),
+                                        //   options? = [{ id, label, type: 'toggle', hint?, default, requiredOnHint?, requiredOffHint? }]
+                                        //   → công tắc (vd "Có hướng"); hint required* = gợi ý khi thuật toán bị làm mờ,
                                         //   manual.inputLabel? / inputHint? / inputMode? → nhãn, gợi ý, inputmode ô nhập tay)
   sizeOf, canvasLabel,                  // TÙY CHỌN: nhãn thanh kích thước (vd "Số đỉnh"), aria-label canvas
   createInput(options, rng),            // sinh dữ liệu tự động
@@ -51,9 +53,10 @@ AlgoSim.registerCategory({
                                         //   hiện ở thẻ thông tin (dd#info-<key>); summary: true → thêm cột bảng tổng kết
   resultColumn,                         // TÙY CHỌN: { label, text(finalState), value?(finalState) } hoặc mảng các object đó — cột kết quả
                                         //   bảng tổng kết (cột không có value được coi là cột chữ, data-col="text")
-  initState(input), applyStep(state, step), cloneState(state),
+  initState(input, algo), applyStep(state, step), cloneState(state),   // algo: thuật toán đang chạy (nhóm cũ bỏ qua được)
   statKeys,                             // [{ key, label, inc: { <stepType>: số } }] — core đếm theo bảng này
-  legend,                               // [{ key, label }] — key ánh xạ token màu
+  legend,                               // [{ key, label, tag? }] — key ánh xạ token màu; mục có tag chỉ hiện khi
+                                        //   thuật toán đang chọn khai báo tag đó trong legendTags
   stepTypes,                            // mảng chuỗi, phải chứa 'done'
   stepFilters,                          // TÙY CHỌN: [{ id, label, types: [stepType...] }] — bộ lọc panel "Tất cả các bước";
                                         //   id 'all' dành riêng (UI tự thêm), types phải thuộc stepTypes; không khai báo → ẩn thanh lọc
@@ -65,9 +68,12 @@ trong `js/categories/upcoming.js` → hiện tab "Sắp ra mắt".
 
 **Khai báo renderer:** `AlgoSim.registerRenderer(id, { create(canvas) → { draw(state), resize(), destroy() } })`
 
-**Khai báo thuật toán:** `AlgoSim.register({ id, category, name, complexity:{best,avg,worst,space}, description, pseudocode:[1–15 dòng], run: function*(input){}, verify?(input, finalState), …trường theo infoFields của nhóm })`
-(Sắp xếp: `stable`, `inPlace`; Tìm kiếm: `requiresSorted`; Đồ thị: `shortestPath`). `verify` riêng của thuật toán
-(tùy chọn) được selfTest gọi sau `verify` của nhóm. Id thuật toán là **toàn cục** (vd `linear-search`, `binary-search`).
+**Khai báo thuật toán:** `AlgoSim.register({ id, category, name, complexity:{best,avg,worst,space}, description, pseudocode:[1–15 dòng], run: function*(input){}, verify?(input, finalState), requires?, legendTags?, …trường theo infoFields của nhóm })`
+(Sắp xếp: `stable`, `inPlace`; Tìm kiếm: `requiresSorted`; Đồ thị: `shortestPath`, `wholeGraph`). `verify` riêng của thuật toán
+(tùy chọn) được selfTest gọi sau `verify` của nhóm. `requires: { <optionId>: boolean }` (tùy chọn) = điều kiện áp dụng theo
+`inputSchema.options`: `AS.unmetRequirement(algo, options)` trả `null` hoặc câu gợi ý; UI làm mờ thuật toán không hợp (checkbox khóa,
+gợi ý chữ), đổi công tắc thì tự bỏ chọn thuật toán hết hợp + `#algo-drop-note` (rỗng → tự chọn thuật toán hợp đầu tiên);
+selfTest bỏ ca có `options` không hợp. Id thuật toán là **toàn cục** (vd `linear-search`, `binary-search`).
 
 **Step:** trường chung `{ type, line, msg }` (`line` = dòng mã giả 1..n, riêng `done` có `line: null`;
 `msg` = giải thích tiếng Việt). Step chỉ chứa giá trị nguyên thủy, không giữ tham chiếu tới mảng dữ liệu.
@@ -85,11 +91,15 @@ xếp + `note`); `type ∈ range | compare | found | notFound | done` (`range: [
 Bộ đếm: `compare` → So sánh +1, Truy cập mảng +1. Renderer `array-search`, token `--bar-found`, `--bar-eliminated`, `--bar-target`.
 
 **Nhóm Đồ thị** (quy ước: `docs/specs/_quy-uoc-do-thi.md`): dữ liệu `{ n, edges, pos, layout }` (4–16 đỉnh, vị trí tính sẵn, tất định),
-5 kiểu (Thưa, Dày, Cây, Lưới, Không liên thông), nhập tay `0-1, 1-2` (`0->1`); đỉnh bắt đầu qua `inputSchema.target`; công tắc "Có hướng"
-qua `inputSchema.options` (bật/tắt không sinh lại đồ thị). Duyệt kề tăng dần, chỉ duyệt thành phần chứa đỉnh bắt đầu.
-`type ∈ visit | push | pop | edge | done` (trường `v, u, from, ds`); state có `fault` (applyStep ghi lỗi bất nhất, verify đòi rỗng).
-Bộ đếm: `visit` → Đỉnh đã thăm +1, `edge` → Cạnh đã xét +1. Renderer `graph-nodes` (+ `graph-strip` vẽ hàng đợi/ngăn xếp ở đáy canvas),
-token `--graph-*`. Hàm dùng chung `AS.graphData` (`graph-data.js`), msg `AS.graphMsg`, móc test `AS.graphTest`.
+6 kiểu (Thưa, Dày, Cây, Lưới, Không liên thông, Phân tầng (DAG)), nhập tay `0-1, 1-2` (`0->1`); đỉnh bắt đầu qua `inputSchema.target`;
+công tắc "Có hướng" qua `inputSchema.options` (bật/tắt không sinh lại đồ thị). Duyệt kề tăng dần. BFS/DFS (`wholeGraph: false`) chỉ duyệt
+thành phần chứa đỉnh bắt đầu; thuật toán `wholeGraph: true` duyệt toàn đồ thị bằng vòng ngoài 0..n−1, không đọc đỉnh bắt đầu.
+`type ∈ visit | push | pop | edge | cycle | done` (trường `v, u, from, ds`; `cycle {u, v}` ngay sau `edge u v`, ngay trước `done`, dừng ở
+chu trình/xung đột đầu tiên). State có `wholeGraph, task, comp, compCount, popped, indeg, cycle` và `fault` (applyStep ghi lỗi bất nhất,
+verify đòi rỗng). Thuật toán khai báo `task ∈ traverse | components | cycle | bipartite | topo-kahn | topo-dfs`; chỉ-vô-hướng/chỉ-có-hướng qua
+`requires: { directed }`. Bộ đếm: `visit` → Đỉnh đã thăm +1, `edge` → Cạnh đã xét +1. Renderer `graph-nodes` (+ `graph-layout`,
+`graph-style`, `graph-strip` vẽ hàng đợi/ngăn xếp và hàng kết quả L ở đáy canvas), token `--graph-*`. Hàm dùng chung `AS.graphData`
+(`graph-data.js`), sinh dữ liệu `AS.graphGen`, tham chiếu/chứng nhận `AS.graphRef`, msg `AS.graphMsg`, ca test `AS.graphCases`, móc test `AS.graphTest`.
 
 **selfTest:** `AlgoSim.selfTest({ verbose })` chạy mọi thuật toán qua móc `test` của nhóm.
 Không tự chạy khi tải trang, trừ khi URL có `?selftest`.
@@ -104,12 +114,14 @@ css/views.css     canvas, legend, mã giả, giải thích, bộ đếm, so sán
 css/controls.css  thanh điều khiển, tooltip phím tắt
 css/step-panel.css  panel "Tất cả các bước" (trượt phải, thanh lọc, danh sách cuộn ảo)
 js/core/        namespace.js (VERSION), utils.js, stats.js, registry.js, player.js (Player + Clock), selftest.js
-js/categories/  sorting.js, searching.js, graph-data.js, graph-msg.js, graph-test.js, graph.js, upcoming.js (nhóm "Sắp ra mắt")
-js/renderers/   array-bars.js (Sắp xếp), array-search.js (Tìm kiếm), graph-strip.js, graph-nodes.js (Đồ thị)
+js/categories/  sorting.js, searching.js, graph-gen.js, graph-data.js, graph-ref.js, graph-msg.js, graph-cases.js, graph-test.js,
+                graph.js, upcoming.js (nhóm "Sắp ra mắt")
+js/renderers/   array-bars.js (Sắp xếp), array-search.js (Tìm kiếm), graph-strip.js, graph-layout.js, graph-style.js, graph-nodes.js (Đồ thị)
 js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js,
                         merge.js, heap.js, counting.js, radix.js
 js/algorithms/searching/  linear.js, binary.js, jump.js, interpolation.js, exponential.js, ternary.js
-js/algorithms/graph/      bfs.js, dfs.js
+js/algorithms/graph/      bfs.js, dfs.js, connected-components.js, cycle-detection.js, bipartite-check.js,
+                          topo-kahn.js, topo-dfs.js
 js/ui/          view-utils.js, controls.js, input-extras.js, sidebar.js, step-model.js (không DOM), virtual-list.js,
                 step-panel.js, single-view.js, compare-view.js
 js/app.js
@@ -170,6 +182,11 @@ không bao giờ thêm nhánh `if (category.id === …)` hay logic riêng của 
   Thứ tự thăm, Độ sâu cây, Hàng chờ tối đa. Giao kèo thêm `options`, `sizeOf`, `canvasLabel`, `manual.input*`, `resultColumn` mảng,
   `verify` của thuật toán; khối giá trị cần tìm + công tắc tách sang `ui/input-extras.js`. Chi tiết: `docs/specs/v0.9.0-nhom-do-thi.md`,
   `docs/specs/v0.9.0-bfs.md`, `docs/specs/v0.9.0-dfs.md`, `docs/design/v0.9.0-nhom-do-thi.md`.
+- **v0.10.0 — Đồ thị đợt 1:** Connected Components (BFS, chỉ vô hướng), Cycle Detection (DFS, cả hai chế độ), Bipartite Check (BFS, chỉ
+  vô hướng), Topological Sort Kahn và DFS (chỉ có hướng; báo chu trình/đỉnh kẹt). Duyệt toàn đồ thị, dừng ở chu trình/xung đột đầu tiên;
+  step `cycle`, kiểu dữ liệu "Phân tầng (DAG)", cột "Kết luận". Giao kèo thêm `requires` (làm mờ thuật toán không hợp công tắc),
+  `legend[].tag` + `legendTags`, `initState(input, algo)`. Chi tiết: `docs/specs/v0.10.0-do-thi-dot-1.md`, `docs/specs/v0.10.0-<id>.md`,
+  `docs/design/v0.10.0-do-thi-dot-1.md`.
 
 ## Quy ước code
 - Mỗi file **JS và CSS** < 300 dòng; hàm ngắn, tên rõ nghĩa (tiếng Anh), comment tiếng Việt.
@@ -208,8 +225,8 @@ cho thấy thay đổi chạm tới mọi phần (ví dụ sửa `player.js`, `r
 | File thay đổi | Vùng bị ảnh hưởng cần kiểm |
 |---|---|
 | `js/algorithms/<nhóm>/<x>.js` | Chỉ thuật toán `<x>`: selfTest của nó, mã giả ↔ `line`, bộ đếm. Không kiểm thuật toán khác. |
-| `js/categories/<nhóm>.js` (kể cả file phụ như `graph-data.js`, `graph-test.js`) | Mọi thuật toán của nhóm đó (selfTest), bảng dữ liệu đầu vào, legend, bộ đếm, bộ lọc `stepFilters`. |
-| `js/renderers/<r>.js` | Canvas ở xem đơn và so sánh của nhóm dùng renderer đó; đổi theme; resize. |
+| `js/categories/<nhóm>.js` (kể cả file phụ như `graph-gen.js`, `graph-data.js`, `graph-ref.js`, `graph-cases.js`, `graph-test.js`) | Mọi thuật toán của nhóm đó (selfTest), bảng dữ liệu đầu vào, legend, bộ đếm, bộ lọc `stepFilters`. |
+| `js/renderers/<r>.js` (kể cả file phụ như `graph-layout.js`, `graph-style.js`, `graph-strip.js`) | Canvas ở xem đơn và so sánh của nhóm dùng renderer đó; đổi theme; resize. |
 | `js/core/player.js` | Rộng: tua/lùi/phát, timeline, so sánh, panel tất cả các bước. |
 | `js/core/registry.js`, `stats.js`, `utils.js`, `selftest.js` | Rộng: đăng ký nhóm/thuật toán, selfTest mọi thuật toán. |
 | `js/core/namespace.js` (version) | Tiêu chí phiên bản: `#app-version`, console.info, README, CHANGELOG. |
@@ -267,7 +284,7 @@ Phần tốn thời gian của analyst là **suy nghĩ**, không phải đọc f
   một thuật toán mẫu). Không bảo analyst "đọc spec cũ" hay "tìm hiểu dự án".
 - Mức suy nghĩ mặc định của analyst là `medium` (frontmatter `.claude/agents/analyst.md`). Chỉ truyền
   `effort: "high"` khi giao việc khó thật sự: đánh giá kiến trúc, thêm nhóm mới, thuật toán có nhiều biến thể dễ sai.
-- `docs/specs/_quy-uoc-sap-xep.md` và `docs/specs/_quy-uoc-tim-kiem.md` là file quy ước chung của từng nhóm (step, bộ đếm,
+- `docs/specs/_quy-uoc-sap-xep.md`, `docs/specs/_quy-uoc-tim-kiem.md` và `docs/specs/_quy-uoc-do-thi.md` là file quy ước chung của từng nhóm (step, bộ đếm,
   mẫu spec, tiêu chí nghiệm thu chung) do analyst duy trì. Khi quy ước của một nhóm thay đổi, giao analyst cập nhật file tương ứng.
 
 ## Cách giao việc cho agent con

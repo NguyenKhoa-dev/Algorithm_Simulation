@@ -36,12 +36,13 @@ function checkGenerated(kind, n, d, bad) {
   d.pos.forEach(function (p) { if (!(p[0] >= 0 && p[0] <= 1 && p[1] >= 0 && p[1] <= 1)) bad.push(tag + 'pos ngoài [0,1]'); });
   const comps = components(d);
   const total = n * (n - 1) / 2;
+  if (kind === 'dag') return; // dag: tính chất riêng ở nhóm graph1 (không bảo đảm liên thông, spec đợt §4.7)
   if (kind === 'sparse' && (comps.length !== 1 || d.edges.length !== n - 1 + Math.floor(n / 5))) bad.push(tag + 'sparse ' + d.edges.length + ' cạnh, ' + comps.length + ' tp');
   if (kind === 'dense' && (comps.length !== 1 || d.edges.length !== Math.min(total, Math.max(n, Math.ceil(0.4 * total))))) bad.push(tag + 'dense ' + d.edges.length);
   if (kind === 'tree' && (comps.length !== 1 || d.edges.length !== n - 1)) bad.push(tag + 'tree');
   if (kind === 'grid' && comps.length !== 1) bad.push(tag + 'grid không liên thông');
   if (kind === 'disconnected' && (comps.length !== (n >= 9 ? 3 : 2) || Math.min.apply(null, comps) < 2)) bad.push(tag + 'disconnected ' + comps.join('/'));
-  if (kind !== 'disconnected' && kind !== 'grid' && kind !== 'tree' && d.layout !== 'circle') bad.push(tag + 'layout');
+  if (kind !== 'disconnected' && kind !== 'grid' && kind !== 'tree' && kind !== 'dag' && d.layout !== 'circle') bad.push(tag + 'layout');
 }
 
 function dataTests(T, env) {
@@ -51,12 +52,12 @@ function dataTests(T, env) {
   const rng = AS.utils.createRng(2024);
   const sc = cat.inputSchema;
   const okSchema = sc.size.min === 4 && sc.size.max === 16 && sc.size.default === 8 && sc.size.label === 'Số đỉnh' && sc.defaultKind === 'sparse' &&
-    eq(sc.kinds.map(function (k) { return k.id + '|' + k.label; }), ['sparse|Thưa', 'dense|Dày', 'tree|Cây', 'grid|Lưới', 'disconnected|Không liên thông']) &&
+    eq(sc.kinds.map(function (k) { return k.id + '|' + k.label; }), ['sparse|Thưa', 'dense|Dày', 'tree|Cây', 'grid|Lưới', 'disconnected|Không liên thông', 'dag|Phân tầng (DAG)']) &&
     sc.target.label === 'Đỉnh bắt đầu (s)' && eq(sc.target.modes.map(function (m) { return m.id + '|' + m.label; }), ['first|Đỉnh 0', 'random|Ngẫu nhiên']) && sc.target.defaultMode === 'first' &&
     sc.options.length === 1 && sc.options[0].id === 'directed' && sc.options[0].label === 'Có hướng' && sc.options[0].type === 'toggle' && sc.options[0].default === false &&
     sc.manual.inputMode === 'text' && sc.manual.inputLabel === 'Nhập danh sách cạnh' && sc.manual.placeholder === 'VD: 0-1, 1-2, 2-3';
   T.check('G2', okSchema && cat.canvasLabel === 'Đồ thị mô phỏng thuật toán duyệt' && cat.name === 'Đồ thị' && cat.icon === 'network' && cat.renderer === 'graph-nodes' &&
-    eq(AS.listByCategory('graph').map(function (a) { return a.id; }), ['bfs', 'dfs']), 'schema nhóm Đồ thị đúng spec §3.2.1 (size 4–16/8, 5 kiểu, target, options.directed=false), 2 thuật toán bfs, dfs, renderer graph-nodes');
+    eq(AS.listByCategory('graph').map(function (a) { return a.id; }), ['bfs', 'dfs', 'connected-components', 'cycle-detection', 'bipartite-check', 'topo-kahn', 'topo-dfs']), 'schema nhóm Đồ thị (size 4–16/8, 6 kiểu gồm Phân tầng (DAG), target, options.directed=false), 7 thuật toán theo thứ tự đăng ký, renderer graph-nodes');
 
   // G3: sinh dữ liệu
   const bad = [];
@@ -65,7 +66,7 @@ function dataTests(T, env) {
       for (let t = 0; t < 200; t++) {
         const d = cat.createInput({ size: n, kind: kind }, rng);
         checkGenerated(kind, n, d, bad);
-        if (kind !== 'disconnected' && t % 20 === 0) {
+        if (kind !== 'disconnected' && kind !== 'dag' && t % 20 === 0) {
           const inp = G.makeInput(d, 0, { directed: true });
           if (G.reachable(inp).filter(Boolean).length !== n) bad.push(kind + n + ': có hướng s=0 không thăm đủ');
         }
@@ -79,7 +80,7 @@ function dataTests(T, env) {
   const dd = cat.createInput({ size: 16, kind: 'dense' }, rng);
   const g7 = cat.createInput({ size: 7, kind: 'grid' }, rng);
   T.check('G3', bad.length === 0 && eq(a, b) && eq(kinds, [4, 16, 7]) && e1 === 'Kiểu dữ liệu không hợp lệ: zzz' && dd.edges.length === 48 && g7.n === 7 && components(g7).length === 1,
-    '5 kind × n=4,9,16 × 200 lần đúng tính chất (liên thông, số cạnh, số thành phần, không khuyên/trùng, pos∈[0,1]²); có hướng s=0 thăm đủ; cùng seed → cùng kết quả; kẹp 4–16; kind lạ ném "' + e1 + '"; dense16=48 cạnh; lưới n=7 liên thông. ' + bad.slice(0, 3).join(';'));
+    '6 kind (dag chỉ kiểm hợp lệ chung; tính chất riêng ở nhóm graph1) × n=4,9,16 × 200 lần đúng tính chất (liên thông, số cạnh, số thành phần, không khuyên/trùng, pos∈[0,1]²); có hướng s=0 thăm đủ; cùng seed → cùng kết quả; kẹp 4–16; kind lạ ném "' + e1 + '"; dense16=48 cạnh; lưới n=7 liên thông. ' + bad.slice(0, 3).join(';'));
 
   // G4: parseInput
   const p = cat.parseInput;
@@ -185,14 +186,14 @@ function metaTests(T, env) {
   const AS = env.AS;
   const cat = AS.getCategory('graph');
   const algos = AS.listByCategory('graph');
-  T.check('G7-meta', eq(cat.stepTypes, ['visit', 'push', 'pop', 'edge', 'done']) &&
+  T.check('G7-meta', eq(cat.stepTypes, ['visit', 'push', 'pop', 'edge', 'cycle', 'done']) &&
     eq(cat.statKeys.map(function (k) { return [k.key, k.label, k.inc]; }), [['visits', 'Đỉnh đã thăm', { visit: 1 }], ['edges', 'Cạnh đã xét', { edge: 1 }]]) &&
-    eq(cat.legend.map(function (l) { return l.key + '|' + l.label; }), ['unvisited|Chưa thăm', 'frontier|Trong hàng đợi / ngăn xếp', 'current|Đang xét', 'finished|Đã xong', 'unreachable|Không tới được', 'activeEdge|Cạnh đang xét', 'treeEdge|Cạnh cây duyệt', 'start|Đỉnh bắt đầu (s)']) &&
-    eq(cat.stepFilters.map(function (f) { return f.id + '|' + f.label + '|' + f.types.join('+'); }), ['visit|Thăm đỉnh|visit+done', 'frontier|Hàng đợi / ngăn xếp|push+pop', 'edge|Xét cạnh|edge']) &&
-    eq(cat.infoFields, [{ key: 'shortestPath', label: 'Đường đi ngắn nhất', summary: true }]) &&
-    eq(cat.resultColumn.map(function (r) { return r.label + '|' + (typeof r.value); }), ['Thứ tự thăm|undefined', 'Độ sâu cây|function', 'Hàng chờ tối đa|function']) &&
-    algos.length === 2 && algos[0].shortestPath === true && algos[1].shortestPath === false && algos.every(function (a) { return a.stable === undefined && a.inPlace === undefined && typeof a.verify === 'function'; }),
-    'stepTypes, statKeys (visit/edge), legend 8 mục đúng thứ tự, 3 bộ lọc phân hoạch đủ 5 type, infoFields shortestPath, resultColumn 3 cột, BFS Có/DFS Không, không stable/inPlace');
+    eq(cat.legend.map(function (l) { return l.key + '|' + l.label + '|' + (l.tag || ''); }), ['unvisited|Chưa thăm|', 'frontier|Trong hàng đợi / ngăn xếp|', 'current|Đang xét|', 'finished|Đã xong|finished', 'unreachable|Không tới được|reach', 'stuck|Kẹt do chu trình|stuck', 'comp|Thành phần|components', 'sideA|Phía A|sides', 'sideB|Phía B|sides', 'activeEdge|Cạnh đang xét|', 'treeEdge|Cạnh cây duyệt|tree', 'cycleEdge|Chu trình / cạnh xung đột|cycle', 'start|Đỉnh bắt đầu (s)|reach']) &&
+    eq(cat.stepFilters.map(function (f) { return f.id + '|' + f.label + '|' + f.types.join('+'); }), ['visit|Thăm đỉnh|visit+done', 'frontier|Hàng đợi / ngăn xếp|push+pop', 'edge|Xét cạnh|edge', 'cycle|Chu trình / xung đột|cycle']) &&
+    eq(cat.infoFields, [{ key: 'shortestPath', label: 'Đường đi ngắn nhất', summary: true }, { key: 'wholeGraph', label: 'Duyệt toàn đồ thị' }]) &&
+    eq(cat.resultColumn.map(function (r) { return r.label + '|' + (typeof r.value); }), ['Thứ tự thăm|undefined', 'Độ sâu cây|function', 'Hàng chờ tối đa|function', 'Kết luận|undefined']) &&
+    algos.length === 7 && algos[0].wholeGraph === false && algos[1].wholeGraph === false && algos[0].shortestPath === true && algos[1].shortestPath === false && algos.every(function (a) { return a.stable === undefined && a.inPlace === undefined && typeof a.verify === 'function'; }),
+    'stepTypes (có cycle), statKeys (visit/edge), legend 13 mục + tag đúng thứ tự, 4 bộ lọc, infoFields shortestPath + wholeGraph, resultColumn 4 cột, BFS Có/DFS Không, 7 thuật toán, không stable/inPlace');
 }
 
 function validateTests(T, env) {
@@ -274,12 +275,13 @@ function registryTests(T, env) {
   ];
   const bad = rows.filter(function (r) { return !r[1]; }).map(function (r) { return r[0]; });
   const mkAlgo = function (extra) {
-    const a = Object.assign({ id: 'zz' + (k++), category: 'graph', name: 'x', description: 'x', complexity: { best: 'a', avg: 'a', worst: 'a', space: 'a' }, shortestPath: true, pseudocode: ['x'], run: function* () {} }, extra);
+    const a = Object.assign({ id: 'zz' + (k++), category: 'graph', name: 'x', description: 'x', complexity: { best: 'a', avg: 'a', worst: 'a', space: 'a' }, shortestPath: true, wholeGraph: false, pseudocode: ['x'], run: function* () {} }, extra);
     return throwsMsg(function () { AS.register(a); });
   };
   const rows2 = [
     ['verify không phải hàm', has(mkAlgo({ verify: 5 }), '"verify" phải là hàm')],
     ['thiếu shortestPath', has(mkAlgo({ shortestPath: undefined }), 'thiếu trường "shortestPath"')],
+    ['thiếu wholeGraph', has(mkAlgo({ wholeGraph: undefined }), 'thiếu trường "wholeGraph"')],
     ['verify là hàm hợp lệ', mkAlgo({ verify: function () { return null; } }) === null]
   ];
   const bad2 = rows2.filter(function (r) { return !r[1]; }).map(function (r) { return r[0]; });

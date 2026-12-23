@@ -5,72 +5,10 @@
   const U = AS.utils;
   const G = AS.graphData;
 
-  // Dựng input từ danh sách cạnh viết tay (bố cục tròn)
-  function mk(name, n, edges, s, directed) {
-    const data = { n: n, edges: edges, pos: G.circleLayout(n), layout: 'circle' };
-    return { name: name, input: G.makeInput(data, s, { directed: !!directed }) };
-  }
-
-  function path(n) { const e = []; for (let k = 0; k + 1 < n; k++) e.push([k, k + 1]); return e; }
-
-  function handCases() {
-    const star = []; for (let k = 1; k <= 6; k++) star.push([0, k]);
-    const k5 = []; for (let u = 0; u < 5; u++) for (let v = u + 1; v < 5; v++) k5.push([u, v]);
-    const bin = []; for (let k = 1; k < 7; k++) bin.push([Math.floor((k - 1) / 2), k]);
-    const grid = [];
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-      if (c < 2) grid.push([3 * r + c, 3 * r + c + 1]);
-      if (r < 2) grid.push([3 * r + c, 3 * r + c + 3]);
-    }
-    const cyc = path(6); cyc.push([5, 0]);
-    const dag = [[0, 1], [0, 2], [1, 3], [2, 3]];
-    const mess = [[0, 3], [0, 1], [0, 2], [1, 3]];
-    return [
-      mk('1 đỉnh vô hướng', 1, [], 0, false), mk('1 đỉnh có hướng', 1, [], 0, true),
-      mk('một cạnh s=0', 2, [[0, 1]], 0), mk('một cạnh s=1', 2, [[0, 1]], 1),
-      mk('một cạnh có hướng s=1', 2, [[0, 1]], 1, true),
-      mk('đường s=0', 5, path(5), 0), mk('đường s=2', 5, path(5), 2),
-      mk('chu trình 6', 6, cyc, 0), mk('sao s=3', 7, star, 3), mk('K5', 5, k5, 0),
-      mk('cây nhị phân 7', 7, bin, 0), mk('lưới 3x3 s=4', 9, grid, 4),
-      mk('không liên thông s=0', 6, [[0, 1], [1, 2], [3, 4]], 0), mk('không liên thông s=5', 6, [[0, 1], [1, 2], [3, 4]], 5),
-      mk('có hướng chu trình s=1', 3, [[0, 1], [1, 2], [2, 0]], 1, true),
-      mk('DAG s=0', 4, dag, 0, true), mk('DAG s=3', 4, dag, 3, true),
-      mk('hai chiều s=0', 3, [[0, 1], [1, 0], [1, 2]], 0, true), mk('hai chiều s=2', 3, [[0, 1], [1, 0], [1, 2]], 2, true),
-      mk('cạnh lộn xộn vô hướng', 4, mess, 0, false), mk('cạnh lộn xộn có hướng', 4, mess, 0, true)
-    ];
-  }
-
-  function generatedCases(rng) {
-    const out = [];
-    G.KINDS.forEach(function (kind) {
-      const d = G.createInput({ size: 16, kind: kind }, rng);
-      out.push({ name: kind + ' 16 vô hướng', input: G.makeInput(d, G.pickTarget(d, 'random', rng, {}), {}) });
-    });
-    ['sparse', 'dense', 'grid'].forEach(function (kind) {
-      const d = G.createInput({ size: 16, kind: kind }, rng);
-      out.push({ name: kind + ' 16 có hướng', input: G.makeInput(d, 0, { directed: true }) });
-    });
-    return out;
-  }
-
-  function inputs(rng, randomCases) {
-    const list = handCases().concat(generatedCases(rng));
-    for (let k = 1; k <= randomCases; k++) {
-      const n = U.randomInt(rng, 1, 16);
-      const edges = [];
-      const tries = U.randomInt(rng, 0, 2 * n);
-      for (let t = 0; t < tries; t++) {
-        const u = U.randomInt(rng, 0, n - 1);
-        const v = U.randomInt(rng, 0, n - 1);
-        if (u !== v) edges.push([u, v]);
-      }
-      list.push(mk('ngẫu nhiên #' + k, n, edges, U.randomInt(rng, 0, n - 1), k % 2 === 0));
-    }
-    return list;
-  }
+  function inputs(rng, randomCases) { return AS.graphCases.all(rng, randomCases); }
 
   // ---------- Kiểm từng step ----------
-  const FIELDS = { visit: ['v', 'from'], push: ['v', 'ds'], pop: ['v', 'ds'], edge: ['u', 'v'], done: [] };
+  const FIELDS = { visit: ['v', 'from'], push: ['v', 'ds'], pop: ['v', 'ds'], edge: ['u', 'v'], cycle: ['u', 'v'], done: [] };
 
   function hasArc(input, u, v) {
     return G.edgeIndex(input.edges, input.directed, u, v) >= 0;
@@ -89,9 +27,9 @@
       if (!idx(step.from) || step.from === step.v) return 'visit: from phải là null hoặc đỉnh khác v.';
       return hasArc(input, step.from, step.v) ? null : 'visit: không có cạnh từ from tới v.';
     }
-    if (step.type === 'edge') {
-      if (!idx(step.u) || !idx(step.v)) return 'edge: u hoặc v ngoài [0, n-1].';
-      return hasArc(input, step.u, step.v) ? null : 'edge: cạnh không tồn tại.';
+    if (step.type === 'edge' || step.type === 'cycle') {
+      if (!idx(step.u) || !idx(step.v)) return step.type + ': u hoặc v ngoài [0, n-1].';
+      return hasArc(input, step.u, step.v) ? null : step.type + ': cạnh không tồn tại.';
     }
     if (!idx(step.v)) return step.type + ': v ngoài [0, n-1].';
     return step.ds === 'queue' || step.ds === 'stack' ? null : step.type + ': ds phải là queue hoặc stack.';
@@ -115,7 +53,44 @@
     return s.parent[input.start] === -1 && s.depth[input.start] === 0 ? null : 'Gốc phải có cha −1 và độ sâu 0.';
   }
 
+  // Trạng thái cuối của đồ thị đã duyệt (nhiều gốc): cây cha, hàng đợi/ngăn xếp, cạnh đã xét, chứng nhận chu trình
+  function verifyWhole(input, s) {
+    if (s.done !== true) return 'Trạng thái chưa done.';
+    if (s.fault !== null) return 'Bước không nhất quán: ' + s.fault;
+    const bad = checkStatic(input, s);
+    if (bad) return bad;
+    for (let i = 0; i < s.order.length; i++) {
+      const v = s.order[i];
+      if (s.orderOf[v] !== i) return 'Đỉnh ' + v + ' bị thăm trùng.';
+      const p = s.parent[v];
+      if (p < 0) {
+        if (s.depth[v] !== 0) return 'Gốc ' + v + ' phải có độ sâu 0.';
+      } else if (s.orderOf[p] < 0 || s.orderOf[p] >= i || !hasArc(input, p, v) || s.depth[v] !== s.depth[p] + 1) {
+        return 'Cây cha sai ở đỉnh ' + v + '.';
+      }
+    }
+    const seen = function (v) { return s.orderOf[v] >= 0; };
+    const tail = function (e) { return input.directed ? seen(e[0]) : seen(e[0]) || seen(e[1]); };
+    for (let k = 0; k < input.edges.length; k++) {
+      if (s.examined[k] && !tail(input.edges[k])) return 'Cạnh ' + input.edges[k].join('-') + ' được xét từ đỉnh chưa thăm.';
+    }
+    if (s.cycle !== null) {
+      const err = AS.graphRef.cycleCertificate(input, s.cycle.nodes);
+      return err ? 'Chu trình báo ra không hợp lệ: ' + err : null;
+    }
+    if (s.frontier.length !== 0) return 'Hàng đợi/ngăn xếp còn phần tử mà không có chu trình.';
+    if (s.popped.length !== s.order.length || s.popped.slice().sort(function (a, b) { return a - b; }).join() !== s.order.slice().sort(function (a, b) { return a - b; }).join()) {
+      return 'Tập đỉnh đã lấy ra khác tập đỉnh đã thăm.';
+    }
+    for (let k = 0; k < input.edges.length; k++) {
+      if (tail(input.edges[k]) && !s.examined[k]) return 'Cạnh ' + input.edges[k].join('-') + ' của đỉnh đã thăm chưa được xét.';
+    }
+    if (s.task !== 'topo-kahn' && s.order.length !== input.n) return 'Chỉ thăm ' + s.order.length + '/' + input.n + ' đỉnh.';
+    return null;
+  }
+
   function verify(input, s) {
+    if (s.wholeGraph) return verifyWhole(input, s);
     if (s.done !== true) return 'Trạng thái chưa done.';
     if (s.fault !== null) return 'Bước không nhất quán: ' + s.fault;
     const bad = checkStatic(input, s);

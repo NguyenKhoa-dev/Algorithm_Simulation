@@ -56,6 +56,27 @@
   background-size: 100% 100%, 100% 100%, 100% 3px; background-position: 0 0, 0 0, center;
 }
 .legend-swatch[data-token="treeEdge"] { background-image: linear-gradient(var(--graph-edge-tree), var(--graph-edge-tree)); background-size: 100% 4px; background-position: center; }
+/* Đồ thị đợt 1: thành phần (nhiều màu), hai phía (chữ A/B), kẹt (viền đôi), cạnh chu trình (vạch dày + quầng) */
+.legend-swatch[data-token="comp"], .legend-swatch[data-token="sideA"], .legend-swatch[data-token="sideB"], .legend-swatch[data-token="stuck"] { border-radius: 50%; }
+.legend-swatch[data-token="comp"] {
+  border: 0; background: conic-gradient(var(--graph-comp-1) 0 25%, var(--graph-comp-2) 0 50%, var(--graph-comp-3) 0 75%, var(--graph-comp-4) 0);
+}
+.legend-swatch[data-token="sideA"], .legend-swatch[data-token="sideB"] {
+  display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; line-height: 1; color: var(--graph-node-text-on);
+}
+.legend-swatch[data-token="sideA"] { background: var(--graph-side-a); border-color: var(--graph-side-a); }
+.legend-swatch[data-token="sideA"]::after { content: "A"; }
+.legend-swatch[data-token="sideB"] { background: var(--graph-side-b); border-color: var(--graph-side-b); }
+.legend-swatch[data-token="sideB"]::after { content: "B"; }
+.legend-swatch[data-token="stuck"] {
+  background: color-mix(in srgb, var(--graph-node-stuck) 25%, transparent); border: 2px solid var(--graph-node-stuck);
+  box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 4px var(--graph-node-stuck);
+}
+.legend-swatch[data-token="cycleEdge"] {
+  width: 22px; border: 0; border-radius: 0; background-repeat: no-repeat; background-position: center;
+  background-image: linear-gradient(var(--graph-edge-cycle), var(--graph-edge-cycle)), linear-gradient(color-mix(in srgb, var(--graph-edge-cycle) 30%, transparent), color-mix(in srgb, var(--graph-edge-cycle) 30%, transparent));
+  background-size: 100% 5px, 100% 11px;
+}
 
 /* ---------- 8. MÃ GIẢ, GIẢI THÍCH ---------- */
 .pseudo { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0; margin: 0; list-style: none; counter-reset: ln; }

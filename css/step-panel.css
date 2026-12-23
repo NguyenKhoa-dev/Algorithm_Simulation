@@ -91,6 +91,11 @@
 .step-row-dot[data-type="push"] { background: var(--graph-node-frontier); border-radius: 0; width: 9px; height: 10px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .step-row-dot[data-type="pop"] { background: var(--graph-node-frontier); opacity: 0.55; border-radius: 0; width: 9px; height: 10px; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
 .step-row-dot[data-type="edge"] { background: var(--graph-edge-examined); width: 11px; height: 3px; border-radius: 1px; transform: rotate(-35deg); }
+/* cycle = dấu cộng xoay 45 độ (hình chữ X), khác mọi hình trên */
+.step-row-dot[data-type="cycle"] {
+  background: var(--graph-edge-cycle); border-radius: 0; width: 11px; height: 11px;
+  clip-path: polygon(20% 0, 50% 30%, 80% 0, 100% 20%, 70% 50%, 100% 80%, 80% 100%, 50% 70%, 20% 100%, 0 80%, 30% 50%, 0 20%);
+}
 
 /* Bước hiện tại: nền + thanh trái 4px + chữ đậm + mũi tên (không chỉ dựa vào màu) */
 .step-row.is-current { background: var(--code-active-bg); border-left-color: var(--code-active-bar); font-weight: 600; }

@@ -28,9 +28,9 @@
   }
 
   // Tua tới k rồi m, so với player mới chạy tuần tự m bước
-  function checkSeek(cat, steps, input, rng) {
+  function checkSeek(cat, algo, steps, input, rng) {
     const make = function () {
-      return AS.createPlayer({ category: cat, steps: steps, initialState: cat.initState(input) });
+      return AS.createPlayer({ category: cat, steps: steps, initialState: cat.initState(input, algo) });
     };
     const p = make();
     for (let r = 0; r < 2; r++) {
@@ -56,7 +56,7 @@
     const bad = checkSteps(cat, algo, r1.steps, input);
     if (bad) return bad;
     if (!U.deepEqual(input, orig)) return 'Dữ liệu đầu vào bị thay đổi.';
-    const player = AS.createPlayer({ category: cat, steps: r1.steps, initialState: cat.initState(input) });
+    const player = AS.createPlayer({ category: cat, steps: r1.steps, initialState: cat.initState(input, algo) });
     player.seek(player.total);
     const v = cat.test.verify(input, player.getState());
     if (v) return v;
@@ -65,7 +65,7 @@
       const own = algo.verify(input, player.getState());
       if (own) return own;
     }
-    return checkSeek(cat, r1.steps, input, rng);
+    return checkSeek(cat, algo, r1.steps, input, rng);
   }
 
   function report(result, rows) {
@@ -100,6 +100,8 @@
         algorithms++;
         const row = { 'Thuật toán': algo.name, 'Số ca': 0, 'Đạt': 0, 'Lỗi': 0 };
         list.forEach(function (c) {
+          // Bỏ ca có tùy chọn không thỏa "requires" của thuật toán (không tính vào số ca)
+          if (AS.unmetRequirement(algo, c.options || {}) !== null) return;
           cases++;
           row['Số ca']++;
           let reason = null;
@@ -111,6 +113,10 @@
             row['Đạt']++;
           }
         });
+        if (row['Số ca'] === 0) {
+          row['Lỗi']++;
+          failures.push({ algorithm: algo.id, caseName: '(không có ca)', reason: 'Không có ca kiểm thử nào thỏa "requires".', input: null });
+        }
         rows.push(row);
       });
     });

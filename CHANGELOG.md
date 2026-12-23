@@ -3,6 +3,18 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-23
+### Added
+- Nhóm Đồ thị đợt 1: Connected Components (BFS), Cycle Detection (DFS), Bipartite Check (BFS), Topological Sort (Kahn), Topological Sort (DFS); duyệt toàn đồ thị, dừng sớm ở chu trình/xung đột đầu tiên.
+- Kiểu dữ liệu "Phân tầng (DAG)"; step `cycle`; bộ lọc "Chu trình / xung đột"; cột "Kết luận" trong bảng tổng kết; thẻ thông tin "Duyệt toàn đồ thị".
+- Giao kèo `requires` (điều kiện áp dụng theo tùy chọn của nhóm): thuật toán không hợp chế độ "Có hướng" hiện mờ kèm lý do; đổi công tắc thì tự bỏ chọn thuật toán không hợp, báo bằng thông báo và tự chọn thuật toán hợp đầu tiên nếu không còn gì.
+- Legend lọc theo thuật toán đang chọn (`legend[].tag`, `legendTags`); renderer vẽ theo bài toán (màu thành phần, phía A/B, cạnh chu trình, đỉnh kẹt, hàng kết quả L).
+- `AS.unmetRequirement`, `AS.graphGen`, `AS.graphRef`, `AS.graphCases`.
+
+### Changed
+- `initState(input, algo)` nhận thêm thuật toán (nhóm không dùng thì bỏ qua); selfTest bỏ ca có tùy chọn không thỏa `requires`.
+- Tách `graph-data.js` thành `graph-gen.js` + `graph-data.js` + `graph-ref.js`, tách renderer Đồ thị thành `graph-layout.js`, `graph-style.js`, `graph-nodes.js`. BFS/DFS giữ nguyên chuỗi step.
+
 ## [0.9.1] - 2026-12-23
 ### Fixed
 - Canvas Đồ thị: thêm khoảng cách phía trên để đỉnh và nhãn "s" của đỉnh bắt đầu không sát mép.

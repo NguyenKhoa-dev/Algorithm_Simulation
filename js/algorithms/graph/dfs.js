@@ -53,7 +53,8 @@
   AS.register({
     id: 'dfs', category: 'graph', name: 'Depth-First Search (DFS)',
     complexity: { best: 'O(V + E)', avg: 'O(V + E)', worst: 'O(V + E)', space: 'O(V)' },
-    shortestPath: false,
+    shortestPath: false, wholeGraph: false,
+    legendTags: ['finished', 'reach', 'tree'],
     description: 'Duyệt theo chiều sâu: từ đỉnh đang xét, đi ngay sang đỉnh kề chưa thăm đầu tiên và tiếp tục đi sâu; khi hết đường thì quay lui. Dùng ngăn xếp (chính là ngăn xếp lời gọi đệ quy), nên ngăn xếp luôn là đường đi từ đỉnh bắt đầu tới đỉnh hiện tại. Cây DFS không bảo đảm đường đi ít cạnh nhất.',
     pseudocode: [
       'hàm DFS(u):',
