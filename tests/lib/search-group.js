@@ -1,6 +1,7 @@
 'use strict';
 /* Kiểm thử cấp nhóm Tìm kiếm (spec v0.6.0-nhom-tim-kiem: S2-S7, S11, S12 phần logic). Gọi từ tests/run-selftest.js nhóm search. */
 const H = require('./harness');
+const V = require('./version');
 const eq = H.eq;
 
 const throwsMsg = function (fn) { try { fn(); } catch (e) { return String(e.message); } return null; };
@@ -126,7 +127,7 @@ function stateTests(T, env) {
     has(ev, 21) && has([5, 5, 5, 5, 5, 5, 5, 5, 5, 5], 5) && has([5, 5, 5, 5, 5, 5, 5, 5, 5, 5], 6) && has([1, 3, 3, 3, 3, 7, 9], 3) && has([0, 500, 999], 0) && has([0, 500, 999], 999) &&
     list.filter(function (c) { return c.input.array.length === 200; }).length === 4 && list.length === 22 + 10 && list.every(function (c) { return nonDec(c.input.array); });
   const sr = AS.selfTest({ verbose: false });
-  const srch = sr.ok && sr.algorithms === 12 && sr.failures.length === 0;
+  const srch = sr.ok && sr.algorithms === V.ALL_ALGO_COUNT && sr.failures.length === 0;
   T.check('S7', need && srch && names.length === list.length, 'test.inputs đủ ca §3.6 (22 ca cố định + ngẫu nhiên, 4 ca 200 phần tử, đều không giảm); selfTest ok=' + sr.ok + ' algorithms=' + sr.algorithms + ' cases=' + sr.cases);
 }
 

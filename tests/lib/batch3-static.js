@@ -75,7 +75,7 @@ function run() {
 
   // E4 (lịch sử): mục [0.5.0] chỉ có ### Added nhắc Counting Sort, Radix Sort và bước "Đọc"
   const cl = H.read('CHANGELOG.md');
-  const m = new RegExp('## \\[0\\.5\\.0\\] - ' + V.RELEASE_DATE + '\\n### Added\\n([\\s\\S]*?)\\n\\n## \\[0\\.4\\.0\\]').exec(cl);
+  const m = new RegExp('## \\[0\\.5\\.0\\] - ' + V.HISTORY_DATES['0.5.0'] + '\\n### Added\\n([\\s\\S]*?)\\n\\n## \\[0\\.4\\.0\\]').exec(cl);
   const body = m ? m[1] : '';
   const vers = (cl.match(/^## \[\d+\.\d+\.\d+\]/gm) || []).map(function (x) { return x.slice(3); }).join(',');
   const okBody = !!m && !/^###\s+(?!Added)/m.test(body) && /Counting Sort/.test(body) && /Radix Sort/.test(body) && /Đọc/.test(body);

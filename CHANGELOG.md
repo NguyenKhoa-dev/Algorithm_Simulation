@@ -3,6 +3,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-23
+### Added
+- Thuật toán Jump Search (khối ⌊√n⌋, so phần tử cuối khối rồi quét tuần tự trong khối).
+- Thuật toán Interpolation Search (bản lặp, nội suy vị trí theo giá trị hai đầu vùng, ô đã so được ghi nhớ).
+
 ## [0.6.0] - 2026-12-22
 ### Added
 - Nhóm Tìm kiếm với Linear Search và Binary Search; mảng luôn sắp xếp tăng (nhập tay tự sắp xếp kèm thông báo).

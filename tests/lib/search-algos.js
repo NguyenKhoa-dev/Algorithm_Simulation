@@ -2,6 +2,7 @@
 /* Kiểm thử Linear Search và Binary Search (spec v0.6.0: T1-T10, L1-L9, B1-B9). Gọi từ tests/run-selftest.js nhóm search. */
 const H = require('./harness');
 const Ref = require('./search-ref');
+const V = require('./version');
 
 const eq = H.eq;
 const sig = function (s) { return s.type + ':' + s.line + ':' + (s.i === undefined ? '' : 'i' + s.i) + (s.range ? 'r' + s.range + '' : ''); };
@@ -25,7 +26,7 @@ function metaTests(T, env) {
   T.check('B1-B9meta', bin.category === 'searching' && bin.name === 'Binary Search' && eq(bin.complexity, { best: 'O(1)', avg: 'O(log n)', worst: 'O(log n)', space: 'O(1)' }) &&
     bin.requiresSorted === true && bin.description === BIN_DESC && eq(bin.pseudocode, BIN_PC) && bin.stable === undefined && bin.inPlace === undefined,
     'metadata + 10 dòng mã giả khớp nguyên văn; không có stable/inPlace');
-  T.check('registry-list', eq(AS.listByCategory('searching').map(function (a) { return a.id; }), ['linear-search', 'binary-search']), 'listByCategory(searching)=linear-search,binary-search');
+  T.check('registry-list', eq(AS.listByCategory('searching').map(function (a) { return a.id; }), V.SEARCH_IDS), 'listByCategory(searching)=' + V.SEARCH_IDS.join(','));
 }
 
 // Ví dụ chạy tay (L2, B7) và ca biên (§6)

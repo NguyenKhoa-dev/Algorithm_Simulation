@@ -5,7 +5,7 @@ const path = require('path');
 const H = require('./harness');
 const V = require('./version');
 
-const NEW_JS = ['js/categories/searching.js', 'js/renderers/array-search.js', 'js/algorithms/searching/linear.js', 'js/algorithms/searching/binary.js'];
+const NEW_JS = ['js/categories/searching.js', 'js/renderers/array-search.js'].concat(V.SEARCH_IDS.map(function (id) { return 'js/algorithms/searching/' + id.replace('-search', '') + '.js'; }));
 const CHANGED_JS = NEW_JS.concat(['js/app.js', 'js/categories/sorting.js', 'js/categories/upcoming.js', 'js/core/namespace.js', 'js/core/registry.js', 'js/ui/compare-view.js', 'js/ui/sidebar.js', 'js/ui/single-view.js']);
 const CHANGED_CSS = ['css/layout.css', 'css/step-panel.css', 'css/tokens.css', 'css/views.css'];
 
@@ -62,18 +62,20 @@ function run() {
   const cnt = NEW_JS.map(function (f) { return order.filter(function (o) { return o === f; }).length; });
   const iU = order.indexOf('js/categories/upcoming.js'), iS = order.indexOf('js/categories/searching.js'), iSo = order.indexOf('js/categories/sorting.js');
   const iR = order.indexOf('js/renderers/array-search.js'), iB = order.indexOf('js/renderers/array-bars.js');
-  const iL = order.indexOf('js/algorithms/searching/linear.js'), iBi = order.indexOf('js/algorithms/searching/binary.js'), iRx = order.indexOf('js/algorithms/sorting/radix.js'), iV = order.indexOf('js/ui/view-utils.js');
-  add('T12-script', cnt.every(function (c) { return c === 1; }) && iSo < iS && iS < iU && iB < iR && iRx < iL && iL < iBi && iBi < iV, 'mỗi file mới đúng 1 thẻ script; thứ tự sorting<searching<upcoming; array-bars<array-search; radix<linear<binary<view-utils');
+  const sIdx = V.SEARCH_IDS.map(function (id) { return order.indexOf('js/algorithms/searching/' + id.replace('-search', '') + '.js'); });
+  const iRx = order.indexOf('js/algorithms/sorting/radix.js'), iV = order.indexOf('js/ui/view-utils.js');
+  const asc = sIdx.every(function (v, k) { return v > (k ? sIdx[k - 1] : iRx); }) && sIdx[sIdx.length - 1] < iV;
+  add('T12-script', cnt.every(function (c) { return c === 1; }) && iSo < iS && iS < iU && iB < iR && asc, 'mỗi file mới đúng 1 thẻ script; thứ tự sorting<searching<upcoming; array-bars<array-search; radix<' + V.SEARCH_IDS.join('<') + '<view-utils');
   // upcoming.js không còn searching
   const up = H.read('js/categories/upcoming.js');
   add('C7', !/searching/.test(up) && /graph/.test(up) && /pathfinding/.test(up), 'upcoming.js không còn searching, còn graph + pathfinding');
   // Phiên bản và tài liệu
   const rd = H.read('README.md'), cl = H.read('CHANGELOG.md');
-  const miss = ['Linear Search', 'Binary Search', 'Tìm kiếm', 'linear.js', 'binary.js', 'searching.js', 'array-search'].filter(function (m) { return rd.indexOf(m) < 0; });
-  add('S15-readme', miss.length === 0, miss.length ? 'README thiếu: ' + miss.join(', ') : 'README nhắc Linear/Binary, Tìm kiếm, linear.js, binary.js, searching.js, array-search');
+  const miss = ['Linear Search', 'Binary Search', 'Jump Search', 'Interpolation Search', 'Tìm kiếm', 'linear.js', 'binary.js', 'jump.js', 'interpolation.js', 'searching.js', 'array-search'].filter(function (m) { return rd.indexOf(m) < 0; });
+  add('S15-readme', miss.length === 0, miss.length ? 'README thiếu: ' + miss.join(', ') : 'README nhắc 4 thuật toán Tìm kiếm, tên file của chúng, searching.js, array-search');
   const m60 = /## \[0\.6\.0\] - 2026-12-22\n### Added\n([\s\S]*?)\n### Changed\n([\s\S]*?)\n\n## \[0\.5\.1\]/.exec(cl);
-  add('S15-changelog', !!m60 && /Linear Search/.test(m60[1]) && /Binary Search/.test(m60[1]) && /array-search/.test(m60[1]) && /Sắp xếp giữ nguyên/.test(m60[2]) && /## \[Unreleased\]\s*\n\s*## \[0\.6\.0\]/.test(cl),
-    'CHANGELOG [0.6.0] có Added (Linear, Binary, array-search) + Changed (Sắp xếp giữ nguyên); [Unreleased] trống ngay trên');
+  add('S15-changelog', !!m60 && /Linear Search/.test(m60[1]) && /Binary Search/.test(m60[1]) && /array-search/.test(m60[1]) && /Sắp xếp giữ nguyên/.test(m60[2]),
+    'mục lịch sử CHANGELOG [0.6.0] có Added (Linear, Binary, array-search) + Changed (Sắp xếp giữ nguyên)');
   // Token CSS mới: đủ ở cả dark và light
   const tok = H.read('css/tokens.css');
   const miss2 = ['--bar-found', '--bar-eliminated', '--bar-target'].filter(function (t) { return (tok.match(new RegExp(t + ':', 'g')) || []).length < 2; });

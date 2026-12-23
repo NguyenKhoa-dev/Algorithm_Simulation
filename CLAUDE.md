@@ -4,8 +4,8 @@ Web app mô phỏng từng bước hoạt động của các thuật toán, có 
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Dự án có nhiều nhóm thuật toán;
 **đã làm: Sắp xếp, Tìm kiếm**; còn "Sắp ra mắt": Đồ thị, Tìm đường.
 
-**Phiên bản hiện tại: 0.6.0** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
-Radix Sort (có step "Đọc"); Tìm kiếm: Linear Search, Binary Search; xem tất cả các bước. Đặc tả chi tiết của từng phiên bản nằm ở
+**Phiên bản hiện tại: 0.7.0** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
+Radix Sort (có step "Đọc"); Tìm kiếm: Linear, Binary, Jump, Interpolation Search; xem tất cả các bước. Đặc tả chi tiết của từng phiên bản nằm ở
 `docs/specs/`; CLAUDE.md chỉ tóm tắt. Khi CLAUDE.md và spec lệch nhau, spec mới nhất là nguồn sự thật về hành vi.
 
 ## Ràng buộc kỹ thuật (bắt buộc)
@@ -95,7 +95,7 @@ js/categories/  sorting.js, searching.js, upcoming.js (nhóm "Sắp ra mắt")
 js/renderers/   array-bars.js (Sắp xếp), array-search.js (Tìm kiếm)
 js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js,
                         merge.js, heap.js, counting.js, radix.js
-js/algorithms/searching/  linear.js, binary.js
+js/algorithms/searching/  linear.js, binary.js, jump.js, interpolation.js
 js/ui/          view-utils.js, controls.js, sidebar.js, step-model.js (không DOM), virtual-list.js,
                 step-panel.js, single-view.js, compare-view.js
 js/app.js
@@ -144,6 +144,9 @@ không bao giờ thêm nhánh `if (category.id === …)` hay logic riêng của 
   ô giá trị cần tìm + nút "Có trong mảng"/"Không có trong mảng" (mặc định có). Radio kiểu dữ liệu, thẻ thông tin và cột bảng tổng kết
   nay do nhóm khai báo (`kinds`, `infoFields`, `resultColumn`). Chi tiết: `docs/specs/v0.6.0-nhom-tim-kiem.md`,
   `docs/specs/v0.6.0-linear-search.md`, `docs/specs/v0.6.0-binary-search.md`, `docs/design/v0.6.0-nhom-tim-kiem.md`.
+- **v0.7.0 — Tìm kiếm đợt 2:** Jump Search (m = ⌊√n⌋, phần tử cuối khối bằng x thì trả về ngay, pha tuần tự không so lại a[hi]),
+  Interpolation Search (điều kiện `a[lo] ≤ x ≤ a[hi]` tách thành `compare` tại lo/hi, nhớ ô đã so — mỗi ô so tối đa một lần,
+  không chia cho 0). Không thêm step type. Chi tiết: `docs/specs/v0.7.0-jump-search.md`, `docs/specs/v0.7.0-interpolation-search.md`.
 
 ## Quy ước code
 - Mỗi file **JS và CSS** < 300 dòng; hàm ngắn, tên rõ nghĩa (tiếng Anh), comment tiếng Việt.

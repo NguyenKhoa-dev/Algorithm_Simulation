@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const sleep = require('./cdp').sleep;
+const V = require('./version');
 
 const TOKEN_RGB = "(function(t){const m=/^#([0-9a-f]{6})$/i.exec(t.trim());return m?[0,2,4].map(function(k){return parseInt(m[1].substr(k,2),16)}).join(','):t})";
 const ARR = '30 3 21 8 15'; // sắp xếp thành 3, 8, 15, 21, 30
@@ -38,8 +39,8 @@ module.exports.run = async function (B, check) {
     soon:t.map(x=>{const e=x.querySelector('[data-role=soon]');return e?getComputedStyle(e).display!=='none':false}),
     checked:[...document.querySelectorAll('#algo-list input')].map(i=>i.checked),ids:[...document.querySelectorAll('#algo-list [data-algo-id]')].map(e=>e.dataset.algoId),
     title:document.getElementById('single-title').textContent,size:document.getElementById('input-size').value,min:document.getElementById('input-size').min,max:document.getElementById('input-size').max}})()`);
-  check('S1', s1.tabs.join() === 'sorting:false:false,searching:true:false,graph:false:true,pathfinding:false:true' && s1.soon.join() === 'false,false,true,true' && s1.ids.join() === 'linear-search,binary-search' &&
-    s1.checked.join() === 'true,false' && s1.title === 'Linear Search', JSON.stringify(s1));
+  check('S1', s1.tabs.join() === 'sorting:false:false,searching:true:false,graph:false:true,pathfinding:false:true' && s1.soon.join() === 'false,false,true,true' && s1.ids.join() === V.SEARCH_IDS.join() &&
+    s1.checked.join() === V.SEARCH_IDS.map(function (id, k) { return k === 0; }).join() && s1.title === 'Linear Search', JSON.stringify(s1));
   // S2/G3/D3: radio
   const s2 = await ev(`(()=>({radios:[...document.querySelectorAll('input[name=input-kind]')].map(r=>r.value+'|'+r.nextElementSibling.textContent+'|'+r.checked+'|'+r.id),size:document.getElementById('input-size').value,
     tb:!document.getElementById('target-block').classList.contains('hidden'),legend:[...document.querySelectorAll('#legend .legend-item')].map(e=>e.textContent.trim()),
