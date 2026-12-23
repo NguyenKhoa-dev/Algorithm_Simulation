@@ -116,8 +116,138 @@
     return null;
   }
 
+  // ---------- Cây khung nhỏ nhất (vô hướng; weights thiếu thì mọi cạnh nặng 1) ----------
+  const weightAt = function (input, k) { return input.weights ? input.weights[k] : 1; };
+
+  // Prim lazy: vòng ngoài 0..n−1, PQ thứ tự (w, u, v), kề tăng dần.
+  // accepted/rejected: chỉ số cạnh theo thứ tự quyết định; maxPq: số mục PQ lớn nhất
+  function prim(input) {
+    const adj = G.neighbors(input);
+    const inTree = Array(input.n).fill(false);
+    const out = { order: [], parent: Array(input.n).fill(-1), accepted: [], rejected: [], maxPq: 0 };
+    const pq = [];
+    const add = function (u) {
+      adj[u].forEach(function (v) {
+        if (inTree[v]) return;
+        pq.push([weightAt(input, G.edgeIndex(input.edges, false, u, v)), u, v]);
+        out.maxPq = Math.max(out.maxPq, pq.length);
+      });
+      pq.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; });
+    };
+    for (let x = 0; x < input.n; x++) {
+      if (inTree[x]) continue;
+      inTree[x] = true;
+      out.order.push(x);
+      add(x);
+      while (pq.length) {
+        const top = pq.shift();
+        const k = G.edgeIndex(input.edges, false, top[1], top[2]);
+        if (inTree[top[2]]) { out.rejected.push(k); continue; }
+        out.accepted.push(k);
+        inTree[top[2]] = true;
+        out.order.push(top[2]);
+        out.parent[top[2]] = top[1];
+        add(top[2]);
+      }
+    }
+    return out;
+  }
+
+  // Union-find tối giản (nén đường đi); trả hàm find và union
+  function dsu(n) {
+    const root = [];
+    for (let v = 0; v < n; v++) root.push(v);
+    const find = function (x) { while (root[x] !== x) { root[x] = root[root[x]]; x = root[x]; } return x; };
+    return { find: find, union: function (a, b) { root[find(a)] = find(b); } };
+  }
+
+  // Kruskal: sắp (w, u, v), dừng khi đủ n − 1 cạnh. examined = chỉ số cạnh đã xét theo thứ tự
+  function kruskal(input) {
+    const key = function (k) { return [weightAt(input, k), input.edges[k][0], input.edges[k][1]]; };
+    const idx = input.edges.map(function (_, k) { return k; }).sort(function (a, b) {
+      const x = key(a); const y = key(b);
+      return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+    });
+    const set = dsu(input.n);
+    const out = { accepted: [], rejected: [], examined: [] };
+    for (let p = 0; p < idx.length && out.accepted.length < input.n - 1; p++) {
+      const e = input.edges[idx[p]];
+      out.examined.push(idx[p]);
+      if (set.find(e[0]) === set.find(e[1])) { out.rejected.push(idx[p]); continue; }
+      set.union(e[0], e[1]);
+      out.accepted.push(idx[p]);
+    }
+    return out;
+  }
+
+  // Tổng trọng số rừng khung nhỏ nhất: Prim kiểu mảng O(V²) trên từng thành phần
+  function msfWeight(input) {
+    const n = input.n;
+    const w = [];
+    for (let v = 0; v < n; v++) w.push(Array(n).fill(0));
+    input.edges.forEach(function (e, k) { w[e[0]][e[1]] = w[e[1]][e[0]] = weightAt(input, k); });
+    const done = Array(n).fill(false);
+    let total = 0;
+    for (let x = 0; x < n; x++) {
+      if (done[x]) continue;
+      const best = Array(n).fill(Infinity);
+      best[x] = 0;
+      for (;;) {
+        let u = -1;
+        for (let v = 0; v < n; v++) if (!done[v] && best[v] < Infinity && (u < 0 || best[v] < best[u])) u = v;
+        if (u < 0) break;
+        done[u] = true;
+        total += best[u];
+        for (let v = 0; v < n; v++) if (!done[v] && w[u][v] > 0 && w[u][v] < best[v]) best[v] = w[u][v];
+      }
+    }
+    return total;
+  }
+
+  // Trọng số lớn nhất trên đường nối a → b trong rừng (danh sách cạnh idx); -1 nếu không nối được
+  function pathMax(input, idx, a, b) {
+    const seen = Array(input.n).fill(-1);
+    seen[a] = 0;
+    const stack = [a];
+    while (stack.length) {
+      const u = stack.pop();
+      idx.forEach(function (k) {
+        const e = input.edges[k];
+        const v = e[0] === u ? e[1] : e[1] === u ? e[0] : -1;
+        if (v >= 0 && seen[v] < 0) { seen[v] = Math.max(seen[u], weightAt(input, k)); stack.push(v); }
+      });
+    }
+    return seen[b];
+  }
+
+  // Chứng nhận rừng khung nhỏ nhất: null hoặc mô tả lỗi (không dựa vào thuật toán nào)
+  function mstCertificate(input, idx) {
+    if (!Array.isArray(idx)) return 'tập cạnh cây khung không phải mảng';
+    const set = dsu(input.n);
+    const used = {};
+    for (let i = 0; i < idx.length; i++) {
+      const k = idx[i];
+      if (!Number.isInteger(k) || k < 0 || k >= input.edges.length) return 'chỉ số cạnh ' + k + ' không hợp lệ';
+      if (used[k]) return 'cạnh ' + input.edges[k].join('-') + ' xuất hiện hai lần';
+      used[k] = true;
+      const e = input.edges[k];
+      if (set.find(e[0]) === set.find(e[1])) return 'cạnh ' + e.join('-') + ' tạo chu trình trong cây khung';
+      set.union(e[0], e[1]);
+    }
+    const want = input.n - componentCount(input);
+    if (idx.length !== want) return 'cây khung có ' + idx.length + ' cạnh, phải có ' + want;
+    for (let k = 0; k < input.edges.length; k++) {
+      if (used[k]) continue;
+      const e = input.edges[k];
+      if (weightAt(input, k) < pathMax(input, idx, e[0], e[1])) return 'cạnh ' + e.join('-') + ' nhẹ hơn một cạnh trên đường nối hai đầu nó trong cây (cây không nhỏ nhất)';
+    }
+    const total = idx.reduce(function (t, k) { return t + weightAt(input, k); }, 0);
+    return total === msfWeight(input) ? null : 'tổng trọng số ' + total + ' khác ' + msfWeight(input);
+  }
+
   AS.graphRef = {
-    forest: forest, kahn: kahn, isTopoOrder: isTopoOrder,
-    hasCycle: hasCycle, isBipartite: isBipartite, cycleCertificate: cycleCertificate
+    forest: forest, kahn: kahn, isTopoOrder: isTopoOrder, componentCount: componentCount,
+    hasCycle: hasCycle, isBipartite: isBipartite, cycleCertificate: cycleCertificate,
+    prim: prim, kruskal: kruskal, msfWeight: msfWeight, mstCertificate: mstCertificate
   };
 })(window.AlgoSim);

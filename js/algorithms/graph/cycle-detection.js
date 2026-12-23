@@ -90,7 +90,7 @@
   AS.register({
     id: 'cycle-detection', category: 'graph', name: 'Cycle Detection (DFS)',
     complexity: { best: 'O(V + E)', avg: 'O(V + E)', worst: 'O(V + E)', space: 'O(V)' },
-    shortestPath: false, wholeGraph: true, task: 'cycle',
+    shortestPath: false, wholeGraph: true, weighted: false, task: 'cycle',
     legendTags: ['finished', 'tree', 'cycle'],
     description: 'Dùng DFS trên toàn đồ thị (thử lần lượt mọi đỉnh chưa thăm làm gốc) để kiểm tra đồ thị có chu trình không. Ngăn xếp lời gọi luôn là đường đi từ gốc tới đỉnh đang xét; gặp cạnh tới một đỉnh còn trong ngăn xếp là khép được chu trình (vô hướng: trừ cạnh vừa đi xuống từ cha). Kết quả: "Có chu trình" kèm một chu trình cụ thể, hoặc "Không có chu trình".',
     pseudocode: [

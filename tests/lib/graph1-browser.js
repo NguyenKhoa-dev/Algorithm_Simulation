@@ -36,7 +36,7 @@ module.exports.run = async function (B, check) {
   // ---- T3: làm mờ khi vô hướng ----
   const l0 = await list();
   const hasHint = function (s, id) { return s.indexOf(id) >= 0; };
-  check('V-T3-undirected', /bfs:1: ; dfs:0: ; connected-components:0: ; cycle-detection:0: ; bipartite-check:0: ; topo-kahn:0dua:Cần bật "Có hướng" ; topo-dfs:0dua:Cần bật "Có hướng"$/.test(l0), l0);
+  check('V-T3-undirected', /bfs:1: ; dfs:0: ; connected-components:0: ; cycle-detection:0: ; bipartite-check:0: ; topo-kahn:0dua:Cần bật "Có hướng" ; topo-dfs:0dua:Cần bật "Có hướng" ; prim:0: ; kruskal:0:$/.test(l0), l0);
   // Tương phản chữ gợi ý và tên thuật toán mờ (>= 4.5:1) ở dark và light
   const CONTRAST = `(()=>{const rgb=c=>c.match(/[\\d.]+/g).map(Number);const lum=c=>{const [r,g,b]=c.slice(0,3).map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*r+0.7152*g+0.0722*b};
     const bgOf=e=>{for(let x=e;x;x=x.parentElement){const c=rgb(getComputedStyle(x).backgroundColor);if(c.length<4||c[3]>0.99)return c}return [255,255,255]};
@@ -59,13 +59,13 @@ module.exports.run = async function (B, check) {
   await sleep(300);
   const sa = await ev("[...document.querySelectorAll('#algo-list input:checked')].map(i=>i.closest('[data-algo-id]').dataset.algoId).join()");
   const cnt = await ev("document.getElementById('algo-count').textContent");
-  check('V-T5-selectAll-undirected', sa === 'bfs,dfs,connected-components,cycle-detection,bipartite-check' && cnt === '5/6', 'Chọn tất cả (vô hướng) = ' + sa + ' ' + cnt);
+  check('V-T5-selectAll-undirected', sa === 'bfs,dfs,connected-components,cycle-detection,bipartite-check,prim' && cnt === '6/6', 'Chọn tất cả (vô hướng, 7 thuật toán hợp, giới hạn 6 nên Kruskal không được chọn: spec W11) = ' + sa + ' ' + cnt);
 
   // ---- T4: bật Có hướng, bỏ CC + hai phía ----
   await setDirected(true);
   const n1 = await note(), l2 = await list();
-  check('V-T4-drop', n1.vis && n1.t === 'Đã bỏ chọn Connected Components (BFS), Bipartite Check (BFS) vì không dùng được khi bật "Có hướng".' && n1.role === 'status' && n1.live === 'polite' &&
-    /connected-components:0dua:Chỉ cho đồ thị vô hướng/.test(l2) && /bipartite-check:0dua:Chỉ cho đồ thị vô hướng/.test(l2) && /bfs:1:/.test(l2) && /dfs:1:/.test(l2) && /cycle-detection:1:/.test(l2) && /topo-kahn:0:/.test(l2), JSON.stringify(n1) + ' ' + l2);
+  check('V-T4-drop', n1.vis && n1.t === 'Đã bỏ chọn Connected Components (BFS), Bipartite Check (BFS), Minimum Spanning Tree (Prim) vì không dùng được khi bật "Có hướng".' && n1.role === 'status' && n1.live === 'polite' &&
+    /connected-components:0dua:Chỉ cho đồ thị vô hướng/.test(l2) && /bipartite-check:0dua:Chỉ cho đồ thị vô hướng/.test(l2) && /prim:0dua:Chỉ cho đồ thị vô hướng/.test(l2) && /kruskal:0dua:Chỉ cho đồ thị vô hướng/.test(l2) && /bfs:1:/.test(l2) && /dfs:1:/.test(l2) && /cycle-detection:1:/.test(l2) && /topo-kahn:0:/.test(l2), JSON.stringify(n1) + ' ' + l2);
   await click('#btn-select-all');
   await sleep(300);
   const sa2 = await ev("[...document.querySelectorAll('#algo-list input:checked')].map(i=>i.closest('[data-algo-id]').dataset.algoId).join()");
@@ -79,7 +79,7 @@ module.exports.run = async function (B, check) {
   // Bật lại: không khôi phục, thông báo ẩn
   await setDirected(true);
   const n4 = await note(), l4 = await list();
-  check('V-T4-noRestore', !n4.vis && /^bfs:1: ; dfs:0: ; connected-components:0dua:Chỉ cho đồ thị vô hướng ; cycle-detection:0: ; bipartite-check:0dua:Chỉ cho đồ thị vô hướng ; topo-kahn:0: ; topo-dfs:0:$/.test(l4), JSON.stringify(n4) + ' ' + l4);
+  check('V-T4-noRestore', !n4.vis && /^bfs:1: ; dfs:0: ; connected-components:0dua:Chỉ cho đồ thị vô hướng ; cycle-detection:0: ; bipartite-check:0dua:Chỉ cho đồ thị vô hướng ; topo-kahn:0: ; topo-dfs:0: ; prim:0dua:Chỉ cho đồ thị vô hướng ; kruskal:0dua:Chỉ cho đồ thị vô hướng$/.test(l4), JSON.stringify(n4) + ' ' + l4);
   // Thông báo ẩn khi đổi lựa chọn thuật toán
   await pick(['topo-kahn']);
   await setDirected(false);
@@ -136,8 +136,8 @@ module.exports.run = async function (B, check) {
   await seek(tot); await sleep(300);
   const ccEnd = await msg(), ccStats = await stats();
   const c1 = await px('comp-1', 6), c2 = await px('comp-2', 6), c3 = await px('comp-3', 6), start = await px('start', 0);
-  check('V-CC-U', info.wg === 'Có' && info.sp === 'Không' && /Duyệt toàn đồ thị/.test(info.dt) && tot === 32 && ccEnd === 'Hoàn tất! 3 thành phần: {0, 1, 2, 3}, {4, 5}, {6}.' && ccStats === 'Đỉnh đã thăm=7|Cạnh đã xét=10|Bước=32 / 32' && c1 > 200 && c2 > 100 && c3 > 100 && start === 0,
-    JSON.stringify([info, tot, ccEnd, ccStats, c1, c2, c3, 'start px=' + start]));
+  check('V-CC-U', info.wg === 'Có' && info.sp === 'Không' && /Duyệt toàn đồ thị/.test(info.dt) && tot === 32 && ccEnd === 'Hoàn tất! 3 thành phần: {0, 1, 2, 3}, {4, 5}, {6}.' && ccStats === 'Đỉnh đã thăm=7|Cạnh đã xét=10|Bước=32 / 32' && c1 > 200 && c2 > 100 && c3 > 100 && start < 100,
+    JSON.stringify([info, tot, ccEnd, ccStats, c1, c2, c3, 'start px=' + start + ' (<100: chỉ chữ số trọng số trùng màu --graph-start; không có vòng đỉnh bắt đầu)']));
   await input('input-target', '5', 'btn-apply-target'); await sleep(300);
   check('V-T15-start', (await total()) === 32 && !/^$/.test(await msg()), 'đổi s=5: tổng vẫn 32');
   await input('input-target', '0', 'btn-apply-target');

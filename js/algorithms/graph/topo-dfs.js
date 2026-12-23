@@ -93,7 +93,7 @@
   AS.register({
     id: 'topo-dfs', category: 'graph', name: 'Topological Sort (DFS)',
     complexity: { best: 'O(V + E)', avg: 'O(V + E)', worst: 'O(V + E)', space: 'O(V)' },
-    shortestPath: false, wholeGraph: true, task: 'topo-dfs',
+    shortestPath: false, wholeGraph: true, weighted: false, task: 'topo-dfs',
     requires: { directed: true }, legendTags: ['finished', 'tree', 'cycle'],
     description: 'Sắp xếp tô-pô bằng DFS: duyệt theo chiều sâu toàn đồ thị có hướng; khi một đỉnh đã xét hết đỉnh kề (quay lui) thì đưa nó vào đầu danh sách L, nên L cuối cùng là thứ tự tô-pô (đảo ngược thứ tự xong). Dùng ngăn xếp lời gọi đệ quy với ba màu trắng/xám/đen; gặp cạnh tới đỉnh xám (đang trong ngăn xếp) nghĩa là có chu trình, không tồn tại thứ tự tô-pô.',
     pseudocode: [

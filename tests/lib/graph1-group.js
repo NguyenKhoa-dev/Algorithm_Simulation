@@ -30,7 +30,7 @@ function registryTests(T, env) {
   let k = 0;
   const mkAlgo = function (extra) {
     return throwsMsg(function () {
-      AS.register(Object.assign({ id: 'zz' + (k++), category: 'graph', name: 'x', description: 'x', complexity: { best: 'a', avg: 'a', worst: 'a', space: 'a' }, shortestPath: true, wholeGraph: false, pseudocode: ['x'], run: function* () {} }, extra));
+      AS.register(Object.assign({ id: 'zz' + (k++), category: 'graph', name: 'x', description: 'x', complexity: { best: 'a', avg: 'a', worst: 'a', space: 'a' }, shortestPath: true, wholeGraph: false, weighted: false, pseudocode: ['x'], run: function* () {} }, extra));
     });
   };
   const reg = function (mod) {
@@ -60,7 +60,7 @@ function registryTests(T, env) {
   const sc = JSON.parse(JSON.stringify(base.inputSchema));
   delete sc.options[0].requiredOnHint; delete sc.options[0].requiredOffHint;
   AS.registerCategory(Object.assign({}, base, { id: 'tmpq', inputSchema: sc }));
-  const mkq = function (id, req) { return AS.register({ id: id, category: 'tmpq', name: 'x', description: 'x', complexity: { best: 'a', avg: 'a', worst: 'a', space: 'a' }, shortestPath: false, wholeGraph: false, pseudocode: ['x'], run: function* () {}, requires: req }); };
+  const mkq = function (id, req) { return AS.register({ id: id, category: 'tmpq', name: 'x', description: 'x', complexity: { best: 'a', avg: 'a', worst: 'a', space: 'a' }, shortestPath: false, wholeGraph: false, weighted: false, pseudocode: ['x'], run: function* () {}, requires: req }); };
   const qon = mkq('qon', { directed: true }), qoff = mkq('qoff', { directed: false });
   const t2 = [
     U(g('bfs'), { directed: true }) === null, U(g('bubble-sort'), {}) === null, U(undefined, {}) === null,

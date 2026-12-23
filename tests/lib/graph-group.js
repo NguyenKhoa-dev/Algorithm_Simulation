@@ -55,9 +55,9 @@ function dataTests(T, env) {
     eq(sc.kinds.map(function (k) { return k.id + '|' + k.label; }), ['sparse|Thưa', 'dense|Dày', 'tree|Cây', 'grid|Lưới', 'disconnected|Không liên thông', 'dag|Phân tầng (DAG)']) &&
     sc.target.label === 'Đỉnh bắt đầu (s)' && eq(sc.target.modes.map(function (m) { return m.id + '|' + m.label; }), ['first|Đỉnh 0', 'random|Ngẫu nhiên']) && sc.target.defaultMode === 'first' &&
     sc.options.length === 1 && sc.options[0].id === 'directed' && sc.options[0].label === 'Có hướng' && sc.options[0].type === 'toggle' && sc.options[0].default === false &&
-    sc.manual.inputMode === 'text' && sc.manual.inputLabel === 'Nhập danh sách cạnh' && sc.manual.placeholder === 'VD: 0-1, 1-2, 2-3';
+    sc.manual.inputMode === 'text' && sc.manual.inputLabel === 'Nhập danh sách cạnh' && sc.manual.placeholder === 'VD: 0-1:4, 1-2:7, 2-3';
   T.check('G2', okSchema && cat.canvasLabel === 'Đồ thị mô phỏng thuật toán duyệt' && cat.name === 'Đồ thị' && cat.icon === 'network' && cat.renderer === 'graph-nodes' &&
-    eq(AS.listByCategory('graph').map(function (a) { return a.id; }), ['bfs', 'dfs', 'connected-components', 'cycle-detection', 'bipartite-check', 'topo-kahn', 'topo-dfs']), 'schema nhóm Đồ thị (size 4–16/8, 6 kiểu gồm Phân tầng (DAG), target, options.directed=false), 7 thuật toán theo thứ tự đăng ký, renderer graph-nodes');
+    eq(AS.listByCategory('graph').map(function (a) { return a.id; }), ['bfs', 'dfs', 'connected-components', 'cycle-detection', 'bipartite-check', 'topo-kahn', 'topo-dfs', 'prim', 'kruskal']), 'schema nhóm Đồ thị (size 4–16/8, 6 kiểu gồm Phân tầng (DAG), target, options.directed=false), 9 thuật toán theo thứ tự đăng ký, renderer graph-nodes');
 
   // G3: sinh dữ liệu
   const bad = [];
@@ -87,14 +87,14 @@ function dataTests(T, env) {
   const m = function (t) { const r = p(t); return r.ok ? 'ok' : r.error; };
   const ok1 = p('0 -> 1, 1 - 2'), ok2 = p('0-1, 1-0, 0-1'), ok3 = p('5'), ok4 = p('0-1; 2-3 7');
   const lines = [
-    m('') === 'Vui lòng nhập danh sách cạnh, ví dụ: 0-1, 1-2, 2-3.', m('   ') === 'Vui lòng nhập danh sách cạnh, ví dụ: 0-1, 1-2, 2-3.',
-    m('0-1, a') === 'Mục "a" không hợp lệ: dùng dạng u-v (vd 0-1) hoặc một số đỉnh đơn lẻ.',
-    m('0-1-2') === 'Mục "0-1-2" không hợp lệ: dùng dạng u-v (vd 0-1) hoặc một số đỉnh đơn lẻ.',
+    m('') === 'Vui lòng nhập danh sách cạnh, ví dụ: 0-1:4, 1-2:7, 2-3.', m('   ') === 'Vui lòng nhập danh sách cạnh, ví dụ: 0-1:4, 1-2:7, 2-3.',
+    m('0-1, a') === 'Mục "a" không hợp lệ: dùng dạng u-v hoặc u-v:w (vd 0-1 hoặc 0-1:5), hoặc một số đỉnh đơn lẻ.',
+    m('0-1-2') === 'Mục "0-1-2" không hợp lệ: dùng dạng u-v hoặc u-v:w (vd 0-1 hoặc 0-1:5), hoặc một số đỉnh đơn lẻ.',
     m('0-16') === 'Đỉnh "16" vượt giới hạn: chỉ dùng đỉnh từ 0 đến 15 (tối đa 16 đỉnh).',
     m('20') === 'Đỉnh "20" vượt giới hạn: chỉ dùng đỉnh từ 0 đến 15 (tối đa 16 đỉnh).',
     m('3-3') === 'Cạnh "3-3" không hợp lệ: không hỗ trợ khuyên (cạnh nối một đỉnh với chính nó).',
     m(new Array(301).fill('0-1').join(' ')) === 'Tối đa 300 mục (bạn đã nhập 301).', p(new Array(300).fill('0-1').join(' ')).ok,
-    m('x-16, 3-3') === 'Mục "x-16" không hợp lệ: dùng dạng u-v (vd 0-1) hoặc một số đỉnh đơn lẻ.',
+    m('x-16, 3-3') === 'Mục "x-16" không hợp lệ: dùng dạng u-v hoặc u-v:w (vd 0-1 hoặc 0-1:5), hoặc một số đỉnh đơn lẻ.',
     m('0-16, 3-3') === 'Đỉnh "16" vượt giới hạn: chỉ dùng đỉnh từ 0 đến 15 (tối đa 16 đỉnh).',
     ok1.ok && ok1.value.n === 3 && eq(ok1.value.edges, [[0, 1], [1, 2]]) && ok1.note === undefined && ok1.value.layout === 'circle' && ok1.value.pos.length === 3,
     ok2.ok && eq(ok2.value.edges, [[0, 1], [1, 0]]) && ok2.note === 'Đã bỏ 1 cạnh trùng lặp. Có cặp cạnh hai chiều (vd 0-1 và 1-0): khi vô hướng, hai cạnh được gộp làm một.',
@@ -186,14 +186,14 @@ function metaTests(T, env) {
   const AS = env.AS;
   const cat = AS.getCategory('graph');
   const algos = AS.listByCategory('graph');
-  T.check('G7-meta', eq(cat.stepTypes, ['visit', 'push', 'pop', 'edge', 'cycle', 'done']) &&
+  T.check('G7-meta', eq(cat.stepTypes, ['visit', 'push', 'pop', 'edge', 'cycle', 'accept', 'reject', 'done']) &&
     eq(cat.statKeys.map(function (k) { return [k.key, k.label, k.inc]; }), [['visits', 'Đỉnh đã thăm', { visit: 1 }], ['edges', 'Cạnh đã xét', { edge: 1 }]]) &&
-    eq(cat.legend.map(function (l) { return l.key + '|' + l.label + '|' + (l.tag || ''); }), ['unvisited|Chưa thăm|', 'frontier|Trong hàng đợi / ngăn xếp|', 'current|Đang xét|', 'finished|Đã xong|finished', 'unreachable|Không tới được|reach', 'stuck|Kẹt do chu trình|stuck', 'comp|Thành phần|components', 'sideA|Phía A|sides', 'sideB|Phía B|sides', 'activeEdge|Cạnh đang xét|', 'treeEdge|Cạnh cây duyệt|tree', 'cycleEdge|Chu trình / cạnh xung đột|cycle', 'start|Đỉnh bắt đầu (s)|reach']) &&
-    eq(cat.stepFilters.map(function (f) { return f.id + '|' + f.label + '|' + f.types.join('+'); }), ['visit|Thăm đỉnh|visit+done', 'frontier|Hàng đợi / ngăn xếp|push+pop', 'edge|Xét cạnh|edge', 'cycle|Chu trình / xung đột|cycle']) &&
-    eq(cat.infoFields, [{ key: 'shortestPath', label: 'Đường đi ngắn nhất', summary: true }, { key: 'wholeGraph', label: 'Duyệt toàn đồ thị' }]) &&
+    eq(cat.legend.map(function (l) { return l.key + '|' + l.label + '|' + (l.tag || ''); }), ['unvisited|Chưa thăm|', 'frontier|Trong hàng đợi / ngăn xếp|', 'current|Đang xét|', 'finished|Đã xong|finished', 'unreachable|Không tới được|reach', 'stuck|Kẹt do chu trình|stuck', 'comp|Thành phần|components', 'sideA|Phía A|sides', 'sideB|Phía B|sides', 'activeEdge|Cạnh đang xét|', 'treeEdge|Cạnh cây duyệt|tree', 'cycleEdge|Chu trình / cạnh xung đột|cycle', 'mstEdge|Cạnh cây khung|mst', 'rejectedEdge|Cạnh bị loại|mst', 'pqEdge|Cạnh trong hàng đợi ưu tiên|pq', 'weight|Trọng số (số trên cạnh)|mst', 'start|Đỉnh bắt đầu (s)|reach']) &&
+    eq(cat.stepFilters.map(function (f) { return f.id + '|' + f.label + '|' + f.types.join('+'); }), ['visit|Thăm đỉnh|visit+done', 'frontier|Hàng đợi / ngăn xếp|push+pop', 'edge|Xét cạnh|edge', 'cycle|Chu trình / xung đột|cycle', 'mst|Nhận / loại cạnh|accept+reject']) &&
+    eq(cat.infoFields, [{ key: 'shortestPath', label: 'Đường đi ngắn nhất', summary: true }, { key: 'wholeGraph', label: 'Duyệt toàn đồ thị' }, { key: 'weighted', label: 'Dùng trọng số' }]) &&
     eq(cat.resultColumn.map(function (r) { return r.label + '|' + (typeof r.value); }), ['Thứ tự thăm|undefined', 'Độ sâu cây|function', 'Hàng chờ tối đa|function', 'Kết luận|undefined']) &&
-    algos.length === 7 && algos[0].wholeGraph === false && algos[1].wholeGraph === false && algos[0].shortestPath === true && algos[1].shortestPath === false && algos.every(function (a) { return a.stable === undefined && a.inPlace === undefined && typeof a.verify === 'function'; }),
-    'stepTypes (có cycle), statKeys (visit/edge), legend 13 mục + tag đúng thứ tự, 4 bộ lọc, infoFields shortestPath + wholeGraph, resultColumn 4 cột, BFS Có/DFS Không, 7 thuật toán, không stable/inPlace');
+    algos.length === 9 && algos[0].wholeGraph === false && algos[1].wholeGraph === false && algos[0].shortestPath === true && algos[1].shortestPath === false && algos.every(function (a) { return a.stable === undefined && a.inPlace === undefined && typeof a.verify === 'function'; }),
+    'stepTypes (có cycle), statKeys (visit/edge), legend 17 mục + tag đúng thứ tự, 5 bộ lọc, infoFields shortestPath + wholeGraph + weighted, resultColumn 4 cột, BFS Có/DFS Không, 9 thuật toán, không stable/inPlace');
 }
 
 function validateTests(T, env) {
@@ -275,13 +275,14 @@ function registryTests(T, env) {
   ];
   const bad = rows.filter(function (r) { return !r[1]; }).map(function (r) { return r[0]; });
   const mkAlgo = function (extra) {
-    const a = Object.assign({ id: 'zz' + (k++), category: 'graph', name: 'x', description: 'x', complexity: { best: 'a', avg: 'a', worst: 'a', space: 'a' }, shortestPath: true, wholeGraph: false, pseudocode: ['x'], run: function* () {} }, extra);
+    const a = Object.assign({ id: 'zz' + (k++), category: 'graph', name: 'x', description: 'x', complexity: { best: 'a', avg: 'a', worst: 'a', space: 'a' }, shortestPath: true, wholeGraph: false, weighted: false, pseudocode: ['x'], run: function* () {} }, extra);
     return throwsMsg(function () { AS.register(a); });
   };
   const rows2 = [
     ['verify không phải hàm', has(mkAlgo({ verify: 5 }), '"verify" phải là hàm')],
     ['thiếu shortestPath', has(mkAlgo({ shortestPath: undefined }), 'thiếu trường "shortestPath"')],
     ['thiếu wholeGraph', has(mkAlgo({ wholeGraph: undefined }), 'thiếu trường "wholeGraph"')],
+    ['thiếu weighted', has(mkAlgo({ weighted: undefined }), 'thiếu trường "weighted"')],
     ['verify là hàm hợp lệ', mkAlgo({ verify: function () { return null; } }) === null]
   ];
   const bad2 = rows2.filter(function (r) { return !r[1]; }).map(function (r) { return r[0]; });

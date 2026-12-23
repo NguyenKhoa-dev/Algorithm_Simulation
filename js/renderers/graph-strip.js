@@ -43,10 +43,11 @@
 
   const clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
   const TWO_ROWS = { 'topo-kahn': 'queue', 'topo-dfs': 'stack' }; // bài toán có thêm hàng L → loại cấu trúc dữ liệu
+  const isMst = function (s) { return AS.graphMst.isMst(s.task); };  // cây khung: hai hàng do graph-strip-mst vẽ
 
   // Chiều cao dải đáy: một hàng (Q/S) hoặc hai hàng (Q/S + L)
   function height(s, canvasH) {
-    if (TWO_ROWS[s.task]) return 2 * clamp(0.12 * canvasH, 16, 26) + 4;
+    if (TWO_ROWS[s.task] || isMst(s)) return 2 * clamp(0.12 * canvasH, 16, 26) + 4;
     return clamp(0.16 * canvasH, 20, 30);
   }
 
@@ -141,6 +142,12 @@
   }
 
   function paint(ctx, c, s, width, canvasH, stripH) {
+    if (isMst(s)) {
+      line(ctx, c, width, canvasH - stripH);
+      AS.graphStripMst.paint(ctx, c, s, width, canvasH - stripH, stripH);
+      ctx.textBaseline = 'alphabetic';
+      return;
+    }
     const fixed = TWO_ROWS[s.task];
     const kind = s.frontierKind || fixed;
     if (!kind) return;
@@ -156,5 +163,5 @@
     ctx.textBaseline = 'alphabetic';
   }
 
-  AS.graphStrip = { paint: paint, height: height };
+  AS.graphStrip = { paint: paint, height: height, roundRect: roundRect, title: title, more: more, MORE_W: MORE_W };
 })(window.AlgoSim);

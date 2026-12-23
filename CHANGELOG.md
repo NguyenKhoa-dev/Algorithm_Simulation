@@ -3,6 +3,18 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-23
+### Added
+- Trọng số cạnh cho nhóm Đồ thị: mọi đồ thị có trọng số nguyên 1–9 (mảng `weights` song song `edges`, sinh tất định từ cấu trúc đồ thị, không tiêu thụ luồng ngẫu nhiên); nhập tay `0-1:5` (thiếu `:w` thì bằng 1) kèm thông báo lỗi và ghi chú trùng cạnh khác trọng số; nhãn số trên cạnh ở mọi thuật toán.
+- Minimum Spanning Tree (Prim, hàng đợi ưu tiên bản lazy, tie-break `(w, u, v)`) và Minimum Spanning Tree (Kruskal, sắp cạnh + union-find, dừng khi đủ n − 1 cạnh); đồ thị không liên thông cho rừng khung; chỉ đồ thị vô hướng.
+- Step `accept`, `reject` (trường `u, v, w`); bộ lọc "Nhận / loại cạnh"; thẻ thông tin "Dùng trọng số"; legend "Cạnh cây khung", "Cạnh bị loại", "Cạnh trong hàng đợi ưu tiên", "Trọng số" (chỉ hiện khi chọn Prim/Kruskal).
+- Renderer: dải đáy hai hàng (hàng đợi ưu tiên hoặc danh sách cạnh đã sắp, và cây khung T kèm tổng trọng số), màu tập union-find cho Kruskal.
+- `AS.graphMst`, `AS.graphWeights`, `AS.graphStripMst`; `AS.graphData.weightOf/weightsFor`; `AS.graphMsg.mst/wedge/edgeText/pqText`; `AS.graphRef.prim/kruskal/msfWeight/mstCertificate`.
+
+### Changed
+- 7 thuật toán Đồ thị cũ thêm `weighted: false` (chuỗi step không đổi, bỏ qua trọng số).
+- State nhóm Đồ thị thêm `weights, mst, rejected, totalWeight, pq, sorted, cursor`; `core/` và `ui/` không đổi.
+
 ## [0.10.0] - 2026-12-23
 ### Added
 - Nhóm Đồ thị đợt 1: Connected Components (BFS), Cycle Detection (DFS), Bipartite Check (BFS), Topological Sort (Kahn), Topological Sort (DFS); duyệt toàn đồ thị, dừng sớm ở chu trình/xung đột đầu tiên.

@@ -52,13 +52,26 @@
       const a = s.activeEdge;
       if (onCycle[k]) return 4;
       if (a && AS.graphData.edgeIndex(s.edges, s.directed, a[0], a[1]) === k) return 3;
+      if (AS.graphMst.isMst(s.task)) return mstRank(s, k);
       const tree = s.task !== 'topo-kahn' && (s.parent[e[1]] === e[0] || (!s.directed && s.parent[e[0]] === e[1]));
       if (tree) return 2;
       return s.examined[k] ? 1 : 0;
     }
 
+    // Bài toán cây khung (không có cạnh cây duyệt): cây khung 7 > trong PQ 6 > bị loại 5 > thường 0
+    function mstRank(s, k) {
+      if (s.mst.indexOf(k) >= 0) return 7;
+      const inPq = s.pq.some(function (x) { return AS.graphData.edgeIndex(s.edges, false, x[1], x[2]) === k; });
+      if (inPq) return 6;
+      return s.rejected.indexOf(k) >= 0 ? 5 : 0;
+    }
+
     function setEdgeStyle(rank) {
-      const style = [[colors.edge, 1.5, []], [colors.examined, 2, [6, 4]], [colors.tree, 4, []], [colors.active, 3, []], [colors.cycle, 5, []]][rank];
+      const style = [
+        [colors.edge, 1.5, []], [colors.examined, 2, [6, 4]], [colors.tree, 4, []], [colors.active, 3, []], [colors.cycle, 5, []],
+        [colors.rejected, 2.5, [0, 6]], [colors.pq, 3, [8, 5]], [colors.mst, 6, []]
+      ][rank];
+      ctx.lineCap = rank === 5 || rank === 7 ? 'round' : 'butt';
       ctx.strokeStyle = style[0];
       ctx.fillStyle = style[0];
       ctx.lineWidth = style[1];
@@ -116,14 +129,23 @@
       if (s.directed) s.edges.forEach(function (e) { both[e[0] + '-' + e[1]] = true; });
       const onCycle = cycleEdges(s);
       const ranks = s.edges.map(function (e, k) { return edgeRank(s, k, onCycle); });
-      for (let rank = 0; rank <= 4; rank++) {
+      // Thứ tự vẽ từ dưới lên: thường, bị loại, trong PQ, đã xét, cây duyệt, cây khung, đang xét, chu trình
+      [0, 5, 6, 1, 2, 7, 3, 4].forEach(function (rank) {
         s.edges.forEach(function (e, k) {
           if (ranks[k] !== rank) return;
+          const curved = !!both[e[1] + '-' + e[0]];
+          if (rank === 3 && AS.graphMst.isMst(s.task) && s.mst.indexOf(k) >= 0) {
+            // Vừa nhận cạnh: nét cây khung dày, lõi vàng mảnh bên trong
+            setEdgeStyle(7);
+            paintEdge(s, k, pts[e[0]], pts[e[1]], r, 7, curved);
+          }
           setEdgeStyle(rank);
-          paintEdge(s, k, pts[e[0]], pts[e[1]], r, rank, !!both[e[1] + '-' + e[0]]);
+          if (rank === 3 && AS.graphMst.isMst(s.task) && s.mst.indexOf(k) >= 0) ctx.lineWidth = 2;
+          paintEdge(s, k, pts[e[0]], pts[e[1]], r, rank, curved);
         });
-      }
+      });
       ctx.setLineDash([]);
+      ctx.lineCap = 'butt';
     }
 
     // Vòng ngoài của đỉnh bắt đầu (kèm chữ "s" khi đỉnh đủ lớn)
@@ -150,6 +172,7 @@
       const stripH = AS.graphStrip.height(s, height);
       const lay = AS.graphLayout.layout(s.pos, width, height - stripH, !s.wholeGraph);
       paintEdges(s, lay.pts, lay.r);
+      AS.graphWeights.paint(ctx, colors, s, lay.pts, lay.r);
       s.pos.forEach(function (_, v) { AS.graphStyle.paintNode(ctx, colors, s, v, lay.pts[v], lay.r); });
       if (!s.wholeGraph) paintStart(lay.pts[s.start], lay.r);
       ctx.textBaseline = 'alphabetic';

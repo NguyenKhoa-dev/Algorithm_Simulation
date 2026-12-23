@@ -49,7 +49,7 @@
   AS.register({
     id: 'bfs', category: 'graph', name: 'Breadth-First Search (BFS)',
     complexity: { best: 'O(V + E)', avg: 'O(V + E)', worst: 'O(V + E)', space: 'O(V)' },
-    shortestPath: true, wholeGraph: false,
+    shortestPath: true, wholeGraph: false, weighted: false,
     legendTags: ['finished', 'reach', 'tree'],
     description: 'Duyệt đồ thị theo từng lớp bằng hàng đợi (vào trước ra trước): thăm mọi đỉnh kề của s, rồi các đỉnh cách s hai cạnh, cứ thế lan rộng dần. Mỗi đỉnh được đánh dấu ngay khi đưa vào hàng đợi nên chỉ vào hàng đợi một lần. Cây cha thu được cho đường đi ít cạnh nhất từ s tới mọi đỉnh tới được.',
     pseudocode: [

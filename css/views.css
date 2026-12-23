@@ -77,6 +77,25 @@
   background-image: linear-gradient(var(--graph-edge-cycle), var(--graph-edge-cycle)), linear-gradient(color-mix(in srgb, var(--graph-edge-cycle) 30%, transparent), color-mix(in srgb, var(--graph-edge-cycle) 30%, transparent));
   background-size: 100% 5px, 100% 11px;
 }
+/* Đồ thị đợt 2: cạnh cây khung (liền 6px), bị loại (chấm), trong hàng đợi ưu tiên (đứt), trọng số (viên số) */
+.legend-swatch[data-token="mstEdge"], .legend-swatch[data-token="rejectedEdge"], .legend-swatch[data-token="pqEdge"] {
+  width: 22px; border: 0; border-radius: 0; background-repeat: no-repeat; background-position: center;
+}
+.legend-swatch[data-token="mstEdge"] { background-image: linear-gradient(var(--graph-edge-mst), var(--graph-edge-mst)); background-size: 100% 6px; }
+.legend-swatch[data-token="rejectedEdge"] {
+  background-image: radial-gradient(circle, var(--graph-edge-rejected) 0 1.4px, transparent 1.8px);
+  background-size: 5px 14px; background-repeat: repeat-x;
+}
+.legend-swatch[data-token="pqEdge"] {
+  background-image: repeating-linear-gradient(90deg, var(--graph-edge-pq) 0 6px, transparent 6px 9px);
+  background-size: 100% 3px;
+}
+.legend-swatch[data-token="weight"] {
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--graph-weight-bg); border: 1px solid var(--graph-edge); color: var(--graph-weight-text);
+  font-size: 9px; font-weight: 700; line-height: 1;
+}
+.legend-swatch[data-token="weight"]::after { content: "5"; }
 
 /* ---------- 8. MÃ GIẢ, GIẢI THÍCH ---------- */
 .pseudo { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0; margin: 0; list-style: none; counter-reset: ln; }

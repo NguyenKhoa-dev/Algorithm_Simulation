@@ -53,7 +53,9 @@ function headTests(T, env) {
     for (let n = 4; n <= 16; n++) for (let seed = 1; seed <= 15; seed++) {
       const a = AS.getCategory('graph').createInput({ size: n, kind: kind }, AS.utils.createRng(seed));
       const b = HA.getCategory('graph').createInput({ size: n, kind: kind }, HA.utils.createRng(seed));
-      if (!eq(a, b)) bad.push(kind + n + '/' + seed);
+      // v0.11 thêm trường weights (kiểm riêng ở nhóm graph2); phần còn lại phải y hệt
+      const strip = { n: a.n, edges: a.edges, pos: a.pos, layout: a.layout };
+      if (!eq(strip, b) || !Array.isArray(a.weights)) bad.push(kind + n + '/' + seed);
     }
   });
   T.check('T11-oldKinds', bad.length === 0, '5 kiểu cũ × n=4..16 × 15 seed cho dữ liệu y hệt bản 0.9.1 (sau khi tách graph-gen). Sai: ' + bad.slice(0, 3).join(' | '));
@@ -106,13 +108,13 @@ function selfTestTests(T, env) {
   const everyOpt = cases.every(function (c) { return c.options && typeof c.options.directed === 'boolean'; });
   const kahnN = cases.filter(function (c) { return !AS.unmetRequirement(AS.get('topo-kahn'), c.options); }).length;
   const ccN = cases.filter(function (c) { return !AS.unmetRequirement(AS.get('connected-components'), c.options); }).length;
-  T.check('T7', r.ok && r.algorithms === 23 && bad.length === 0 && modes[0] > 0 && modes[1] > 0 && everyOpt && by[AS.get('topo-kahn').name]['Số ca'] === kahnN && by[AS.get('connected-components').name]['Số ca'] === ccN && kahnN + ccN === cases.length,
-    'selfTest ok=' + r.ok + ', 23 thuật toán, ' + r.cases + ' ca; 5 thuật toán mới đều có ca > 0, 0 lỗi; mọi ca có options.directed; ca hai chế độ ' + modes + '; Kahn chỉ chạy ' + kahnN + ' ca có hướng, CC ' + ccN + ' ca vô hướng (bỏ ca không hợp). ' + bad.join(' | '));
+  T.check('T7', r.ok && r.algorithms === 25 && bad.length === 0 && modes[0] > 0 && modes[1] > 0 && everyOpt && by[AS.get('topo-kahn').name]['Số ca'] === kahnN && by[AS.get('connected-components').name]['Số ca'] === ccN && kahnN + ccN === cases.length,
+    'selfTest ok=' + r.ok + ', 25 thuật toán, ' + r.cases + ' ca; 5 thuật toán mới đều có ca > 0, 0 lỗi; mọi ca có options.directed; ca hai chế độ ' + modes + '; Kahn chỉ chạy ' + kahnN + ' ca có hướng, CC ' + ccN + ' ca vô hướng (bỏ ca không hợp). ' + bad.join(' | '));
   // requires: thuật toán không còn ca nào → lỗi "(không có ca)" (nhóm tạm chỉ có ca vô hướng)
   const AS2 = H.load().AS;
   const base = AS2.getCategory('graph');
   AS2.registerCategory(Object.assign({}, base, { id: 'tmpz', test: Object.assign({}, base.test, { inputs: function (rng, n) { return base.test.inputs(rng, n).filter(function (c) { return !c.options.directed; }); } }) }));
-  AS2.register({ id: 'zz-none', category: 'tmpz', name: 'zz', description: 'x', complexity: { best: 'a', avg: 'a', worst: 'a', space: 'a' }, shortestPath: false, wholeGraph: false, pseudocode: ['x'], run: function* () {}, requires: { directed: true } });
+  AS2.register({ id: 'zz-none', category: 'tmpz', name: 'zz', description: 'x', complexity: { best: 'a', avg: 'a', worst: 'a', space: 'a' }, shortestPath: false, wholeGraph: false, weighted: false, pseudocode: ['x'], run: function* () {}, requires: { directed: true } });
   const f = AS2.selfTest({ verbose: false }).failures.filter(function (x) { return x.algorithm === 'zz-none'; });
   T.check('T7-noCase', f.length === 1 && f[0].caseName === '(không có ca)' && f[0].reason === 'Không có ca kiểm thử nào thỏa "requires".', 'thuật toán không có ca thỏa requires → đúng một lỗi "(không có ca)": ' + JSON.stringify(f.map(function (x) { return x.caseName; })));
 }

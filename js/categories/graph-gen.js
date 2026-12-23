@@ -173,7 +173,7 @@
     return { n: n, edges: dagEdges(layers, n, rng), pos: layersLayout(layers, n), layout: 'layers' };
   }
 
-  function createInput(opts, rng) {
+  function buildInput(opts, rng) {
     rng = rng || Math.random;
     const n = U.clamp(Math.round(opts.size), MIN_N, MAX_N);
     const kind = opts.kind;
@@ -194,5 +194,23 @@
     return { n: n, edges: edges, pos: circleLayout(n), layout: 'circle' };
   }
 
-  AS.graphGen = { MIN_N: MIN_N, MAX_N: MAX_N, KINDS: KINDS, circleLayout: circleLayout, createInput: createInput };
+  // ---------- Trọng số tất định (không tiêu thụ rng của bên gọi) ----------
+  // Băm FNV-1a 32 bit của cấu trúc đồ thị làm hạt giống: cùng cấu trúc thì cùng trọng số nguyên 1..9
+  function weightsFor(n, edges) {
+    const text = n + '|' + edges.map(function (e) { return e[0] + '-' + e[1]; }).join(',');
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    const r = U.createRng(h);
+    return edges.map(function () { return U.randomInt(r, 1, 9); });
+  }
+
+  // Dữ liệu { n, edges, weights, pos, layout }: cấu trúc sinh đúng như trước, trọng số gắn thêm
+  function createInput(opts, rng) {
+    const d = buildInput(opts, rng);
+    return { n: d.n, edges: d.edges, weights: weightsFor(d.n, d.edges), pos: d.pos, layout: d.layout };
+  }
+
+  AS.graphGen = {
+    MIN_N: MIN_N, MAX_N: MAX_N, KINDS: KINDS, circleLayout: circleLayout, createInput: createInput, weightsFor: weightsFor
+  };
 })(window.AlgoSim);

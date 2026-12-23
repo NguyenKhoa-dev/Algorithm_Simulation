@@ -73,7 +73,7 @@
   AS.register({
     id: 'bipartite-check', category: 'graph', name: 'Bipartite Check (BFS)',
     complexity: { best: 'O(V + E)', avg: 'O(V + E)', worst: 'O(V + E)', space: 'O(V)' },
-    shortestPath: false, wholeGraph: true, task: 'bipartite',
+    shortestPath: false, wholeGraph: true, weighted: false, task: 'bipartite',
     requires: { directed: false }, legendTags: ['sides', 'tree', 'cycle'],
     description: 'Kiểm tra có chia được các đỉnh thành hai phía A, B sao cho mọi cạnh nối hai phía khác nhau hay không. Duyệt theo chiều rộng bằng hàng đợi từ từng đỉnh chưa thăm: gốc ở phía A, mỗi đỉnh mới ở phía đối diện với cha. Gặp cạnh nối hai đỉnh cùng phía thì đồ thị có chu trình lẻ, không hai phía. Chỉ dùng cho đồ thị vô hướng.',
     pseudocode: [

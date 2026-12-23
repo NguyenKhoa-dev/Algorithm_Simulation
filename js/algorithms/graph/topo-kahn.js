@@ -74,7 +74,7 @@
   AS.register({
     id: 'topo-kahn', category: 'graph', name: 'Topological Sort (Kahn)',
     complexity: { best: 'O(V + E)', avg: 'O(V + E)', worst: 'O(V + E)', space: 'O(V)' },
-    shortestPath: false, wholeGraph: true, task: 'topo-kahn',
+    shortestPath: false, wholeGraph: true, weighted: false, task: 'topo-kahn',
     requires: { directed: true }, legendTags: ['finished', 'stuck'],
     description: 'Sắp xếp tô-pô bằng hàng đợi (vào trước ra trước) các đỉnh có bậc vào 0: lấy một đỉnh ra, ghi vào kết quả L rồi giảm bậc vào của các đỉnh nó trỏ tới; đỉnh nào về bậc vào 0 thì vào hàng đợi. Nếu hết hàng đợi mà L chưa đủ n đỉnh thì đồ thị có chu trình và các đỉnh còn lại bị kẹt. Chỉ dùng cho đồ thị có hướng.',
     pseudocode: [

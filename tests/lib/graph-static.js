@@ -68,12 +68,12 @@ function run() {
   const chain = function (list) { return list.every(function (f, i) { return i === 0 || at(list[i - 1]) < at(f); }); };
   const adjacent = function (list) { return list.every(function (f, i) { return i === 0 || at(list[i - 1]) + 1 === at(f); }); };
   const g = function (x) { return 'js/algorithms/graph/' + x + '.js'; };
-  const ordOk = chain(['searching', 'graph-gen', 'graph-data', 'graph-ref', 'graph-msg', 'graph-cases', 'graph-test', 'graph', 'upcoming'].map(function (x) { return 'js/categories/' + x + '.js'; })) &&
-    chain(['array-search', 'graph-strip', 'graph-layout', 'graph-style', 'graph-nodes'].map(function (x) { return 'js/renderers/' + x + '.js'; })) &&
-    adjacent(['js/algorithms/searching/ternary.js'].concat(['bfs', 'dfs', 'connected-components', 'cycle-detection', 'bipartite-check', 'topo-kahn', 'topo-dfs'].map(g), ['js/ui/view-utils.js'])) &&
+  const ordOk = chain(['searching', 'graph-gen', 'graph-data', 'graph-ref', 'graph-msg', 'graph-mst', 'graph-cases', 'graph-test', 'graph', 'upcoming'].map(function (x) { return 'js/categories/' + x + '.js'; })) &&
+    chain(['array-search', 'graph-strip', 'graph-strip-mst', 'graph-layout', 'graph-style', 'graph-weights', 'graph-nodes'].map(function (x) { return 'js/renderers/' + x + '.js'; })) &&
+    adjacent(['js/algorithms/searching/ternary.js'].concat(['bfs', 'dfs', 'connected-components', 'cycle-detection', 'bipartite-check', 'topo-kahn', 'topo-dfs', 'prim', 'kruskal'].map(g), ['js/ui/view-utils.js'])) &&
     at('js/ui/controls.js') < at('js/ui/input-extras.js') && at('js/ui/input-extras.js') + 1 === at('js/ui/sidebar.js');
   const css = (html.match(/css\/[a-z-]+\.css/g) || []).join();
-  add('G16-script', cnt.every(function (c) { return c === 1; }) && ordOk && css === 'css/tokens.css,css/base.css,css/layout.css,css/views.css,css/controls.css,css/step-panel.css', 'mỗi file mới đúng một thẻ <script> (' + cnt.join('') + '), thứ tự nạp đúng spec đợt §4.8 (categories, renderers, 7 thuật toán đồ thị liền nhau sau ternary, input-extras ngay trước sidebar); thứ tự CSS không đổi');
+  add('G16-script', cnt.every(function (c) { return c === 1; }) && ordOk && css === 'css/tokens.css,css/base.css,css/layout.css,css/views.css,css/controls.css,css/step-panel.css', 'mỗi file mới đúng một thẻ <script> (' + cnt.join('') + '), thứ tự nạp đúng spec đợt §4.8 (categories, renderers, 9 thuật toán đồ thị liền nhau sau ternary (v0.11: thêm graph-mst, graph-strip-mst, graph-weights, prim, kruskal), input-extras ngay trước sidebar); thứ tự CSS không đổi');
   // Khung không đổi so với 0.8.0 (git chỉ đọc)
   const ch = Hist.git(['diff', '--name-only', Hist.COMMITS['0.8.0']]);
   if (ch === null) { res.push({ id: 'G14-frozen', ok: true, warn: true, evidence: 'SKIP: không có git' }); } else {

@@ -13,9 +13,10 @@
     ],
     defaultKind: 'sparse',
     manual: {
-      label: 'Nhập tay', placeholder: 'VD: 0-1, 1-2, 2-3', inputMode: 'text',
+      label: 'Nhập tay', placeholder: 'VD: 0-1:4, 1-2:7, 2-3', inputMode: 'text',
       inputLabel: 'Nhập danh sách cạnh',
-      inputHint: 'Cạnh dạng u-v, cách nhau bởi dấu phẩy; đỉnh từ 0 đến 15. Khi có hướng, u-v là cạnh u → v. Một số đứng riêng là đỉnh cô lập.'
+      inputHint: 'Cạnh dạng u-v hoặc u-v:w (w là trọng số nguyên 1–9, bỏ trống thì bằng 1), cách nhau bởi dấu phẩy; đỉnh từ 0 đến 15. ' +
+        'Khi có hướng, u-v là cạnh u → v. Một số đứng riêng là đỉnh cô lập.'
     },
     target: {
       label: 'Đỉnh bắt đầu (s)', placeholder: 'VD: 0',
@@ -29,7 +30,7 @@
   };
 
   // ---------- State và applyStep ----------
-  const TASKS = ['traverse', 'components', 'cycle', 'bipartite', 'topo-kahn', 'topo-dfs'];
+  const TASKS = ['traverse', 'components', 'cycle', 'bipartite', 'topo-kahn', 'topo-dfs', 'mst-prim', 'mst-kruskal'];
 
   function copyEdges(list) { return list.map(function (e) { return e.slice(); }); }
 
@@ -38,19 +39,19 @@
     const n = input.n;
     const indeg = Array(n).fill(0);
     if (input.directed) input.edges.forEach(function (e) { indeg[e[1]]++; });
-    return {
-      n: n, directed: input.directed, start: input.start,
+    return Object.assign({
+      n: input.n, directed: input.directed, start: input.start,
       edges: copyEdges(input.edges), pos: copyEdges(input.pos),
       wholeGraph: !!(algo && algo.wholeGraph === true), task: TASKS.indexOf(algo && algo.task) >= 0 ? algo.task : 'traverse',
       order: [], orderOf: Array(n).fill(-1), parent: Array(n).fill(-1), depth: Array(n).fill(-1),
       comp: Array(n).fill(0), compCount: 0, popped: [], indeg: indeg, cycle: null,
       frontier: [], frontierKind: null, maxFrontier: 0, current: null, activeEdge: null,
       examined: input.edges.map(function () { return false; }), done: false, fault: null
-    };
+    }, AS.graphMst.initFields(input, algo && algo.task));
   }
 
   function cloneState(s) {
-    return {
+    return Object.assign({
       n: s.n, directed: s.directed, start: s.start, edges: copyEdges(s.edges), pos: copyEdges(s.pos),
       wholeGraph: s.wholeGraph, task: s.task,
       order: s.order.slice(), orderOf: s.orderOf.slice(), parent: s.parent.slice(), depth: s.depth.slice(),
@@ -58,7 +59,7 @@
       cycle: s.cycle ? { u: s.cycle.u, v: s.cycle.v, nodes: s.cycle.nodes.slice() } : null,
       frontier: s.frontier.slice(), frontierKind: s.frontierKind, maxFrontier: s.maxFrontier, current: s.current,
       activeEdge: s.activeEdge ? s.activeEdge.slice() : null, examined: s.examined.slice(), done: s.done, fault: s.fault
-    };
+    }, AS.graphMst.cloneFields(s));
   }
 
   function setFault(s, text) { if (s.fault === null) s.fault = text; }
@@ -123,6 +124,7 @@
     const prev = s.activeEdge;
     s.activeEdge = null;
     if (s.cycle !== null && step.type !== 'done') setFault(s, 'sau cycle chỉ được là done.');
+    if (AS.graphMst.apply(s, step, prev)) return; // accept/reject và luật riêng của bài toán cây khung
     switch (step.type) {
       case 'visit': applyVisit(s, step); break;
       case 'push': applyPush(s, step); break;
@@ -131,6 +133,7 @@
       case 'cycle': applyCycle(s, step, prev); break;
       case 'done': s.done = true; s.current = null; break; // giữ order, parent, examined
     }
+    AS.graphMst.after(s, step);
   }
 
   // ---------- Bộ đếm, legend, bộ lọc, thông tin ----------
@@ -147,14 +150,18 @@
     { key: 'comp', label: 'Thành phần', tag: 'components' },
     { key: 'sideA', label: 'Phía A', tag: 'sides' }, { key: 'sideB', label: 'Phía B', tag: 'sides' },
     { key: 'activeEdge', label: 'Cạnh đang xét' }, { key: 'treeEdge', label: 'Cạnh cây duyệt', tag: 'tree' },
-    { key: 'cycleEdge', label: 'Chu trình / cạnh xung đột', tag: 'cycle' }, { key: 'start', label: 'Đỉnh bắt đầu (s)', tag: 'reach' }
+    { key: 'cycleEdge', label: 'Chu trình / cạnh xung đột', tag: 'cycle' },
+    { key: 'mstEdge', label: 'Cạnh cây khung', tag: 'mst' }, { key: 'rejectedEdge', label: 'Cạnh bị loại', tag: 'mst' },
+    { key: 'pqEdge', label: 'Cạnh trong hàng đợi ưu tiên', tag: 'pq' }, { key: 'weight', label: 'Trọng số (số trên cạnh)', tag: 'mst' },
+    { key: 'start', label: 'Đỉnh bắt đầu (s)', tag: 'reach' }
   ];
 
   const stepFilters = [
     { id: 'visit', label: 'Thăm đỉnh', types: ['visit', 'done'] },
     { id: 'frontier', label: 'Hàng đợi / ngăn xếp', types: ['push', 'pop'] },
     { id: 'edge', label: 'Xét cạnh', types: ['edge'] },
-    { id: 'cycle', label: 'Chu trình / xung đột', types: ['cycle'] }
+    { id: 'cycle', label: 'Chu trình / xung đột', types: ['cycle'] },
+    { id: 'mst', label: 'Nhận / loại cạnh', types: ['accept', 'reject'] }
   ];
 
   // Cột kết quả của bảng tổng kết (đọc state cuối)
@@ -162,14 +169,21 @@
     return s.order.reduce(function (m, v) { return Math.max(m, s.depth[v]); }, 0);
   }
 
+  const noDepth = function (s) { return s.task === 'topo-kahn' || s.task === 'mst-kruskal'; }; // không có cây duyệt
+  const noQueue = function (s) { return s.task === 'mst-kruskal'; };
+
   const resultColumn = [
-    { label: 'Thứ tự thăm', text: function (s) { return s.order.join(' → '); } },
+    { label: 'Thứ tự thăm', text: function (s) { return noQueue(s) ? '—' : s.order.join(' → '); } },
     {
       label: 'Độ sâu cây',
-      value: function (s) { return s.task === 'topo-kahn' ? -1 : maxDepth(s); },
-      text: function (s) { return s.task === 'topo-kahn' ? '—' : String(maxDepth(s)); }
+      value: function (s) { return noDepth(s) ? -1 : maxDepth(s); },
+      text: function (s) { return noDepth(s) ? '—' : String(maxDepth(s)); }
     },
-    { label: 'Hàng chờ tối đa', value: function (s) { return s.maxFrontier; }, text: function (s) { return String(s.maxFrontier); } },
+    {
+      label: 'Hàng chờ tối đa',
+      value: function (s) { return noQueue(s) ? -1 : s.maxFrontier; },
+      text: function (s) { return noQueue(s) ? '—' : String(s.maxFrontier); }
+    },
     { label: 'Kết luận', text: AS.graphMsg.conclusion }
   ];
 
@@ -183,10 +197,11 @@
     statKeys: statKeys, legend: legend,
     infoFields: [
       { key: 'shortestPath', label: 'Đường đi ngắn nhất', summary: true },
-      { key: 'wholeGraph', label: 'Duyệt toàn đồ thị' }
+      { key: 'wholeGraph', label: 'Duyệt toàn đồ thị' },
+      { key: 'weighted', label: 'Dùng trọng số' }
     ],
     resultColumn: resultColumn,
-    stepTypes: ['visit', 'push', 'pop', 'edge', 'cycle', 'done'],
+    stepTypes: ['visit', 'push', 'pop', 'edge', 'cycle', 'accept', 'reject', 'done'],
     stepFilters: stepFilters,
     test: AS.graphTest
   });

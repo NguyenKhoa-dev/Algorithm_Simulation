@@ -96,6 +96,15 @@
   background: var(--graph-edge-cycle); border-radius: 0; width: 11px; height: 11px;
   clip-path: polygon(20% 0, 50% 30%, 80% 0, 100% 20%, 70% 50%, 100% 80%, 80% 100%, 50% 70%, 20% 100%, 0 80%, 30% 50%, 0 20%);
 }
+/* Đồ thị đợt 2: accept = dấu tích đặc (màu cây khung), reject = ô vuông rỗng viền chấm (màu bị loại) */
+.step-row-dot[data-type="accept"] {
+  background: var(--graph-edge-mst); border-radius: 0; width: 11px; height: 11px;
+  clip-path: polygon(0 55%, 15% 40%, 40% 65%, 85% 12%, 100% 28%, 40% 95%);
+}
+.step-row-dot[data-type="reject"] {
+  background: transparent; border: 2px dotted var(--graph-edge-rejected); border-radius: 2px;
+  width: 10px; height: 10px; box-sizing: border-box;
+}
 
 /* Bước hiện tại: nền + thanh trái 4px + chữ đậm + mũi tên (không chỉ dựa vào màu) */
 .step-row.is-current { background: var(--code-active-bg); border-left-color: var(--code-active-bar); font-weight: 600; }

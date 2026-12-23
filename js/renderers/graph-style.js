@@ -11,7 +11,10 @@
     text: ['--graph-node-text', '--bar-text'], textOn: ['--graph-node-text-on', '--canvas-bg'], start: ['--graph-start', '--bar-text'],
     edge: ['--graph-edge', '--bar-default'], examined: ['--graph-edge-examined', '--bar-text'],
     active: ['--graph-edge-active', '--bar-compare'], tree: ['--graph-edge-tree', '--bar-sorted'],
-    cycle: ['--graph-edge-cycle', '--graph-edge-active'], sideA: ['--graph-side-a', '--bar-compare'], sideB: ['--graph-side-b', '--bar-sorted']
+    cycle: ['--graph-edge-cycle', '--graph-edge-active'], sideA: ['--graph-side-a', '--bar-compare'], sideB: ['--graph-side-b', '--bar-sorted'],
+    mst: ['--graph-edge-mst', '--graph-edge-tree'], rejected: ['--graph-edge-rejected', '--graph-edge-examined'],
+    pq: ['--graph-edge-pq', '--graph-node-frontier'], weightText: ['--graph-weight-text', '--graph-node-text'],
+    weightBg: ['--graph-weight-bg', '--canvas-bg']
   };
 
   // Đọc màu từ token CSS; token rỗng thì dùng token --bar-* gần nghĩa. comp: 8 màu thành phần
@@ -24,8 +27,17 @@
     return c;
   }
 
+  // Prim: current > trong cây > ứng viên (đầu v chưa trong cây của một mục PQ) > chưa thăm
+  function mstPrimStatus(s, v) {
+    if (s.current === v) return 'current';
+    if (s.orderOf[v] >= 0) return 'finished';
+    return s.pq.some(function (x) { return x[2] === v; }) ? 'frontier' : 'unvisited';
+  }
+
   // Trạng thái đỉnh: current > frontier > đã thăm > (khi done) không tới được / kẹt > chưa thăm
   function nodeStatus(s, v) {
+    if (s.task === 'mst-kruskal') return s.comp[v] > 0 ? 'finished' : 'unvisited';
+    if (s.task === 'mst-prim') return mstPrimStatus(s, v);
     if (s.current === v) return 'current';
     if (s.frontier.indexOf(v) >= 0) return 'frontier';
     if (s.orderOf[v] >= 0) return 'finished';
@@ -36,6 +48,7 @@
 
   // Màu nhóm (thành phần / phía) của đỉnh đã thăm; null nếu bài toán không tô theo nhóm
   function groupColor(c, s, v) {
+    if (s.task === 'mst-kruskal') return s.comp[v] > 0 ? c.comp[(s.comp[v] - 1) % 8] : null;
     if (s.orderOf[v] < 0) return null;
     if (s.task === 'components') return c.comp[(s.comp[v] - 1) % 8];
     if (s.task === 'bipartite') return s.depth[v] % 2 === 0 ? c.sideA : c.sideB;
@@ -61,6 +74,8 @@
     if (s.task === 'topo-kahn') {
       const at = s.popped.indexOf(v);
       if (at >= 0) pill(ctx, c, String(at + 1), x, y, 'circle'); else pill(ctx, c, String(s.indeg[v]), x, y, 'box');
+    } else if (s.task === 'mst-kruskal') {
+      if (s.comp[v] > 0) pill(ctx, c, String(s.comp.indexOf(s.comp[v])), x, y, 'rect'); // đại diện = đỉnh nhỏ nhất của tập
     } else if (s.orderOf[v] >= 0) {
       const text = s.task === 'components' ? String(s.comp[v]) : s.task === 'bipartite' ? (s.depth[v] % 2 === 0 ? 'A' : 'B') : String(s.orderOf[v] + 1);
       pill(ctx, c, text, x, y, 'rect');

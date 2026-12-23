@@ -362,7 +362,7 @@
   </li>
 </template>
 
-<!-- Một ô legend. Đặt data-token = key của mục legend (default|compare|swap|pivot|sorted|range|read|eliminated|found|region|target|unvisited|frontier|current|finished|unreachable|activeEdge|treeEdge|start|stuck|comp|sideA|sideB|cycleEdge) trên [data-role=swatch] -->
+<!-- Một ô legend. Đặt data-token = key của mục legend (default|compare|swap|pivot|sorted|range|read|eliminated|found|region|target|unvisited|frontier|current|finished|unreachable|activeEdge|treeEdge|start|stuck|comp|sideA|sideB|cycleEdge|mstEdge|rejectedEdge|pqEdge|weight) trên [data-role=swatch] -->
 <template id="tpl-legend-item">
   <span class="legend-item"><span class="legend-swatch" data-role="swatch" data-token=""></span><span data-role="label"></span></span>
 </template>
@@ -414,6 +414,7 @@
 <script src="js/categories/graph-data.js"></script>
 <script src="js/categories/graph-ref.js"></script>
 <script src="js/categories/graph-msg.js"></script>
+<script src="js/categories/graph-mst.js"></script>
 <script src="js/categories/graph-cases.js"></script>
 <script src="js/categories/graph-test.js"></script>
 <script src="js/categories/graph.js"></script>
@@ -421,8 +422,10 @@
 <script src="js/renderers/array-bars.js"></script>
 <script src="js/renderers/array-search.js"></script>
 <script src="js/renderers/graph-strip.js"></script>
+<script src="js/renderers/graph-strip-mst.js"></script>
 <script src="js/renderers/graph-layout.js"></script>
 <script src="js/renderers/graph-style.js"></script>
+<script src="js/renderers/graph-weights.js"></script>
 <script src="js/renderers/graph-nodes.js"></script>
 <script src="js/algorithms/sorting/bubble.js"></script>
 <script src="js/algorithms/sorting/quick.js"></script>
@@ -447,6 +450,8 @@
 <script src="js/algorithms/graph/bipartite-check.js"></script>
 <script src="js/algorithms/graph/topo-kahn.js"></script>
 <script src="js/algorithms/graph/topo-dfs.js"></script>
+<script src="js/algorithms/graph/prim.js"></script>
+<script src="js/algorithms/graph/kruskal.js"></script>
 <script src="js/ui/view-utils.js"></script>
 <script src="js/ui/controls.js"></script>
 <script src="js/ui/input-extras.js"></script>

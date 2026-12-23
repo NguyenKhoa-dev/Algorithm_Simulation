@@ -61,6 +61,22 @@
     return 'Thứ tự tô-pô: ' + list.join(' → ');
   }
 
+  // ---------- Cây khung nhỏ nhất ----------
+  // 0 – 2 (w = 3)
+  function wedge(u, v, w) { return u + ' – ' + v + ' (w = ' + w + ')'; }
+
+  // 0–2:3 (gạch nối en dash, không cách; dùng trong danh sách và ô dải đáy)
+  function edgeText(u, v, w) { return u + '–' + v + ':' + w; }
+
+  // pq: các mục [w, u, v] → [0–2:3, 1–2:5]
+  function pqText(pq) { return list(pq.map(function (x) { return edgeText(x[1], x[2], x[0]); })); }
+
+  // Kết luận: count cạnh đã nhận, total = tổng trọng số; n − count > 1 thì là rừng khung
+  function mst(n, count, total) {
+    const c = n - count;
+    return (c === 1 ? 'Cây khung nhỏ nhất: ' : 'Rừng khung nhỏ nhất: ' + c + ' cây, ') + count + ' cạnh, tổng trọng số ' + total;
+  }
+
   // Kết luận từ state cuối (cột "Kết luận"): suy từ comp, depth, popped, cycle theo state.task
   function conclusion(s) {
     const verts = [];
@@ -79,12 +95,14 @@
     }
     if (s.task === 'topo-kahn') return topo(s, s.popped, verts.filter(function (v) { return s.orderOf[v] < 0; }), null);
     if (s.task === 'topo-dfs') return topo(s, s.popped.slice().reverse(), null, nodes);
+    if (s.task === 'mst-prim' || s.task === 'mst-kruskal') return mst(s.n, s.mst.length, s.totalWeight);
     return '—';
   }
 
   AS.graphMsg = {
     list: list, visit: visit, edge: edge, done: done,
     arrow: arrow, set: set, cycleText: cycleText, components: components, cycle: cycle,
-    bipartite: bipartite, topo: topo, conclusion: conclusion
+    bipartite: bipartite, topo: topo, conclusion: conclusion,
+    wedge: wedge, edgeText: edgeText, pqText: pqText, mst: mst
   };
 })(window.AlgoSim);

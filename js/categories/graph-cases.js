@@ -1,4 +1,4 @@
-/* Ca kiểm thử viết tay và sinh ngẫu nhiên cho nhóm Đồ thị (AlgoSim.graphCases). Mọi ca có options: { directed }. */
+/* Ca kiểm thử viết tay và sinh ngẫu nhiên cho nhóm Đồ thị (AlgoSim.graphCases). Mọi ca có options: { directed }; weights song song edges (thiếu thì mọi cạnh nặng 1). */
 (function (AS) {
   'use strict';
 
@@ -6,8 +6,8 @@
   const G = AS.graphData;
 
   // Dựng ca từ danh sách cạnh viết tay (bố cục tròn)
-  function mk(name, n, edges, s, directed) {
-    const data = { n: n, edges: edges, pos: G.circleLayout(n), layout: 'circle' };
+  function mk(name, n, edges, s, directed, weights) {
+    const data = { n: n, edges: edges, weights: weights, pos: G.circleLayout(n), layout: 'circle' };
     return { name: name, input: G.makeInput(data, s, { directed: !!directed }), options: { directed: !!directed } };
   }
 
@@ -71,6 +71,27 @@
     ];
   }
 
+  // Ca cây khung (vô hướng): ví dụ chuẩn W, W2, K và các ca biên; trọng số theo từng cạnh
+  function mstCases() {
+    const w = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [2, 4], [3, 4], [3, 5], [4, 5]];
+    const ww = [4, 3, 1, 2, 5, 6, 7, 8, 9];
+    const w2 = [[0, 1], [0, 2], [1, 2], [3, 4], [3, 5], [4, 5]];
+    const down = path(16).map(function (_, k) { return 9 - Math.floor(9 * k / 15); });
+    const k6 = complete(6);
+    const mess = w.map(function (e) { return [e[1], e[0]]; }).reverse();
+    return [
+      mk('MST W', 6, w, 0, false, ww), mk('MST W s=5', 6, w, 5, false, ww),
+      mk('MST W2', 7, w2, 0, false, [2, 5, 3, 4, 1, 1]), mk('MST K', 4, complete(4), 0, false),
+      mk('MST n=1', 1, [], 0, false), mk('MST 6 đỉnh cô lập', 6, [], 0, false),
+      mk('MST đường 16 trọng số không tăng', 16, path(16), 0, false, down.slice(0, 15)),
+      mk('MST C6 cùng trọng số 5', 6, cycleEdges(6), 0, false, [5, 5, 5, 5, 5, 5]),
+      mk('MST K6 trọng số weightsFor', 6, k6, 0, false, G.weightsFor(6, k6)),
+      mk('MST W cạnh lộn xộn', 6, mess, 3, false, ww.slice().reverse()),
+      mk('MST hai chiều khác trọng số', 2, [[0, 1], [1, 0]], 0, false, [5, 3]),
+      mk('MST hợp hai tập có nhãn', 4, [[0, 1], [2, 3], [1, 2]], 0, false, [1, 1, 2])
+    ];
+  }
+
   function generatedCases(rng) {
     const out = [];
     G.KINDS.forEach(function (kind) {
@@ -94,7 +115,7 @@
         const b = U.randomInt(rng, 0, n - 1);
         if (a !== b) edges.push([a, b]);
       }
-      list.push(mk('ngẫu nhiên #' + k, n, edges, U.randomInt(rng, 0, n - 1), k % 2 === 0));
+      list.push(mk('ngẫu nhiên #' + k, n, edges, U.randomInt(rng, 0, n - 1), k % 2 === 0, G.weightsFor(n, edges)));
     }
     return list;
   }
@@ -102,7 +123,7 @@
   AS.graphCases = {
     mk: mk,
     all: function (rng, count) {
-      return classicCases().concat(wholeGraphCases(), generatedCases(rng), randomCases(rng, count));
+      return classicCases().concat(wholeGraphCases(), mstCases(), generatedCases(rng), randomCases(rng, count));
     }
   };
 })(window.AlgoSim);

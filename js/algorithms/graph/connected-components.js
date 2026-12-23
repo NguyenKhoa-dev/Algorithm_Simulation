@@ -78,7 +78,7 @@
   AS.register({
     id: 'connected-components', category: 'graph', name: 'Connected Components (BFS)',
     complexity: { best: 'O(V + E)', avg: 'O(V + E)', worst: 'O(V + E)', space: 'O(V)' },
-    shortestPath: false, wholeGraph: true, task: 'components',
+    shortestPath: false, wholeGraph: true, weighted: false, task: 'components',
     requires: { directed: false }, legendTags: ['components', 'tree'],
     description: 'Tìm các thành phần liên thông của đồ thị vô hướng: lần lượt xét các đỉnh 0..n−1, gặp đỉnh chưa thăm thì mở thành phần mới và chạy BFS bằng hàng đợi để gom mọi đỉnh tới được từ nó. Mỗi thành phần mang một nhãn (một màu). Kết quả cho biết đồ thị có bao nhiêu thành phần và mỗi thành phần gồm những đỉnh nào.',
     pseudocode: [

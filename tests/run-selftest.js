@@ -30,6 +30,12 @@ const G1G = require('./lib/graph1-group');
 const G1R = require('./lib/graph1-regress');
 const G1S = require('./lib/graph1-static');
 const G1M = require('./lib/graph1-mutation');
+const G2 = require('./lib/graph2-tests');
+const G2D = require('./lib/graph2-data');
+const G2S = require('./lib/graph2-state');
+const G2T = require('./lib/graph2-static');
+const G2L = require('./lib/graph2-labels');
+const G2M = require('./lib/graph2-mutation');
 const V = require('./lib/version');
 
 // Lọc nhóm: node tests/run-selftest.js --only=batch1,static (mặc định chạy tất cả)
@@ -112,6 +118,14 @@ guard('graph1', function () {
 }, 'graph1');
 guard('static-graph1', function () { G1S.run().forEach(function (r) { results.push(r); }); }, 'graph1');
 guard('graph1-mutation', function () { G1M.run(T); }, 'graph1-mutation');
+guard('graph2', function () {
+  const e = H.load();
+  G2.metaTests(T, e); G2.exampleTests(T, e); G2.edgeTests(T, e); G2.randomTests(T, e);
+  G2D.generationTests(T, e); G2D.parseTests(T, e); G2D.makeInputTests(T, e); G2D.regressionTests(T, e);
+  G2S.validateTests(T, e); G2S.faultTests(T, e); G2S.stateTests(T, e); G2S.refTests(T, e); G2S.tamperTests(T, e); G2L.run(T, e);
+}, 'graph2');
+guard('static-graph2', function () { G2T.run().forEach(function (r) { results.push(r); }); }, 'graph2');
+guard('graph2-mutation', function () { G2M.run(T); }, 'graph2-mutation');
 guard('mutation', function () { S3M.run(T); }, 'mutation');
 guard('static', function () { Static.run().forEach(function (r) { results.push(r); }); });
 guard('static-batch1', function () { B1S.run().forEach(function (r) { results.push(r); }); });

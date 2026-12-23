@@ -63,6 +63,12 @@
   --graph-side-b: #e69f00;           /* phía B, nền đặc + chữ "B"; ~8:1 */
   --graph-edge-cycle: #ff4d88;       /* cạnh chu trình/xung đột: liền 5px + quầng; ~5.3:1 */
   --graph-node-stuck: #d79bff;       /* đỉnh kẹt (Kahn): viền đôi + nền 25%; ~8:1 */
+  /* Đồ thị đợt 2: trọng số + cây khung. Phân biệt bằng nét/độ dày, không chỉ màu */
+  --graph-edge-mst: #35d49a;         /* cạnh cây khung: liền 6px, đầu tròn; ~8.6:1 */
+  --graph-edge-rejected: #ff8a80;    /* cạnh bị loại: chấm tròn 2.5px; ~7.6:1 */
+  --graph-edge-pq: #56b4e9;          /* cạnh trong hàng đợi ưu tiên: đứt 3px; ~7.7:1 */
+  --graph-weight-text: #f2f4ff;      /* số trọng số; trên --graph-weight-bg ~13:1 */
+  --graph-weight-bg: #1f2440;        /* nền viên nhãn trọng số (viền --graph-edge) */
 
   /* Mã giả tô sáng */
   --code-bg: #121631;
@@ -132,6 +138,11 @@ html.light {
   --graph-side-b: #b35900;           /* ~4.8:1 với chữ trắng */
   --graph-edge-cycle: #c2185b;       /* ~5.4:1 */
   --graph-node-stuck: #8e24aa;       /* ~6.5:1 */
+  --graph-edge-mst: #007a63;         /* ~5.0:1; chữ trắng trên ô đã nhận ~5:1 */
+  --graph-edge-rejected: #b3261e;    /* ~6:1 */
+  --graph-edge-pq: #0072b2;          /* ~4.9:1 */
+  --graph-weight-text: #1a1d33;      /* trên --graph-weight-bg ~15:1 */
+  --graph-weight-bg: #ffffff;
 
   --code-bg: #f8f9ff;
   --code-active-bg: rgba(61, 90, 254, 0.14);
