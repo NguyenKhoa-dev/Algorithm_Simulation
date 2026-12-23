@@ -79,6 +79,10 @@
 .step-row-dot[data-type="pivot"] { background: var(--bar-pivot); transform: rotate(45deg); }
 .step-row-dot[data-type="read"] { background: var(--bar-read); border-radius: 0; width: 9px; height: 9px; clip-path: polygon(50% 0, 100% 100%, 0 100%); } /* tam giác: khác vuông, tròn, thoi */
 .step-row-dot[data-type="markSorted"], .step-row-dot[data-type="done"] { background: var(--bar-sorted); }
+/* Nhóm Tìm kiếm: found = lục giác, notFound = vòng rỗng, range = thanh ngang accent (range hiện cũng có dải, khác hình các loại trên) */
+.step-row-dot[data-type="found"] { background: var(--bar-found); border-radius: 0; width: 10px; height: 10px; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.step-row-dot[data-type="notFound"] { background: transparent; border: 2px solid var(--bar-eliminated); border-radius: 50%; width: 10px; height: 10px; box-sizing: border-box; }
+.step-row-dot[data-type="range"] { background: var(--accent); width: 10px; height: 4px; border-radius: 1px; }
 
 /* Bước hiện tại: nền + thanh trái 4px + chữ đậm + mũi tên (không chỉ dựa vào màu) */
 .step-row.is-current { background: var(--code-active-bg); border-left-color: var(--code-active-bar); font-weight: 600; }

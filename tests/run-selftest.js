@@ -13,6 +13,9 @@ const B3 = require('./lib/batch3-group');
 const B3A = require('./lib/batch3-algos');
 const B3E = require('./lib/batch3-examples');
 const B3S = require('./lib/batch3-static');
+const SG = require('./lib/search-group');
+const SA = require('./lib/search-algos');
+const SS = require('./lib/search-static');
 const V = require('./lib/version');
 
 // Lọc nhóm: node tests/run-selftest.js --only=batch1,static (mặc định chạy tất cả)
@@ -73,6 +76,11 @@ guard('batch3', function () {
   const e = H.load();
   B3.run(T, e); B3A.metaTests(T, e); B3A.modelTests(T, e); B3A.ruleTests(T, e); B3E.run(T, e);
 }, 'batch3');
+guard('search', function () {
+  const e = H.load();
+  SG.dataTests(T, e); SG.stateTests(T, e); SG.registryTests(T, e); SA.metaTests(T, e); SA.exampleTests(T, e); SA.ruleTests(T, e);
+}, 'search');
+guard('static-search', function () { SS.run().forEach(function (r) { results.push(r); }); }, 'search');
 guard('static', function () { Static.run().forEach(function (r) { results.push(r); }); });
 guard('static-batch1', function () { B1S.run().forEach(function (r) { results.push(r); }); });
 guard('static-batch2', function () { B2S.run().forEach(function (r) { results.push(r); }); }, 'batch2');

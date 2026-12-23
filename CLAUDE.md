@@ -1,11 +1,11 @@
 # Mô phỏng thuật toán (Algorithm Simulator)
 
 Web app mô phỏng từng bước hoạt động của các thuật toán, có giải thích tiếng Việt, tô sáng mã giả
-và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Dự án sẽ có nhiều nhóm thuật toán;
-**giai đoạn hiện tại chỉ làm nhóm Sắp xếp**.
+và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Dự án có nhiều nhóm thuật toán;
+**đã làm: Sắp xếp, Tìm kiếm**; còn "Sắp ra mắt": Đồ thị, Tìm đường.
 
-**Phiên bản hiện tại: 0.5.1** (Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting, Radix Sort;
-step "Đọc"; xem tất cả các bước). Đặc tả chi tiết của từng phiên bản nằm ở
+**Phiên bản hiện tại: 0.6.0** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
+Radix Sort (có step "Đọc"); Tìm kiếm: Linear Search, Binary Search; xem tất cả các bước. Đặc tả chi tiết của từng phiên bản nằm ở
 `docs/specs/`; CLAUDE.md chỉ tóm tắt. Khi CLAUDE.md và spec lệch nhau, spec mới nhất là nguồn sự thật về hành vi.
 
 ## Ràng buộc kỹ thuật (bắt buộc)
@@ -38,9 +38,14 @@ AlgoSim.registerCategory({
   id, name, icon, enabled,              // luôn bắt buộc
   // bắt buộc thêm khi enabled: true
   renderer,                             // id renderer đã đăng ký
-  inputSchema,                          // UI dựng bảng dữ liệu đầu vào từ đây (size, kinds[], defaultKind, manual)
+  inputSchema,                          // UI dựng bảng dữ liệu đầu vào từ đây (size, kinds[{id,label,alias?}] → radio, defaultKind, manual,
+                                        //   target? = { label, placeholder?, hint?, modes:[{id,label}], defaultMode } → ô giá trị cần tìm)
   createInput(options, rng),            // sinh dữ liệu tự động
-  parseInput(text),                     // → { ok: true, value } | { ok: false, error } (thông báo tiếng Việt)
+  parseInput(text),                     // → { ok: true, value, note? } | { ok: false, error } (tiếng Việt; note = thông báo thông tin)
+  pickTarget(data, mode, rng), parseTarget(text), makeInput(data, target),  // bắt buộc khi có inputSchema.target
+  infoFields,                           // TÙY CHỌN: [{ key, label, summary? }] — trường boolean bắt buộc trên thuật toán,
+                                        //   hiện ở thẻ thông tin (dd#info-<key>); summary: true → thêm cột bảng tổng kết
+  resultColumn,                         // TÙY CHỌN: { label, text(finalState), value?(finalState) } — cột kết quả bảng tổng kết
   initState(input), applyStep(state, step), cloneState(state),
   statKeys,                             // [{ key, label, inc: { <stepType>: số } }] — core đếm theo bảng này
   legend,                               // [{ key, label }] — key ánh xạ token màu
@@ -50,12 +55,13 @@ AlgoSim.registerCategory({
   test                                  // { inputs(rng, n), validateStep(step, input), verify(input, finalState) } cho selfTest
 });
 ```
-Nhóm chưa làm (`searching`, `graph`, `pathfinding`) chỉ khai báo `{ id, name, icon, enabled: false }`
+Nhóm chưa làm (`graph`, `pathfinding`) chỉ khai báo `{ id, name, icon, enabled: false }`
 trong `js/categories/upcoming.js` → hiện tab "Sắp ra mắt".
 
 **Khai báo renderer:** `AlgoSim.registerRenderer(id, { create(canvas) → { draw(state), resize(), destroy() } })`
 
-**Khai báo thuật toán:** `AlgoSim.register({ id, category, name, complexity:{best,avg,worst,space}, stable, inPlace, description, pseudocode:[1–15 dòng], run: function*(input){} })`
+**Khai báo thuật toán:** `AlgoSim.register({ id, category, name, complexity:{best,avg,worst,space}, description, pseudocode:[1–15 dòng], run: function*(input){}, …trường theo infoFields của nhóm })`
+(Sắp xếp: `stable`, `inPlace`; Tìm kiếm: `requiresSorted`). Id thuật toán là **toàn cục** (vd `linear-search`, `binary-search`).
 
 **Step:** trường chung `{ type, line, msg }` (`line` = dòng mã giả 1..n, riêng `done` có `line: null`;
 `msg` = giải thích tiếng Việt). Step chỉ chứa giá trị nguyên thủy, không giữ tham chiếu tới mảng dữ liệu.
@@ -66,6 +72,11 @@ Không yield `swap` khi `i === j`; steps luôn kết thúc bằng đúng một `
 **Bộ đếm nhóm Sắp xếp** (nhất quán cho mọi thuật toán): `compare` → So sánh +1, Truy cập +2;
 `swap` → Hoán đổi +1, Ghi +2, Truy cập +4; `set` → Ghi +1, Truy cập +1; `read` → Truy cập +1; các type khác 0.
 `read` chỉ có `i` (không `j/value/range`), dùng cho pha chỉ đọc mảng (Counting, Radix); state có `read: []`, màu `--bar-read`.
+
+**Nhóm Tìm kiếm** (quy ước: `docs/specs/_quy-uoc-tim-kiem.md`): input `{ array, target }`, mảng luôn không giảm (nhập tay tự sắp
+xếp + `note`); `type ∈ range | compare | found | notFound | done` (`range: [lo, hi]` vùng còn lại, chỉ yield khi thu hẹp và không rỗng;
+`compare {i}` = một lần so sánh ba chiều với x; `found {i}` / `notFound` đứng ngay trước `done`). Không sửa mảng.
+Bộ đếm: `compare` → So sánh +1, Truy cập mảng +1. Renderer `array-search`, token `--bar-found`, `--bar-eliminated`, `--bar-target`.
 
 **selfTest:** `AlgoSim.selfTest({ verbose })` chạy mọi thuật toán qua móc `test` của nhóm.
 Không tự chạy khi tải trang, trừ khi URL có `?selftest`.
@@ -80,15 +91,16 @@ css/views.css     canvas, legend, mã giả, giải thích, bộ đếm, so sán
 css/controls.css  thanh điều khiển, tooltip phím tắt
 css/step-panel.css  panel "Tất cả các bước" (trượt phải, thanh lọc, danh sách cuộn ảo)
 js/core/        namespace.js (VERSION), utils.js, stats.js, registry.js, player.js (Player + Clock), selftest.js
-js/categories/  sorting.js, upcoming.js (nhóm "Sắp ra mắt")
-js/renderers/   array-bars.js
+js/categories/  sorting.js, searching.js, upcoming.js (nhóm "Sắp ra mắt")
+js/renderers/   array-bars.js (Sắp xếp), array-search.js (Tìm kiếm)
 js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js,
                         merge.js, heap.js, counting.js, radix.js
+js/algorithms/searching/  linear.js, binary.js
 js/ui/          view-utils.js, controls.js, sidebar.js, step-model.js (không DOM), virtual-list.js,
                 step-panel.js, single-view.js, compare-view.js
 js/app.js
 tests/          run-selftest.js, browser-smoke.js, lib/ (chỉ QA, không nhúng vào index.html)
-docs/specs/     đặc tả từ Analyst (theo phiên bản, vd v0.1.0-khung-du-an.md; _quy-uoc-sap-xep.md = quy ước chung)
+docs/specs/     đặc tả từ Analyst (theo phiên bản, vd v0.1.0-khung-du-an.md; _quy-uoc-<nhóm>.md = quy ước chung của nhóm)
 docs/design/    đặc tả giao diện từ Designer
 docs/qa/        báo cáo kiểm thử từ QA
 ```
@@ -100,7 +112,9 @@ docs/qa/        báo cáo kiểm thử từ QA
   → single-view → compare-view) → app.
 
 Thêm thuật toán = 1 file trong `js/algorithms/<nhóm>/` + 1 thẻ `<script>`.
-Thêm nhóm = `js/categories/<nhóm>.js` + renderer + thư mục thuật toán. Không sửa `core/` và `ui/`.
+Thêm nhóm = `js/categories/<nhóm>.js` + renderer + thư mục thuật toán. `core/` và `ui/` chỉ được sửa để
+**tổng quát hóa giao kèo khai báo** (trường mới phải tùy chọn, có mặc định giữ nguyên hành vi các nhóm đã có);
+không bao giờ thêm nhánh `if (category.id === …)` hay logic riêng của một nhóm.
 
 ## Tính năng MVP nhóm Sắp xếp (đã có từ v0.1.0)
 - Tab nhóm thuật toán; dữ liệu đầu vào (kích thước 5–200, 4 kiểu dữ liệu, nhập tay 2–200 số nguyên 0–999 có kiểm tra).
@@ -125,6 +139,11 @@ Thêm nhóm = `js/categories/<nhóm>.js` + renderer + thư mục thuật toán. 
   ưu tiên màu swap > compare > read > pivot > sorted). Counting (bản ổn định, k = max thực tế, mảng đếm/mảng tạm ẩn),
   Radix (LSD cơ số 10, 10 nhóm, có `read` khi tìm max). Chi tiết: `docs/specs/v0.5.0-buoc-doc.md`,
   `docs/specs/v0.5.0-counting-sort.md`, `docs/specs/v0.5.0-radix-sort.md`, `docs/design/v0.5.0-buoc-doc.md`.
+- **v0.6.0 — Nhóm Tìm kiếm:** Linear Search (cổ điển, không dừng sớm, trả về chỉ số đầu tiên) và Binary Search (lặp, đoạn đóng,
+  mid lệch trái, dừng khi trúng). Mảng luôn sắp xếp tăng (3 kiểu: phân bố đều, phân bố lệch, nhiều giá trị trùng; nhập tay 1–200 số);
+  ô giá trị cần tìm + nút "Có trong mảng"/"Không có trong mảng" (mặc định có). Radio kiểu dữ liệu, thẻ thông tin và cột bảng tổng kết
+  nay do nhóm khai báo (`kinds`, `infoFields`, `resultColumn`). Chi tiết: `docs/specs/v0.6.0-nhom-tim-kiem.md`,
+  `docs/specs/v0.6.0-linear-search.md`, `docs/specs/v0.6.0-binary-search.md`, `docs/design/v0.6.0-nhom-tim-kiem.md`.
 
 ## Quy ước code
 - Mỗi file **JS và CSS** < 300 dòng; hàm ngắn, tên rõ nghĩa (tiếng Anh), comment tiếng Việt.
@@ -218,12 +237,12 @@ Phần tốn thời gian của analyst là **suy nghĩ**, không phải đọc f
   `docs/specs/<phiên-bản>-<id-thuật-toán>.md`. Không gộp nhiều thuật toán vào một lần giao việc.
   Phần chung của đợt phát hành (version, CHANGELOG, thứ tự `<script>`) do agent chính ghi trong prompt developer,
   không bắt analyst nào gánh.
-- Chỉ rõ trong prompt các file cần đọc (thường là `docs/specs/_quy-uoc-sap-xep.md`, `js/categories/sorting.js`,
+- Chỉ rõ trong prompt các file cần đọc (thường là `docs/specs/_quy-uoc-<nhóm>.md`, `js/categories/<nhóm>.js`,
   một thuật toán mẫu). Không bảo analyst "đọc spec cũ" hay "tìm hiểu dự án".
 - Mức suy nghĩ mặc định của analyst là `medium` (frontmatter `.claude/agents/analyst.md`). Chỉ truyền
   `effort: "high"` khi giao việc khó thật sự: đánh giá kiến trúc, thêm nhóm mới, thuật toán có nhiều biến thể dễ sai.
-- `docs/specs/_quy-uoc-sap-xep.md` là file quy ước chung (step, bộ đếm, mẫu spec, tiêu chí nghiệm thu chung) do analyst
-  duy trì. Khi quy ước của nhóm Sắp xếp thay đổi, giao analyst cập nhật file này.
+- `docs/specs/_quy-uoc-sap-xep.md` và `docs/specs/_quy-uoc-tim-kiem.md` là file quy ước chung của từng nhóm (step, bộ đếm,
+  mẫu spec, tiêu chí nghiệm thu chung) do analyst duy trì. Khi quy ước của một nhóm thay đổi, giao analyst cập nhật file tương ứng.
 
 ## Cách giao việc cho agent con
 Agent con bắt đầu **không có ngữ cảnh** cuộc trò chuyện. Mỗi lần giao việc, prompt phải có:

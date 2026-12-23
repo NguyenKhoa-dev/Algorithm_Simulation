@@ -1,17 +1,18 @@
 # Mô phỏng thuật toán
 
-Phiên bản: 0.5.1 (xem [CHANGELOG.md](CHANGELOG.md))
+Phiên bản: 0.6.0 (xem [CHANGELOG.md](CHANGELOG.md))
 
 Web app mô phỏng từng bước hoạt động của các thuật toán, có giải thích tiếng Việt, tô sáng mã giả
-và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Giai đoạn hiện tại: nhóm **Sắp xếp**.
+và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Hiện có hai nhóm: **Sắp xếp** và **Tìm kiếm**.
 Chỉ dùng HTML, CSS, JavaScript thuần (Tailwind, Lucide, Google Fonts qua CDN), không cần bước build.
 
 ## Cách chạy
 Nhấp đúp `index.html` để mở bằng trình duyệt (Chrome, Edge, Firefox bản mới). Cần Internet để tải CDN.
 
 ## Tính năng
-- Tab nhóm thuật toán (Sắp xếp đang dùng; Tìm kiếm, Đồ thị, Tìm đường: sắp ra mắt).
+- Tab nhóm thuật toán (Sắp xếp và Tìm kiếm đang dùng; Đồ thị, Tìm đường: sắp ra mắt).
 - Dữ liệu đầu vào: kích thước 5–200, 4 kiểu (ngẫu nhiên, gần sắp xếp, đảo ngược, ít giá trị khác nhau), nhập tay có kiểm tra.
+- Nhóm Tìm kiếm: mảng luôn sắp xếp tăng (nhập tay tự sắp xếp và báo), 3 kiểu dữ liệu, ô "Giá trị cần tìm (x)" với nút "Có trong mảng" / "Không có trong mảng"; so sánh theo tổng số bước, bảng tổng kết có cột "Kết quả".
 - Chọn 1–6 thuật toán. Xem đơn: canvas cột, mã giả tô sáng, giải thích và lịch sử 10 bước, thẻ độ phức tạp, bộ đếm.
 - So sánh: lưới khung, đồng hồ chung, huy hiệu thứ hạng, bảng tổng kết.
 - Xem tất cả các bước (xem đơn): nút phóng to cạnh "10 bước gần nhất" mở panel bên phải (không che canvas), danh sách cuộn ảo chịu được hàng chục nghìn bước, lọc theo loại bước (do nhóm khai báo), tùy chọn hiện cả bước chưa chạy, bấm một bước để tua tới đó, nút "Về bước hiện tại".
@@ -31,6 +32,12 @@ Nhấp đúp `index.html` để mở bằng trình duyệt (Chrome, Edge, Firefo
 | Counting Sort (bản ổn định, mảng đếm/mảng tạm không hiển thị) | O(n + k) | Có |
 | Radix Sort (LSD cơ số 10, 10 nhóm không hiển thị) | O(d·(n + k)) | Có |
 
+### Nhóm Tìm kiếm
+| Thuật toán | Độ phức tạp TB | Cần mảng sắp xếp |
+|---|---|---|
+| Linear Search (bản cổ điển, trả về vị trí đầu tiên) | O(n) | Không |
+| Binary Search (bản lặp, đoạn đóng) | O(log n) | Có |
+
 ## Phím tắt
 | Phím | Hành động |
 |---|---|
@@ -48,9 +55,10 @@ Phím tắt không hoạt động khi đang gõ trong ô nhập hoặc kéo than
 index.html, README.md, CHANGELOG.md
 css/            tokens, base, layout, views, controls, step-panel (nạp theo đúng thứ tự này)
 js/core/        namespace, utils, stats, registry, player (Player + Clock), selftest
-js/categories/  sorting.js, upcoming.js (nhóm "Sắp ra mắt")
-js/renderers/   array-bars.js
+js/categories/  sorting.js, searching.js, upcoming.js (nhóm "Sắp ra mắt")
+js/renderers/   array-bars.js, array-search.js
 js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js, merge.js, heap.js, counting.js, radix.js
+js/algorithms/searching/  linear.js, binary.js
 js/ui/          view-utils, controls, sidebar, step-model, virtual-list, step-panel, single-view, compare-view
 js/app.js
 tests/          công cụ kiểm thử (QA)
@@ -60,8 +68,10 @@ Kiến trúc "ghi bước rồi phát lại": thuật toán là `function*` sinh
 Player/Clock phát lại, renderer của nhóm vẽ trạng thái. Chi tiết xem `CLAUDE.md` và `docs/specs/`.
 
 ## Thêm thuật toán
-1. Tạo `js/algorithms/<nhóm>/<tên>.js`, gọi `AlgoSim.register({ id, category, name, complexity, stable, inPlace, description, pseudocode, run: function* (input) {...} })`.
+1. Tạo `js/algorithms/<nhóm>/<tên>.js`, gọi `AlgoSim.register({ id, category, name, complexity, <trường thông tin do `infoFields` của nhóm quy định>, description, pseudocode, run: function* (input) {...} })`.
 2. Thêm một thẻ `<script>` vào `index.html` (sau các thuật toán hiện có, trước `js/ui/`).
+
+Trường thông tin do nhóm khai báo qua `infoFields`: Sắp xếp dùng `stable`, `inPlace`; Tìm kiếm dùng `requiresSorted`.
 
 Mỗi step có `type`, `line` (dòng mã giả) và `msg` (giải thích tiếng Việt).
 

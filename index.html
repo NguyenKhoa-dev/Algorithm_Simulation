@@ -85,12 +85,10 @@
 
       <fieldset id="input-kind-group" class="border-0 p-0 m-0">
         <legend class="text-sm mb-1">Kiểu dữ liệu</legend>
-        <div class="seg">
-          <label><input type="radio" name="input-kind" id="input-kind-random" value="random" checked><span>Ngẫu nhiên</span></label>
-          <label><input type="radio" name="input-kind" id="input-kind-nearly" value="nearly-sorted"><span>Gần như đã sắp xếp</span></label>
-          <label><input type="radio" name="input-kind" id="input-kind-reversed" value="reversed"><span>Đảo ngược</span></label>
-          <label><input type="radio" name="input-kind" id="input-kind-duplicates" value="duplicates"><span>Nhiều giá trị trùng</span></label>
-        </div>
+        <!-- JS sinh radio từ inputSchema.kinds, mỗi mục theo mẫu:
+             <label><input type="radio" name="input-kind" id="input-kind-{value}" value="{alias||id}"><span>{label}</span></label>
+             (mục mặc định có thêm thuộc tính checked) -->
+        <div id="input-kind-list" class="seg"></div>
       </fieldset>
 
       <button id="btn-generate" class="btn btn-primary w-full"><i data-lucide="shuffle"></i>Tạo dữ liệu mới</button>
@@ -103,6 +101,23 @@
         </div>
         <!-- Lỗi nhập: JS bỏ "hidden", ghi nội dung, thêm class is-invalid cho #input-manual -->
         <p id="input-manual-error" class="field-error mt-1 hidden" role="alert"></p>
+        <!-- Thông báo (không phải lỗi) từ parseInput().note: JS bỏ "hidden" và ghi nội dung; ẩn lại khi gõ, tạo dữ liệu mới, đổi nhóm -->
+        <p id="input-manual-note" class="field-note mt-2 hidden" role="status"><i data-lucide="info" aria-hidden="true"></i><span id="input-manual-note-text"></span></p>
+      </div>
+
+      <!-- Giá trị cần tìm: ẩn mặc định bằng class "hidden"; JS bỏ "hidden" chỉ khi nhóm có inputSchema.target, thêm lại khi đổi sang nhóm khác -->
+      <div id="target-block" class="hidden space-y-2" role="group" aria-labelledby="input-target-label">
+        <label id="input-target-label" for="input-target" class="text-sm block">Giá trị cần tìm (x)</label>
+        <div class="flex gap-2">
+          <input id="input-target" class="field" type="text" inputmode="numeric" autocomplete="off" aria-describedby="input-target-hint input-target-error">
+          <button id="btn-apply-target" class="btn" type="button">Áp dụng</button>
+        </div>
+        <p id="input-target-hint" class="text-xs muted"></p>
+        <!-- Lỗi: JS bỏ "hidden", ghi nội dung, thêm is-invalid + aria-invalid="true" cho #input-target -->
+        <p id="input-target-error" class="field-error hidden" role="alert"></p>
+        <!-- JS sinh mỗi mode một nút: <button type="button" class="btn target-mode" data-mode="{id}" aria-pressed="false">{label}</button>
+             aria-pressed="true" cho nút ứng với targetMode; mọi nút "false" khi targetMode = 'manual' -->
+        <div id="target-modes" class="target-modes" role="group" aria-label="Chọn nhanh giá trị cần tìm"></div>
       </div>
     </section>
 
@@ -187,8 +202,7 @@
           <div><dt>Trung bình</dt><dd id="info-avg">-</dd></div>
           <div><dt>Xấu nhất</dt><dd id="info-worst">-</dd></div>
           <div><dt>Bộ nhớ</dt><dd id="info-space">-</dd></div>
-          <div><dt>Ổn định</dt><dd id="info-stable">-</dd></div>
-          <div><dt>Tại chỗ</dt><dd id="info-inplace">-</dd></div>
+          <!-- JS nối thêm theo infoFields, mỗi ô: <div><dt>{label}</dt><dd id="info-{key viết thường}">Có|Không</dd></div> -->
         </dl>
         <p id="info-description" class="text-sm muted mt-3"></p>
       </div>
@@ -327,7 +341,7 @@
   </li>
 </template>
 
-<!-- Một ô legend. Đặt data-token = default|compare|swap|pivot|sorted|range|read trên [data-role=swatch] -->
+<!-- Một ô legend. Đặt data-token = key của mục legend (default|compare|swap|pivot|sorted|range|read|eliminated|found|region|target) trên [data-role=swatch] -->
 <template id="tpl-legend-item">
   <span class="legend-item"><span class="legend-swatch" data-role="swatch" data-token=""></span><span data-role="label"></span></span>
 </template>
@@ -374,8 +388,10 @@
 <script src="js/core/player.js"></script>
 <script src="js/core/selftest.js"></script>
 <script src="js/categories/sorting.js"></script>
+<script src="js/categories/searching.js"></script>
 <script src="js/categories/upcoming.js"></script>
 <script src="js/renderers/array-bars.js"></script>
+<script src="js/renderers/array-search.js"></script>
 <script src="js/algorithms/sorting/bubble.js"></script>
 <script src="js/algorithms/sorting/quick.js"></script>
 <script src="js/algorithms/sorting/cocktail.js"></script>
@@ -386,6 +402,8 @@
 <script src="js/algorithms/sorting/heap.js"></script>
 <script src="js/algorithms/sorting/counting.js"></script>
 <script src="js/algorithms/sorting/radix.js"></script>
+<script src="js/algorithms/searching/linear.js"></script>
+<script src="js/algorithms/searching/binary.js"></script>
 <script src="js/ui/view-utils.js"></script>
 <script src="js/ui/controls.js"></script>
 <script src="js/ui/sidebar.js"></script>

@@ -7,9 +7,10 @@ const panel = require('./lib/panel-smoke');
 const batch1 = require('./lib/batch1-browser');
 const batch2 = require('./lib/batch2-browser');
 const batch3 = require('./lib/batch3-browser');
+const search = require('./lib/search-browser');
 const layout = require('./lib/layout-sidebar');
 
-// Lọc nhóm: --only=main,batch1,batch2,batch3,panel (mặc định chạy tất cả)
+// Lọc nhóm: --only=main,batch1,batch2,batch3,layout,search,panel (mặc định chạy tất cả)
 const onlyArg = process.argv.filter(function (a) { return a.indexOf('--only=') === 0; })[0];
 const only = onlyArg ? onlyArg.slice(7).split(',') : null;
 const want = function (g) { return !only || only.indexOf(g) >= 0; };
@@ -48,7 +49,7 @@ async function main() {
       single:vis('single-view'),compare:vis('compare-view'),empty:vis('empty-state'),title:document.getElementById('single-title').textContent,
       playDisabled:document.getElementById('btn-play').disabled,explain:document.getElementById('explain-current').textContent,
       pseudo:document.querySelectorAll('#pseudocode-list li').length,legend:document.querySelectorAll('#legend .legend-item').length}})()`);
-    check('39', init.tabs[0] === 'sorting:true:false' && init.tabs.slice(1).every(function (t) { return /:false:true$/.test(t); }) && init.soonVisible.slice(1).every(Boolean) &&
+    check('39', init.tabs[0] === 'sorting:true:false' && init.tabs[1] === 'searching:false:false' && init.tabs.slice(2).every(function (t) { return /:false:true$/.test(t); }) && init.soonVisible[1] === false && init.soonVisible.slice(2).every(Boolean) &&
       init.checked[0] === true && init.checked[1] === false && init.size === '30' && init.kind === 'random' && init.speed === '20' && init.single && !init.compare && !init.empty && init.title === 'Bubble Sort',
       JSON.stringify(init));
     check('45a', init.explain === 'Sẵn sàng. Nhấn Phát (Space) để bắt đầu.' && init.pseudo === 10 && init.legend === 7, 'explain="' + init.explain + '", dòng mã giả=' + init.pseudo + ', legend=' + init.legend);
@@ -215,12 +216,13 @@ async function main() {
     logs.length = 0;
     await send('Page.navigate', { url: 'file:///' + ROOT.replace(/\\/g, '/') + '/index.html?selftest' });
     await sleep(3500);
-    check('38c', logs.some(function (l) { return l.type === 'info' && new RegExp('selfTest PASS: ' + V.ALGO_IDS.length + ' thuật toán, ' + V.SELFTEST_CASES + ' ca, 0 lỗi').test(l.text); }) && logs.filter(function (l) { return l.type === 'error'; }).length === 0,
+    check('38c', logs.some(function (l) { return l.type === 'info' && new RegExp('selfTest PASS: ' + V.ALL_ALGO_COUNT + ' thuật toán, ' + V.SELFTEST_CASES + ' ca, 0 lỗi').test(l.text); }) && logs.filter(function (l) { return l.type === 'error'; }).length === 0,
       '?selftest: ' + JSON.stringify(logs.map(function (l) { return l.type + ':' + String(l.text).slice(0, 70); })));
     }
     if (want('batch1')) await batch1.run(B, check);
     if (want('batch2')) await batch2.run(B, check);
     if (want('batch3')) await batch3.run(B, check);
+    if (want('search')) await search.run(B, check);
     if (want('layout')) await layout.run(B, check);
     // ---- Panel "Tất cả các bước" (v0.2.0) trên trang mới ----
     if (want('panel')) await panel.run(B, check);

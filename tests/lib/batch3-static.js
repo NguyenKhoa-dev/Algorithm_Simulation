@@ -16,7 +16,7 @@ function run() {
 
   // CS9: thứ tự script
   const iH = order.indexOf('js/algorithms/sorting/heap.js');
-  add('CS9-script', iH >= 0 && order[iH + 1] === NEW[0] && order[iH + 2] === NEW[1] && order[iH + 3] === 'js/ui/view-utils.js', 'sau heap.js: ' + order.slice(iH + 1, iH + 4).join(' > '));
+  add('CS9-script', iH >= 0 && order[iH + 1] === NEW[0] && order[iH + 2] === NEW[1] && order[iH + 3] === 'js/algorithms/searching/linear.js', 'sau heap.js: ' + order.slice(iH + 1, iH + 4).join(' > ') + ' (thuật toán Tìm kiếm nằm sau; thứ tự đầy đủ do test 4 kiểm)');
 
   // C11: ràng buộc file thuật toán mới
   const bad = [];

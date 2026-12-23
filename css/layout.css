@@ -37,6 +37,23 @@
 }
 #sidebar-backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.5); }
 
+/* Radio kiểu dữ liệu: số lẻ thì nút cuối chiếm cả hàng (Sắp xếp có 4 nút nên không đổi) */
+#input-kind-list > label:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Dòng thông báo (không phải lỗi) dưới ô nhập tay */
+.field-note {
+  display: flex; align-items: flex-start; gap: 0.4rem; padding: 0.45rem 0.6rem;
+  font-size: 0.8125rem; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius-sm);
+}
+.field-note svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--accent); }
+
+/* Khối "Giá trị cần tìm": ô nhập + 2 nút chọn nhanh */
+.target-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.target-mode { min-height: 40px; height: auto; padding: 0.3rem 0.5rem; font-size: 0.8125rem; text-align: center; line-height: 1.25; background: var(--bg); }
+.target-mode[aria-pressed="true"] { background: var(--code-active-bg); border-color: var(--accent); font-weight: 600; }
+@media (max-width: 360px) { .target-modes { grid-template-columns: 1fr; } }
+
 /* Danh sách thuật toán */
 .algo-item {
   display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.55rem 0.6rem;

@@ -2,7 +2,6 @@
 (function (AS) {
   'use strict';
   [
-    { id: 'searching', name: 'Tìm kiếm', icon: 'search' },
     { id: 'graph', name: 'Đồ thị', icon: 'network' },
     { id: 'pathfinding', name: 'Tìm đường', icon: 'route' }
   ].forEach(function (c) {

@@ -7,6 +7,9 @@
   const algorithms = [];
   const renderers = {};
 
+  // Khóa dành riêng của thuật toán, không được dùng làm key infoFields
+  const RESERVED = ['id', 'category', 'name', 'complexity', 'description', 'pseudocode', 'run'];
+
   function fail(msg) { throw new Error('[AlgoSim] ' + msg); }
   function isStr(v) { return typeof v === 'string' && v.length > 0; }
   function isFn(v) { return typeof v === 'function'; }
@@ -60,13 +63,60 @@
     });
   }
 
+  // Kiểm tra trường tùy chọn "inputSchema.target" (giá trị cần tìm) và 3 hàm đi kèm
+  function checkTarget(c) {
+    const t = c.inputSchema.target;
+    if (t === undefined) return;
+    const cid = c.id;
+    if (!t || typeof t !== 'object' || !isStr(t.label)) fail('Nhóm "' + cid + '": "inputSchema.target" thiếu "label".');
+    if (!Array.isArray(t.modes) || t.modes.length < 1) fail('Nhóm "' + cid + '": "target.modes" phải là mảng không rỗng.');
+    const seen = {};
+    t.modes.forEach(function (m) {
+      if (!m || typeof m.id !== 'string' || !ID_RE.test(m.id)) fail('Nhóm "' + cid + '": "target.modes" có "id" không hợp lệ.');
+      if (m.id === 'manual') fail('Nhóm "' + cid + '": id chế độ "manual" được dành riêng.');
+      if (seen[m.id]) fail('Nhóm "' + cid + '": chế độ "' + m.id + '" bị trùng id.');
+      seen[m.id] = true;
+      if (!isStr(m.label)) fail('Nhóm "' + cid + '": chế độ "' + m.id + '" thiếu "label".');
+    });
+    if (!seen[t.defaultMode]) fail('Nhóm "' + cid + '": "target.defaultMode" không thuộc "modes".');
+    ['pickTarget', 'parseTarget', 'makeInput'].forEach(function (f) {
+      if (!isFn(c[f])) fail('Nhóm "' + cid + '" thiếu hàm "' + f + '".');
+    });
+  }
+
+  // Kiểm tra trường tùy chọn "infoFields" (thẻ thông tin thuật toán) và "resultColumn"
+  function checkInfoFields(c) {
+    const cid = c.id;
+    if (c.infoFields !== undefined) {
+      if (!Array.isArray(c.infoFields)) fail('Nhóm "' + cid + '": "infoFields" phải là mảng.');
+      const seen = {};
+      c.infoFields.forEach(function (f) {
+        if (!f || typeof f.key !== 'string' || !/^[a-zA-Z][a-zA-Z0-9]*$/.test(f.key) || RESERVED.indexOf(f.key) >= 0) {
+          fail('Nhóm "' + cid + '": "infoFields" có "key" không hợp lệ.');
+        }
+        if (seen[f.key]) fail('Nhóm "' + cid + '": "infoFields" có key "' + f.key + '" bị trùng.');
+        seen[f.key] = true;
+        if (!isStr(f.label)) fail('Nhóm "' + cid + '": "infoFields" "' + f.key + '" thiếu "label".');
+        if (f.summary !== undefined && typeof f.summary !== 'boolean') {
+          fail('Nhóm "' + cid + '": "infoFields" "' + f.key + '" có "summary" không phải boolean.');
+        }
+      });
+    }
+    const r = c.resultColumn;
+    if (r !== undefined) {
+      if (!r || !isStr(r.label) || !isFn(r.text) || (r.value !== undefined && !isFn(r.value))) {
+        fail('Nhóm "' + cid + '": "resultColumn" cần "label", hàm "text" (và "value" nếu có phải là hàm).');
+      }
+    }
+  }
+
   function registerCategory(def) {
     if (!def || !ID_RE.test(def.id || '')) fail('Nhóm có "id" không hợp lệ.');
     if (!isStr(def.name)) fail('Nhóm "' + def.id + '" thiếu trường "name".');
     if (typeof def.icon !== 'string') fail('Nhóm "' + def.id + '" thiếu trường "icon".');
     if (typeof def.enabled !== 'boolean') fail('Nhóm "' + def.id + '" thiếu trường "enabled".');
     if (AS.getCategory(def.id)) fail('Nhóm "' + def.id + '" đã được đăng ký.');
-    if (def.enabled) { checkEnabledCategory(def); checkStepFilters(def); }
+    if (def.enabled) { checkEnabledCategory(def); checkStepFilters(def); checkTarget(def); checkInfoFields(def); }
     categories.push(Object.freeze(def));
     return def;
   }
@@ -84,8 +134,10 @@
     ['best', 'avg', 'worst', 'space'].forEach(function (k) {
       if (!cx || !isStr(cx[k])) fail('Thuật toán "' + id + '" thiếu độ phức tạp "' + k + '".');
     });
-    if (typeof algo.stable !== 'boolean') fail('Thuật toán "' + id + '" thiếu trường "stable".');
-    if (typeof algo.inPlace !== 'boolean') fail('Thuật toán "' + id + '" thiếu trường "inPlace".');
+    // Trường thông tin do nhóm khai báo (vd Sắp xếp: stable, inPlace)
+    (AS.getCategory(algo.category).infoFields || []).forEach(function (f) {
+      if (typeof algo[f.key] !== 'boolean') fail('Thuật toán "' + id + '" thiếu trường "' + f.key + '".');
+    });
     const pc = algo.pseudocode;
     if (!Array.isArray(pc) || pc.length < 1 || pc.length > 15) {
       fail('Thuật toán "' + id + '" phải có mã giả từ 1 đến 15 dòng.');

@@ -28,8 +28,10 @@ function grep(files, re) {
 
 const EXPECTED_ORDER = [
   'js/core/namespace.js', 'js/core/utils.js', 'js/core/stats.js', 'js/core/registry.js', 'js/core/player.js',
-  'js/core/selftest.js', 'js/categories/sorting.js', 'js/categories/upcoming.js', 'js/renderers/array-bars.js'
-].concat(V.ALGO_IDS.map(function (id) { return 'js/algorithms/sorting/' + id.replace('-sort', '') + '.js'; }));
+  'js/core/selftest.js', 'js/categories/sorting.js', 'js/categories/searching.js', 'js/categories/upcoming.js', 'js/renderers/array-bars.js',
+  'js/renderers/array-search.js'
+].concat(V.ALGO_IDS.map(function (id) { return 'js/algorithms/sorting/' + id.replace('-sort', '') + '.js'; }),
+  V.SEARCH_IDS.map(function (id) { return 'js/algorithms/searching/' + id.replace('-search', '') + '.js'; }));
 const EXPECTED_UI = [
   'js/ui/view-utils.js', 'js/ui/controls.js', 'js/ui/sidebar.js', 'js/ui/step-model.js', 'js/ui/virtual-list.js',
   'js/ui/step-panel.js', 'js/ui/single-view.js', 'js/ui/compare-view.js', 'js/app.js'

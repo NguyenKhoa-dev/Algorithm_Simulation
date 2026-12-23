@@ -3,6 +3,15 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-22
+### Added
+- Nhóm Tìm kiếm với Linear Search và Binary Search; mảng luôn sắp xếp tăng (nhập tay tự sắp xếp kèm thông báo).
+- Renderer `array-search` (cột đã loại dạng rỗng, ô tìm thấy, vùng tìm kiếm, đường x nét đứt).
+- Ô "Giá trị cần tìm (x)" với nút "Có trong mảng" / "Không có trong mảng".
+
+### Changed
+- Tổng quát hóa core/ui theo khai báo nhóm: radio kiểu dữ liệu, thẻ thông tin thuật toán (`infoFields`), cột bảng tổng kết (`infoFields`, `resultColumn`) và ô giá trị cần tìm do nhóm khai báo; nhóm Sắp xếp giữ nguyên hành vi.
+
 ## [0.5.1] - 2026-12-22
 ### Fixed
 - Mục cuối của danh sách thuật toán trong sidebar bị thanh điều khiển che trên màn hình rộng (từ 1024px); sidebar giờ chừa chỗ cho thanh điều khiển.

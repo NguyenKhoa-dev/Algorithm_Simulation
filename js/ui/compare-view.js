@@ -16,7 +16,7 @@
 
   function gridCols(n) { return n === 1 ? 'cols-1' : (n === 2 || n === 4) ? 'cols-2' : 'cols-3'; }
 
-  // Cột bảng tổng kết: Hạng | Thuật toán | Tổng bước | từng statKeys | Độ phức tạp TB | Ổn định
+  // Cột bảng tổng kết: Hạng | Thuật toán | Tổng bước | từng statKeys | Độ phức tạp TB | infoFields có summary | resultColumn
   function summaryColumns(cat) {
     const fmt = AS.utils.formatNumber;
     const cols = [
@@ -32,7 +32,22 @@
       });
     });
     cols.push({ key: 'avg', label: 'Độ phức tạp TB', val: function (e) { return e.algo.complexity.avg; }, text: function (e) { return e.algo.complexity.avg; } });
-    cols.push({ key: 'stable', label: 'Ổn định', val: function (e) { return e.algo.stable ? 1 : 0; }, text: function (e) { return e.algo.stable ? 'Có' : 'Không'; } });
+    (cat.infoFields || []).filter(function (f) { return f.summary; }).forEach(function (f) {
+      cols.push({
+        key: f.key, label: f.label,
+        val: function (e) { return e.algo[f.key] ? 1 : 0; },
+        text: function (e) { return e.algo[f.key] ? 'Có' : 'Không'; }
+      });
+    });
+    const rc = cat.resultColumn;
+    if (rc) {
+      // Đọc state cuối của player (bảng chỉ dựng khi mọi player đã ở bước cuối)
+      cols.push({
+        key: 'result', label: rc.label,
+        val: function (e) { return rc.value ? rc.value(e.player.getState()) : rc.text(e.player.getState()); },
+        text: function (e) { return rc.text(e.player.getState()); }
+      });
+    }
     return cols;
   }
 

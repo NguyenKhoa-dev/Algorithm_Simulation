@@ -12,9 +12,9 @@
     // alias: giá trị radio trong index.html (design) ứng với id kiểu dữ liệu của nhóm
     kinds: [
       { id: 'random', label: 'Ngẫu nhiên', alias: 'random' },
-      { id: 'nearlySorted', label: 'Gần sắp xếp', alias: 'nearly-sorted' },
+      { id: 'nearlySorted', label: 'Gần như đã sắp xếp', alias: 'nearly-sorted' },
       { id: 'reversed', label: 'Đảo ngược', alias: 'reversed' },
-      { id: 'fewUnique', label: 'Ít giá trị khác nhau', alias: 'duplicates' }
+      { id: 'fewUnique', label: 'Nhiều giá trị trùng', alias: 'duplicates' }
     ],
     defaultKind: 'random',
     manual: {
@@ -232,6 +232,11 @@
     inputSchema: inputSchema, createInput: createInput, parseInput: parseInput,
     initState: initState, applyStep: applyStep, cloneState: cloneState,
     statKeys: statKeys, legend: legend,
+    // Trường thông tin của thuật toán hiển thị ở thẻ thông tin và bảng tổng kết
+    infoFields: [
+      { key: 'stable', label: 'Ổn định', summary: true },
+      { key: 'inPlace', label: 'Tại chỗ' }
+    ],
     stepTypes: ['compare', 'swap', 'set', 'pivot', 'markSorted', 'range', 'read', 'done'],
     // Bộ lọc loại bước cho panel "Tất cả các bước" (phân hoạch 8 loại step)
     stepFilters: [

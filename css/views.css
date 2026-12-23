@@ -23,6 +23,14 @@
 .legend-swatch[data-token="sorted"] { background: var(--bar-sorted); }
 .legend-swatch[data-token="read"] { background: var(--bar-read); }
 .legend-swatch[data-token="range"] { background: var(--bar-default); opacity: var(--bar-range-dim); }
+/* Nhóm Tìm kiếm: "đã loại" = ô rỗng viền; "vùng" = dải accent mờ; "x" = vạch ngang nét đứt (không chỉ dựa vào màu) */
+.legend-swatch[data-token="found"] { background: var(--bar-found); }
+.legend-swatch[data-token="eliminated"] { background: transparent; border: 2px solid var(--bar-eliminated); }
+.legend-swatch[data-token="region"] { background: var(--code-active-bg); border-color: var(--accent); }
+.legend-swatch[data-token="target"] {
+  height: 14px; border: 0; border-radius: 0;
+  background: repeating-linear-gradient(90deg, var(--bar-target) 0 4px, transparent 4px 7px) center / 100% 2px no-repeat;
+}
 
 /* ---------- 8. MÃ GIẢ, GIẢI THÍCH ---------- */
 .pseudo { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0; margin: 0; list-style: none; counter-reset: ln; }

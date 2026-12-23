@@ -29,6 +29,9 @@
   --bar-pivot: #cc79a7;     /* hồng tím: pivot */
   --bar-sorted: #2fbf8f;    /* lục lam: đã đúng vị trí */
   --bar-read: #56b4e9;      /* xanh da trời (Okabe-Ito): đang đọc, không so sánh/ghi; ~7.7:1 trên --canvas-bg */
+  --bar-found: #2fbf8f;     /* lục lam: tìm thấy (cùng tông --bar-sorted); ~7.8:1 trên --canvas-bg */
+  --bar-eliminated: #7d86b8; /* xám chàm sáng: viền cột "đã loại" (cột rỗng, nền mờ); ~5.2:1 trên --canvas-bg */
+  --bar-target: #f2f4ff;    /* trắng lam: đường nét đứt x = giá trị cần tìm; ~15:1 trên --canvas-bg */
   --bar-range-dim: 0.35;    /* độ mờ (opacity 0-1) cho phần NGOÀI đoạn đang xử lý */
   --bar-text: #e8eaf6;      /* số trên cột (nếu vẽ) */
   --canvas-bg: #121631;
@@ -70,6 +73,9 @@ html.light {
   --bar-pivot: #a8467f;
   --bar-sorted: #00806a;
   --bar-read: #0072b2;      /* xanh dương đậm (Okabe-Ito): đang đọc; ~4.9:1 trên --canvas-bg */
+  --bar-found: #00806a;     /* ~4.6:1 trên --canvas-bg */
+  --bar-eliminated: #6a729f; /* ~4.4:1 trên --canvas-bg */
+  --bar-target: #1a1d33;    /* ~15:1 trên --canvas-bg */
   --bar-range-dim: 0.4;
   --bar-text: #1a1d33;
   --canvas-bg: #f8f9ff;

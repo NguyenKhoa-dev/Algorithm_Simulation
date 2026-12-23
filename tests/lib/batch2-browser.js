@@ -37,7 +37,7 @@ module.exports.run = async function (B, check) {
   const list = await ev("({ids:[...document.querySelectorAll('#algo-list [data-algo-id]')].map(e=>e.dataset.algoId),checked:[...document.querySelectorAll('#algo-list [data-algo-id]')].filter(e=>e.querySelector('input').checked).map(e=>e.dataset.algoId),count:document.getElementById('algo-count').textContent})");
   check('P5-ui', JSON.stringify(list.ids) === JSON.stringify(V.ALGO_IDS) && JSON.stringify(list.checked) === '["bubble-sort"]' && list.count === '1/6', 'danh sách=' + list.ids.join(',') + '; chọn sẵn=' + list.checked.join(',') + '; đếm=' + list.count);
   const st = await ev("AlgoSim.selfTest({verbose:false})");
-  check('P5-selftest', st.ok === true && st.algorithms === V.ALGO_IDS.length && st.cases === V.SELFTEST_CASES, 'selfTest trong trình duyệt: ok=' + st.ok + ' algorithms=' + st.algorithms + ' cases=' + st.cases);
+  check('P5-selftest', st.ok === true && st.algorithms === V.ALL_ALGO_COUNT && st.cases === V.SELFTEST_CASES, 'selfTest trong trình duyệt: ok=' + st.ok + ' algorithms=' + st.algorithms + ' cases=' + st.cases);
 
   // Chọn tất cả với 8 thuật toán: 6 đầu + thông báo giới hạn
   await click('#btn-select-all');

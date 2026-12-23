@@ -37,16 +37,33 @@
 
     // ----- Dữ liệu đầu vào -----
     function radios() { return Array.prototype.slice.call(document.querySelectorAll('input[name="input-kind"]')); }
+    // Sinh radio kiểu dữ liệu từ inputSchema.kinds (thứ tự khai báo)
+    function renderKinds(defaultKind) {
+      const list = $('input-kind-list');
+      list.textContent = '';
+      cat.inputSchema.kinds.forEach(function (k) {
+        const value = k.alias || k.id;
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'input-kind';
+        input.id = 'input-kind-' + value;
+        input.value = value;
+        input.checked = k.id === defaultKind;
+        const span = document.createElement('span');
+        span.textContent = k.label;
+        label.appendChild(input);
+        label.appendChild(span);
+        list.appendChild(label);
+      });
+    }
     function currentKind() {
       const r = radios().filter(function (x) { return x.checked; })[0];
       const k = cat.inputSchema.kinds.filter(function (x) { return (x.alias || x.id) === (r && r.value); })[0];
       return k ? k.id : cat.inputSchema.defaultKind;
     }
-    function setKind(kindId) {
-      const k = cat.inputSchema.kinds.filter(function (x) { return x.id === kindId; })[0];
-      radios().forEach(function (r) { r.checked = !!k && r.value === (k.alias || k.id); });
-    }
     function generate() {
+      showManualNote('');
       const size = Number(sizeEl.value);
       const kind = currentKind();
       handlers.onInput(cat.createInput({ size: size, kind: kind }), { source: 'generated', size: size, kind: kind });
@@ -60,10 +77,16 @@
       manualEl.classList.toggle('is-invalid', !!msg);
       if (msg) manualEl.setAttribute('aria-invalid', 'true'); else manualEl.removeAttribute('aria-invalid');
     }
+    // Thông báo (không phải lỗi) từ parseInput().note
+    function showManualNote(text) {
+      $('input-manual-note-text').textContent = text || '';
+      ui.show($('input-manual-note'), !!text);
+    }
     function applyManual() {
       const r = cat.parseInput(manualEl.value);
-      if (!r.ok) { showManualError(r.error); return; }
+      if (!r.ok) { showManualNote(''); showManualError(r.error); return; }
       showManualError('');
+      showManualNote(r.note);
       $('input-size-value').textContent = String(r.value.length);
       sizeEl.value = String(AS.utils.clamp(r.value.length, Number(sizeEl.min), Number(sizeEl.max)));
       handlers.onInput(r.value, { source: 'manual' });
@@ -73,11 +96,59 @@
       $('input-size-value').textContent = sizeEl.value;
       generateLater();
     });
-    radios().forEach(function (r) { r.addEventListener('change', generate); });
+    $('input-kind-list').addEventListener('change', generate);
     $('btn-generate').addEventListener('click', generate);
     $('btn-apply-manual').addEventListener('click', applyManual);
     manualEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') applyManual(); });
-    manualEl.addEventListener('input', function () { showManualError(''); });
+    manualEl.addEventListener('input', function () { showManualError(''); showManualNote(''); });
+
+    // ----- Giá trị cần tìm (chỉ khi nhóm có inputSchema.target) -----
+    const targetEl = $('input-target');
+    function showTargetError(msg) {
+      const err = $('input-target-error');
+      err.textContent = msg || '';
+      ui.show(err, !!msg);
+      targetEl.classList.toggle('is-invalid', !!msg);
+      if (msg) targetEl.setAttribute('aria-invalid', 'true'); else targetEl.removeAttribute('aria-invalid');
+    }
+    function modeButtons() { return Array.prototype.slice.call($('target-modes').querySelectorAll('button')); }
+    // Hiển thị giá trị cần tìm hiện tại và nút chế độ đang chọn ('manual' → không nút nào)
+    function showTarget(target, mode) {
+      targetEl.value = String(target);
+      showTargetError('');
+      modeButtons().forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'); });
+    }
+    function applyTarget() {
+      const r = cat.parseTarget(targetEl.value);
+      if (!r.ok) { showTargetError(r.error); return; }
+      showTargetError('');
+      handlers.onTargetValue(r.value);
+    }
+    function renderTarget(t) {
+      ui.show($('target-block'), !!t);
+      if (!t) return;
+      $('input-target-label').textContent = t.label;
+      targetEl.placeholder = t.placeholder || '';
+      $('input-target-hint').textContent = t.hint || '';
+      const wrap = $('target-modes');
+      wrap.textContent = '';
+      t.modes.forEach(function (m) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn target-mode';
+        b.dataset.mode = m.id;
+        b.setAttribute('aria-pressed', 'false');
+        b.textContent = m.label;
+        wrap.appendChild(b);
+      });
+    }
+    $('btn-apply-target').addEventListener('click', applyTarget);
+    targetEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') applyTarget(); });
+    targetEl.addEventListener('input', function () { showTargetError(''); });
+    $('target-modes').addEventListener('click', function (e) {
+      const b = e.target.closest('button[data-mode]');
+      if (b) handlers.onTargetMode(b.dataset.mode);
+    });
 
     // ----- Danh sách thuật toán -----
     function checkedIds() {
@@ -146,13 +217,16 @@
       manualEl.placeholder = c.inputSchema.manual.placeholder;
       manualEl.value = '';
       showManualError('');
-      setKind(state.kind);
+      showManualNote('');
+      renderKinds(state.kind);
+      renderTarget(c.inputSchema.target);
+      if (c.inputSchema.target) showTarget(state.target, state.targetMode);
       renderTabs();
       renderAlgos(state.selectedIds);
       ui.refreshIcons();
     }
 
-    return { setCategory: setCategory };
+    return { setCategory: setCategory, showTarget: showTarget };
   }
 
   ui.sidebar = { init: init };

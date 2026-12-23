@@ -22,14 +22,31 @@
     return items;
   }
 
-  function fillInfo(algo) {
+  // Sinh ô thông tin theo infoFields của nhóm, sau 4 ô độ phức tạp tĩnh (xóa ô sinh lần trước)
+  function renderInfoFields(cat, algo) {
+    const grid = ui.$('info-best').closest('dl');
+    Array.prototype.slice.call(grid.querySelectorAll('[data-generated]')).forEach(function (el) { el.remove(); });
+    (cat.infoFields || []).forEach(function (f) {
+      const box = document.createElement('div');
+      box.dataset.generated = 'true';
+      const dt = document.createElement('dt');
+      dt.textContent = f.label;
+      const dd = document.createElement('dd');
+      dd.id = 'info-' + f.key.toLowerCase();
+      dd.textContent = yesNo(algo[f.key]);
+      box.appendChild(dt);
+      box.appendChild(dd);
+      grid.appendChild(box);
+    });
+  }
+
+  function fillInfo(cat, algo) {
     const $ = ui.$;
     $('info-best').textContent = algo.complexity.best;
     $('info-avg').textContent = algo.complexity.avg;
     $('info-worst').textContent = algo.complexity.worst;
     $('info-space').textContent = algo.complexity.space;
-    $('info-stable').textContent = yesNo(algo.stable);
-    $('info-inplace').textContent = yesNo(algo.inPlace);
+    renderInfoFields(cat, algo);
     $('info-description').textContent = algo.description;
   }
 
@@ -44,7 +61,7 @@
     let activeLine = null;
 
     $('single-title').textContent = algo.name;
-    fillInfo(algo);
+    fillInfo(cat, algo);
     history.textContent = '';
     if (!player) {
       $('explain-current').textContent = entry.error;

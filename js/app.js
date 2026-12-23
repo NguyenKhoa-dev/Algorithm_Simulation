@@ -4,7 +4,7 @@
 
   const ui = AS.ui;
   const $ = ui.$;
-  const S = { categoryId: null, input: [], inputSource: 'generated', size: 0, kind: '', selectedIds: [], entries: [], view: null };
+  const S = { categoryId: null, data: [], target: null, targetMode: '', input: [], inputSource: 'generated', size: 0, kind: '', selectedIds: [], entries: [], view: null };
   let clock = null;
   let sidebar = null;
 
@@ -28,9 +28,22 @@
     });
   }
 
+  // Input đưa cho thuật toán: nhóm có giá trị cần tìm thì ghép với dữ liệu, không thì chính là dữ liệu
+  function composeInput(cat) {
+    return cat.inputSchema.target ? cat.makeInput(S.data, S.target) : S.data;
+  }
+
+  // Chọn lại giá trị cần tìm theo chế độ hiện tại ('manual' thì giữ số đã nhập) rồi báo thanh bên
+  function refreshTarget(cat) {
+    if (!cat.inputSchema.target) return;
+    if (S.targetMode !== 'manual') S.target = cat.pickTarget(S.data, S.targetMode, Math.random);
+    sidebar.showTarget(S.target, S.targetMode);
+  }
+
   // Thu step cho từng thuật toán đã chọn (theo thứ tự đăng ký) rồi dựng lại view
   function rebuild() {
     const cat = currentCategory();
+    S.input = composeInput(cat);
     ui.stepPanel.detach(); // panel ngừng đọc dữ liệu cũ (vẫn nhớ đang mở)
     if (S.view) { S.view.destroy(); S.view = null; }
     S.entries = S.selectedIds.map(AS.get).filter(Boolean).map(function (algo) {
@@ -60,7 +73,11 @@
     S.categoryId = id;
     S.size = schema.size.default;
     S.kind = schema.defaultKind;
-    S.input = cat.createInput({ size: S.size, kind: S.kind });
+    S.data = cat.createInput({ size: S.size, kind: S.kind });
+    if (schema.target) {
+      S.targetMode = schema.target.defaultMode;
+      S.target = cat.pickTarget(S.data, S.targetMode, Math.random);
+    }
     S.inputSource = 'generated';
     S.selectedIds = AS.listByCategory(id).slice(0, 1).map(function (a) { return a.id; });
     renderLegend(cat);
@@ -68,10 +85,26 @@
     rebuild();
   }
 
-  function onInput(input, meta) {
-    S.input = input;
+  function onInput(data, meta) {
+    S.data = data;
     S.inputSource = meta.source;
     if (meta.size) { S.size = meta.size; S.kind = meta.kind; }
+    refreshTarget(currentCategory());
+    rebuild();
+  }
+
+  // Bấm nút chế độ (kể cả bấm lại nút đang chọn) → chọn lại giá trị ngẫu nhiên
+  function onTargetMode(mode) {
+    S.targetMode = mode;
+    refreshTarget(currentCategory());
+    rebuild();
+  }
+
+  // Nhập tay giá trị cần tìm (đã hợp lệ)
+  function onTargetValue(value) {
+    S.targetMode = 'manual';
+    S.target = value;
+    sidebar.showTarget(S.target, S.targetMode);
     rebuild();
   }
 
@@ -108,7 +141,10 @@
     clock = AS.createClock({ speed: 20 });
     ui.controls.init(clock);
     ui.stepPanel.init(clock);
-    sidebar = ui.sidebar.init({ onCategory: setCategory, onInput: onInput, onSelection: onSelection });
+    sidebar = ui.sidebar.init({
+      onCategory: setCategory, onInput: onInput, onSelection: onSelection,
+      onTargetMode: onTargetMode, onTargetValue: onTargetValue
+    });
     // Trả lại chế độ xem cho người dùng nếu họ bấm tay: chế độ luôn theo số thuật toán đã chọn
     ['view-mode-single', 'view-mode-compare'].forEach(function (id) {
       $(id).addEventListener('change', function () { syncViewMode(S.entries.length); });
