@@ -4,7 +4,7 @@ Web app mô phỏng từng bước hoạt động của các thuật toán, có 
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Dự án có nhiều nhóm thuật toán;
 **đã làm: Sắp xếp, Tìm kiếm, Đồ thị**; còn "Sắp ra mắt": Tìm đường.
 
-**Phiên bản hiện tại: 0.9.0** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
+**Phiên bản hiện tại: 0.9.1** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
 Radix Sort (có step "Đọc"); Tìm kiếm: Linear, Binary, Jump, Interpolation, Exponential, Ternary Search; Đồ thị: BFS, DFS; xem tất cả các bước. Đặc tả chi tiết của từng phiên bản nằm ở
 `docs/specs/`; CLAUDE.md chỉ tóm tắt. Khi CLAUDE.md và spec lệch nhau, spec mới nhất là nguồn sự thật về hành vi.
 

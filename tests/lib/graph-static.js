@@ -84,9 +84,10 @@ function run() {
   }
   // Tài liệu và phiên bản
   const cl = H.read('CHANGELOG.md'), rd = H.read('README.md');
-  const m = new RegExp('## \\[Unreleased\\]\\s*\\n\\s*## \\[0\\.9\\.0\\] - ' + V.RELEASE_DATE + '\\n### Added\\n([\\s\\S]*?)\\n\\n### Changed\\n([\\s\\S]*?)\\n\\n## \\[0\\.8\\.0\\]').exec(cl);
-  add('G17', V.VERSION === '0.9.0' && !!m && /BFS/.test(m[1]) && /DFS/.test(m[1]) && /Sắp xếp và Tìm kiếm giữ nguyên/.test(m[2]) && /Phiên bản: 0\.9\.0/.test(rd) && /bfs\.js/.test(rd) && /dfs\.js/.test(rd) && /graph-nodes/.test(rd) && /input-extras/.test(rd),
-    'namespace/README/CHANGELOG: 0.9.0, [Unreleased] trống ngay trên, mục Added nhắc BFS/DFS + Changed ghi nhận tổng quát hóa, README nhắc bfs.js/dfs.js/graph-nodes/input-extras: ' + !!m);
+  // Mục lịch sử [0.9.0] (phiên bản hiện tại do test 49/50/53 kiểm theo V.VERSION)
+  const m = new RegExp('^## \\[0\\.9\\.0\\] - ' + (V.HISTORY_DATES['0.9.0'] || V.RELEASE_DATE) + '\\n### Added\\n([\\s\\S]*?)\\n\\n### Changed\\n([\\s\\S]*?)\\n\\n## \\[0\\.8\\.0\\]', 'm').exec(cl);
+  add('G17', !!m && /BFS/.test(m[1]) && /DFS/.test(m[1]) && /Sắp xếp và Tìm kiếm giữ nguyên/.test(m[2]) && /bfs\.js/.test(rd) && /dfs\.js/.test(rd) && /graph-nodes/.test(rd) && /input-extras/.test(rd),
+    'CHANGELOG có mục lịch sử [0.9.0]: mục Added nhắc BFS/DFS + Changed ghi nhận tổng quát hóa, README nhắc bfs.js/dfs.js/graph-nodes/input-extras: ' + !!m);
   // Design D1, D5, D7, K1
   const tk = H.read('css/tokens.css');
   const root = tk.slice(0, tk.indexOf('html.light {')), light = tk.slice(tk.indexOf('html.light {'));

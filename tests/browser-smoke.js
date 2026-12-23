@@ -12,6 +12,7 @@ const search2 = require('./lib/search2-browser');
 const search3 = require('./lib/search3-browser');
 const graph = require('./lib/graph-browser');
 const graph2 = require('./lib/graph-browser2');
+const graphMargin = require('./lib/graph-margin');
 const layout = require('./lib/layout-sidebar');
 
 // Lọc nhóm: --only=main,batch1,batch2,batch3,layout,search,graph,panel (mặc định chạy tất cả)
@@ -227,7 +228,7 @@ async function main() {
     if (want('batch2')) await batch2.run(B, check);
     if (want('batch3')) await batch3.run(B, check);
     if (want('search')) { await search.run(B, check); await search2.run(B, check); await search3.run(B, check); }
-    if (want('graph')) { await graph.run(B, check); await graph2.run(B, check); }
+    if (want('graph')) { await graph.run(B, check); await graph2.run(B, check); await graphMargin.run(B, check); }
     if (want('layout')) await layout.run(B, check);
     // ---- Panel "Tất cả các bước" (v0.2.0) trên trang mới ----
     if (want('panel')) await panel.run(B, check);

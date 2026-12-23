@@ -3,6 +3,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-23
+### Fixed
+- Canvas Đồ thị: thêm khoảng cách phía trên để đỉnh và nhãn "s" của đỉnh bắt đầu không sát mép.
+
 ## [0.9.0] - 2026-12-23
 ### Added
 - Nhóm Đồ thị với BFS (hàng đợi) và DFS (đệ quy, ngăn xếp): đồ thị tự sinh (thưa, dày, cây, lưới, không liên thông, 4–16 đỉnh) hoặc nhập danh sách cạnh, đỉnh bắt đầu (nút "Đỉnh 0" / "Ngẫu nhiên" hoặc nhập số).

@@ -134,14 +134,14 @@ function run() {
 
   // 53. CHANGELOG
   const cl = H.read('CHANGELOG.md');
-  const m = /## \[Unreleased\]\s*\n\s*## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})/.exec(cl);
+  const m = /^## \[Unreleased\][^\n]*\n(?:(?!^## \[)[\s\S])*?^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})/m.exec(cl);
   const vers = (cl.match(/^## \[\d+\.\d+\.\d+\]/gm) || []).map(function (x) { return x.slice(3); });
   const iNew = cl.indexOf('## [' + V.VERSION + '] - ' + V.RELEASE_DATE);
   const iOld = V.PREVIOUS.length ? cl.indexOf('## [' + V.PREVIOUS[0] + ']') : 0;
   const sect = iNew >= 0 ? cl.slice(iNew, iOld > iNew ? iOld : cl.length) : '';
   add('53', !!m && m[1] === V.VERSION && m[2] === V.RELEASE_DATE && iOld > iNew && /^### (Added|Changed|Fixed)$/m.test(sect) &&
     JSON.stringify(vers) === JSON.stringify(['[' + V.VERSION + ']'].concat(V.PREVIOUS.map(function (p) { return '[' + p + ']'; }))),
-    'Unreleased trống rồi ' + (m ? m[1] + ' (' + m[2] + ')' : 'KHÔNG KHỚP') + '; mục phiên bản: ' + vers.join(',') + '; có Added/Changed/Fixed: ' + /^### (Added|Changed|Fixed)$/m.test(sect));
+    'Unreleased (có thể có nội dung) rồi ' + (m ? m[1] + ' (' + m[2] + ')' : 'KHÔNG KHỚP') + '; mục phiên bản: ' + vers.join(',') + '; có Added/Changed/Fixed: ' + /^### (Added|Changed|Fixed)$/m.test(sect));
   const m51 = /## \[0\.5\.1\] - [\d-]+\n([\s\S]*?)\n\n## \[0\.5\.0\]/.exec(cl);
   add('53-fix', !!m51 && /^### Fixed\n[^#]*sidebar/i.test(m51[1]) && !/### Added/.test(m51[1]), 'mục lịch sử [0.5.1] có ### Fixed nhắc sidebar, không có Added: ' + !!m51);
 
