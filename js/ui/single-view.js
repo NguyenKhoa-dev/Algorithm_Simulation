@@ -4,6 +4,7 @@
   const ui = (AS.ui = AS.ui || {});
   const READY_MSG = 'Sẵn sàng. Nhấn Phát (Space) để bắt đầu.';
   const HISTORY_SIZE = 10;
+  let baseCanvasLabel = null; // nhãn aria gốc của canvas, lưu lần đầu để nhóm không khai báo canvasLabel dùng lại
 
   function yesNo(v) { return v ? 'Có' : 'Không'; }
 
@@ -60,6 +61,9 @@
     const renderer = player ? AS.getRenderer(cat.renderer).create($('single-canvas')) : null;
     let activeLine = null;
 
+    const canvas = $('single-canvas');
+    if (baseCanvasLabel === null) baseCanvasLabel = canvas.getAttribute('aria-label') || '';
+    canvas.setAttribute('aria-label', cat.canvasLabel || baseCanvasLabel);
     $('single-title').textContent = algo.name;
     fillInfo(cat, algo);
     history.textContent = '';

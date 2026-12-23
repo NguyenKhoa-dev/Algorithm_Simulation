@@ -60,6 +60,11 @@
     player.seek(player.total);
     const v = cat.test.verify(input, player.getState());
     if (v) return v;
+    // Kiểm riêng của thuật toán (tùy chọn)
+    if (typeof algo.verify === 'function') {
+      const own = algo.verify(input, player.getState());
+      if (own) return own;
+    }
     return checkSeek(cat, r1.steps, input, rng);
   }
 

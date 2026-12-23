@@ -31,6 +31,31 @@
   height: 14px; border: 0; border-radius: 0;
   background: repeating-linear-gradient(90deg, var(--bar-target) 0 4px, transparent 4px 7px) center / 100% 2px no-repeat;
 }
+/* Nhóm Đồ thị: swatch khớp cách vẽ trên canvas (hình thức viền khác nhau, không chỉ màu) */
+.legend-swatch[data-token="unvisited"], .legend-swatch[data-token="frontier"], .legend-swatch[data-token="current"],
+.legend-swatch[data-token="finished"], .legend-swatch[data-token="unreachable"], .legend-swatch[data-token="start"] { border-radius: 50%; }
+.legend-swatch[data-token="unvisited"] { background: transparent; border: 2px solid var(--graph-node-unvisited); }
+.legend-swatch[data-token="frontier"] {
+  background: color-mix(in srgb, var(--graph-node-frontier) 25%, transparent); border: 2px dashed var(--graph-node-frontier);
+}
+.legend-swatch[data-token="current"] { background: var(--graph-node-current); border: 3px solid var(--graph-start); }
+.legend-swatch[data-token="finished"] { background: var(--graph-node-finished); border-color: var(--graph-node-finished); }
+.legend-swatch[data-token="unreachable"] {
+  border: 2px dotted var(--graph-node-unreachable);
+  background: linear-gradient(to top right, transparent calc(50% - 1px), var(--graph-node-unreachable) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+.legend-swatch[data-token="start"] {
+  background: transparent; border: 2px solid var(--graph-start);
+  box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 4px var(--graph-node-unvisited);
+}
+.legend-swatch[data-token="activeEdge"], .legend-swatch[data-token="treeEdge"] { width: 22px; border: 0; border-radius: 0; background-repeat: no-repeat; }
+.legend-swatch[data-token="activeEdge"] {
+  background-image: radial-gradient(circle at 3px 50%, var(--graph-edge-active) 0 3px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 3px) 50%, var(--graph-edge-active) 0 3px, transparent 3.5px),
+    linear-gradient(var(--graph-edge-active), var(--graph-edge-active));
+  background-size: 100% 100%, 100% 100%, 100% 3px; background-position: 0 0, 0 0, center;
+}
+.legend-swatch[data-token="treeEdge"] { background-image: linear-gradient(var(--graph-edge-tree), var(--graph-edge-tree)); background-size: 100% 4px; background-position: center; }
 
 /* ---------- 8. MÃ GIẢ, GIẢI THÍCH ---------- */
 .pseudo { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0; margin: 0; list-style: none; counter-reset: ln; }
@@ -98,6 +123,15 @@
 .summary-table th[aria-sort="ascending"] button::after { content: "▲"; font-size: 0.65rem; }
 .summary-table th[aria-sort="descending"] button::after { content: "▼"; font-size: 0.65rem; }
 .table-scroll { overflow-x: auto; }
+/* Cột chữ dài (vd "Thứ tự thăm"): JS đặt data-col="text" lên <th> và <td>; cột số không xuống dòng */
+.summary-table td { white-space: nowrap; }
+.summary-table [data-col="text"] { text-align: left; white-space: normal; min-width: 9rem; max-width: 20rem; overflow-wrap: anywhere; }
+/* Bảng rộng (>= 10 cột): trên mobile giữ cột "Thuật toán" cố định khi cuộn ngang */
+@media (max-width: 767px) {
+  .summary-table:has(th:nth-child(10)) th:nth-child(2), .summary-table:has(th:nth-child(10)) td:nth-child(2) {
+    position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--border);
+  }
+}
 
 /* ---------- 11. TRẠNG THÁI RỖNG ---------- */
 .empty-state {

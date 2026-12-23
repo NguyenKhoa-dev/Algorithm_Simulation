@@ -2,7 +2,6 @@
 (function (AS) {
   'use strict';
   [
-    { id: 'graph', name: 'Đồ thị', icon: 'network' },
     { id: 'pathfinding', name: 'Tìm đường', icon: 'route' }
   ].forEach(function (c) {
     AS.registerCategory({ id: c.id, name: c.name, icon: c.icon, enabled: false });

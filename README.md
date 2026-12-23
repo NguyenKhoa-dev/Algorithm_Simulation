@@ -1,18 +1,19 @@
 # Mô phỏng thuật toán
 
-Phiên bản: 0.8.0 (xem [CHANGELOG.md](CHANGELOG.md))
+Phiên bản: 0.9.0 (xem [CHANGELOG.md](CHANGELOG.md))
 
 Web app mô phỏng từng bước hoạt động của các thuật toán, có giải thích tiếng Việt, tô sáng mã giả
-và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Hiện có hai nhóm: **Sắp xếp** và **Tìm kiếm**.
+và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Hiện có ba nhóm: **Sắp xếp**, **Tìm kiếm** và **Đồ thị**.
 Chỉ dùng HTML, CSS, JavaScript thuần (Tailwind, Lucide, Google Fonts qua CDN), không cần bước build.
 
 ## Cách chạy
 Nhấp đúp `index.html` để mở bằng trình duyệt (Chrome, Edge, Firefox bản mới). Cần Internet để tải CDN.
 
 ## Tính năng
-- Tab nhóm thuật toán (Sắp xếp và Tìm kiếm đang dùng; Đồ thị, Tìm đường: sắp ra mắt).
+- Tab nhóm thuật toán (Sắp xếp, Tìm kiếm và Đồ thị đang dùng; Tìm đường: sắp ra mắt).
 - Dữ liệu đầu vào: kích thước 5–200, 4 kiểu (ngẫu nhiên, gần sắp xếp, đảo ngược, ít giá trị khác nhau), nhập tay có kiểm tra.
 - Nhóm Tìm kiếm: mảng luôn sắp xếp tăng (nhập tay tự sắp xếp và báo), 3 kiểu dữ liệu, ô "Giá trị cần tìm (x)" với nút "Có trong mảng" / "Không có trong mảng"; so sánh theo tổng số bước, bảng tổng kết có cột "Kết quả".
+- Nhóm Đồ thị: 4–16 đỉnh, 5 kiểu đồ thị tự sinh (thưa, dày, cây, lưới, không liên thông) hoặc nhập danh sách cạnh `0-1, 1-2`, ô "Đỉnh bắt đầu (s)" với nút "Đỉnh 0" / "Ngẫu nhiên", công tắc "Có hướng" (mặc định vô hướng); canvas vẽ đồ thị kèm dải hàng đợi / ngăn xếp; bảng tổng kết có cột "Thứ tự thăm", "Độ sâu cây", "Hàng chờ tối đa".
 - Chọn 1–6 thuật toán. Xem đơn: canvas cột, mã giả tô sáng, giải thích và lịch sử 10 bước, thẻ độ phức tạp, bộ đếm.
 - So sánh: lưới khung, đồng hồ chung, huy hiệu thứ hạng, bảng tổng kết.
 - Xem tất cả các bước (xem đơn): nút phóng to cạnh "10 bước gần nhất" mở panel bên phải (không che canvas), danh sách cuộn ảo chịu được hàng chục nghìn bước, lọc theo loại bước (do nhóm khai báo), tùy chọn hiện cả bước chưa chạy, bấm một bước để tua tới đó, nút "Về bước hiện tại".
@@ -42,6 +43,14 @@ Nhấp đúp `index.html` để mở bằng trình duyệt (Chrome, Edge, Firefo
 | Exponential Search (nhân đôi bound rồi tìm nhị phân trong đoạn) | O(log n) | Có |
 | Ternary Search (hai điểm chia ba đoạn, so mid2 khi cần) | O(log n) | Có |
 
+### Nhóm Đồ thị
+| Thuật toán | Độ phức tạp TB | Đường đi ngắn nhất |
+|---|---|---|
+| Breadth-First Search (BFS, hàng đợi, đánh dấu khi đưa vào hàng đợi) | O(V + E) | Có |
+| Depth-First Search (DFS, bản đệ quy, ngăn xếp lời gọi) | O(V + E) | Không |
+
+Chỉ duyệt thành phần liên thông chứa đỉnh bắt đầu; danh sách kề luôn duyệt theo thứ tự tăng dần.
+
 ## Phím tắt
 | Phím | Hành động |
 |---|---|
@@ -59,11 +68,12 @@ Phím tắt không hoạt động khi đang gõ trong ô nhập hoặc kéo than
 index.html, README.md, CHANGELOG.md
 css/            tokens, base, layout, views, controls, step-panel (nạp theo đúng thứ tự này)
 js/core/        namespace, utils, stats, registry, player (Player + Clock), selftest
-js/categories/  sorting.js, searching.js, upcoming.js (nhóm "Sắp ra mắt")
-js/renderers/   array-bars.js, array-search.js
+js/categories/  sorting.js, searching.js, graph-data.js, graph-msg.js, graph-test.js, graph.js, upcoming.js (nhóm "Sắp ra mắt")
+js/renderers/   array-bars.js, array-search.js, graph-strip.js, graph-nodes.js
 js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js, merge.js, heap.js, counting.js, radix.js
 js/algorithms/searching/  linear.js, binary.js, jump.js, interpolation.js, exponential.js, ternary.js
-js/ui/          view-utils, controls, sidebar, step-model, virtual-list, step-panel, single-view, compare-view
+js/algorithms/graph/  bfs.js, dfs.js
+js/ui/          view-utils, controls, input-extras, sidebar, step-model, virtual-list, step-panel, single-view, compare-view
 js/app.js
 tests/          công cụ kiểm thử (QA)
 docs/           specs, design, qa
@@ -75,7 +85,7 @@ Player/Clock phát lại, renderer của nhóm vẽ trạng thái. Chi tiết xe
 1. Tạo `js/algorithms/<nhóm>/<tên>.js`, gọi `AlgoSim.register({ id, category, name, complexity, <trường thông tin do `infoFields` của nhóm quy định>, description, pseudocode, run: function* (input) {...} })`.
 2. Thêm một thẻ `<script>` vào `index.html` (sau các thuật toán hiện có, trước `js/ui/`).
 
-Trường thông tin do nhóm khai báo qua `infoFields`: Sắp xếp dùng `stable`, `inPlace`; Tìm kiếm dùng `requiresSorted`.
+Trường thông tin do nhóm khai báo qua `infoFields`: Sắp xếp dùng `stable`, `inPlace`; Tìm kiếm dùng `requiresSorted`; Đồ thị dùng `shortestPath`. Thuật toán có thể khai báo thêm `verify(input, finalState)` để selfTest kiểm kết quả riêng.
 
 Mỗi step có `type`, `line` (dòng mã giả) và `msg` (giải thích tiếng Việt).
 

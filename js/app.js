@@ -4,7 +4,7 @@
 
   const ui = AS.ui;
   const $ = ui.$;
-  const S = { categoryId: null, data: [], target: null, targetMode: '', input: [], inputSource: 'generated', size: 0, kind: '', selectedIds: [], entries: [], view: null };
+  const S = { categoryId: null, data: [], target: null, targetMode: '', options: {}, input: [], inputSource: 'generated', size: 0, kind: '', selectedIds: [], entries: [], view: null };
   let clock = null;
   let sidebar = null;
 
@@ -28,15 +28,26 @@
     });
   }
 
-  // Input đưa cho thuật toán: nhóm có giá trị cần tìm thì ghép với dữ liệu, không thì chính là dữ liệu
-  function composeInput(cat) {
-    return cat.inputSchema.target ? cat.makeInput(S.data, S.target) : S.data;
+  // Giá trị mặc định của các tùy chọn (inputSchema.options); nhóm không khai báo thì {}
+  function defaultOptions(schema) {
+    const o = {};
+    (schema.options || []).forEach(function (d) { o[d.id] = d.default === true; });
+    return o;
   }
 
-  // Chọn lại giá trị cần tìm theo chế độ hiện tại ('manual' thì giữ số đã nhập) rồi báo thanh bên
+  // Input đưa cho thuật toán: nhóm có giá trị cần tìm hoặc tùy chọn thì ghép với dữ liệu, không thì chính là dữ liệu
+  function composeInput(cat) {
+    const sc = cat.inputSchema;
+    return (sc.target || sc.options) ? cat.makeInput(S.data, S.target, S.options) : S.data;
+  }
+
+  // Chọn lại giá trị cần tìm theo chế độ hiện tại rồi báo thanh bên. 'manual' giữ số đã nhập,
+  // trừ khi số đó không còn hợp lệ với dữ liệu mới thì về chế độ mặc định
   function refreshTarget(cat) {
-    if (!cat.inputSchema.target) return;
-    if (S.targetMode !== 'manual') S.target = cat.pickTarget(S.data, S.targetMode, Math.random);
+    const t = cat.inputSchema.target;
+    if (!t) return;
+    if (S.targetMode === 'manual' && !cat.parseTarget(String(S.target), S.data).ok) S.targetMode = t.defaultMode;
+    if (S.targetMode !== 'manual') S.target = cat.pickTarget(S.data, S.targetMode, Math.random, S.options);
     sidebar.showTarget(S.target, S.targetMode);
   }
 
@@ -73,10 +84,11 @@
     S.categoryId = id;
     S.size = schema.size.default;
     S.kind = schema.defaultKind;
+    S.options = defaultOptions(schema);
     S.data = cat.createInput({ size: S.size, kind: S.kind });
     if (schema.target) {
       S.targetMode = schema.target.defaultMode;
-      S.target = cat.pickTarget(S.data, S.targetMode, Math.random);
+      S.target = cat.pickTarget(S.data, S.targetMode, Math.random, S.options);
     }
     S.inputSource = 'generated';
     S.selectedIds = AS.listByCategory(id).slice(0, 1).map(function (a) { return a.id; });
@@ -105,6 +117,12 @@
     S.targetMode = 'manual';
     S.target = value;
     sidebar.showTarget(S.target, S.targetMode);
+    rebuild();
+  }
+
+  // Bật/tắt một tùy chọn của nhóm (vd "Có hướng"): giữ dữ liệu và đỉnh bắt đầu, chỉ dựng lại
+  function onOption(id, value) {
+    S.options[id] = value;
     rebuild();
   }
 
@@ -143,7 +161,8 @@
     ui.stepPanel.init(clock);
     sidebar = ui.sidebar.init({
       onCategory: setCategory, onInput: onInput, onSelection: onSelection,
-      onTargetMode: onTargetMode, onTargetValue: onTargetValue
+      onTargetMode: onTargetMode, onTargetValue: onTargetValue, onOption: onOption,
+      getData: function () { return S.data; }
     });
     // Trả lại chế độ xem cho người dùng nếu họ bấm tay: chế độ luôn theo số thuật toán đã chọn
     ['view-mode-single', 'view-mode-compare'].forEach(function (id) {

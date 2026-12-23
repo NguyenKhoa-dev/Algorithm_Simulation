@@ -21,6 +21,10 @@ const S2S = require('./lib/search2-static');
 const S3A = require('./lib/search3-algos');
 const S3S = require('./lib/search3-static');
 const S3M = require('./lib/search3-mutation');
+const GG = require('./lib/graph-group');
+const GA = require('./lib/graph-algos');
+const GS = require('./lib/graph-static');
+const GM = require('./lib/graph-mutation');
 const V = require('./lib/version');
 
 // Lọc nhóm: node tests/run-selftest.js --only=batch1,static (mặc định chạy tất cả)
@@ -88,6 +92,13 @@ guard('search', function () {
   S3A.metaTests(T, e); S3A.exampleTests(T, e); S3A.ruleTests(T, e);
 }, 'search');
 guard('static-search', function () { SS.run().concat(S2S.run(), S3S.run()).forEach(function (r) { results.push(r); }); }, 'search');
+guard('graph', function () {
+  const e = H.load();
+  GG.dataTests(T, e); GG.applyTests(T, e); GG.metaTests(T, e); GG.validateTests(T, e); GG.registryTests(T, H.load());
+  GA.metaTests(T, e); GA.exampleTests(T, e); GA.edgeTests(T, e); GA.randomTests(T, e);
+}, 'graph');
+guard('static-graph', function () { GS.run().forEach(function (r) { results.push(r); }); }, 'graph');
+guard('graph-mutation', function () { GM.run(T); }, 'graph-mutation');
 guard('mutation', function () { S3M.run(T); }, 'mutation');
 guard('static', function () { Static.run().forEach(function (r) { results.push(r); }); });
 guard('static-batch1', function () { B1S.run().forEach(function (r) { results.push(r); }); });

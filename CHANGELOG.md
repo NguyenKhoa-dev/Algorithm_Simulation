@@ -3,6 +3,16 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-23
+### Added
+- Nhóm Đồ thị với BFS (hàng đợi) và DFS (đệ quy, ngăn xếp): đồ thị tự sinh (thưa, dày, cây, lưới, không liên thông, 4–16 đỉnh) hoặc nhập danh sách cạnh, đỉnh bắt đầu (nút "Đỉnh 0" / "Ngẫu nhiên" hoặc nhập số).
+- Công tắc "Có hướng" (mặc định vô hướng) đổi kiểu đồ thị mà không sinh lại dữ liệu và không đổi vị trí đỉnh.
+- Renderer `graph-nodes` (đỉnh, cạnh cây, mũi tên, cung hai chiều, vòng đỉnh bắt đầu) và dải hàng đợi / ngăn xếp ở đáy canvas.
+- Bộ đếm "Đỉnh đã thăm", "Cạnh đã xét"; bảng tổng kết 10 cột (thứ tự thăm, độ sâu cây, hàng chờ tối đa).
+
+### Changed
+- Tổng quát hóa core/ui theo khai báo nhóm (trường đều tùy chọn): `inputSchema.options` (công tắc), `makeInput(data, target, options)`, `parseTarget(text, data)`, `pickTarget(..., options)`, `sizeOf`, `canvasLabel`, `manual.inputLabel/inputHint/inputMode`, `resultColumn` nhận mảng cột, thuật toán có `verify` riêng cho selfTest. Khối giá trị cần tìm tách sang `js/ui/input-extras.js`. Sắp xếp và Tìm kiếm giữ nguyên hành vi.
+
 ## [0.8.0] - 2026-12-23
 ### Added
 - Thuật toán Exponential Search (nhân đôi bound để khoanh đoạn chứa x, rồi tìm nhị phân; không so lại ô đã so).

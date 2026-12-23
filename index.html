@@ -78,7 +78,7 @@
 
       <div>
         <label for="input-size" class="flex justify-between text-sm mb-1">
-          <span>Kích thước</span><output id="input-size-value" for="input-size" class="font-semibold">30</output>
+          <span id="input-size-label">Kích thước</span><output id="input-size-value" for="input-size" class="font-semibold">30</output>
         </label>
         <input id="input-size" type="range" min="5" max="200" step="1" value="30">
       </div>
@@ -94,15 +94,32 @@
       <button id="btn-generate" class="btn btn-primary w-full"><i data-lucide="shuffle"></i>Tạo dữ liệu mới</button>
 
       <div>
-        <label for="input-manual" class="text-sm block mb-1">Nhập tay (cách nhau bởi dấu phẩy hoặc khoảng trắng)</label>
+        <label id="input-manual-label" for="input-manual" class="text-sm block mb-1">Nhập tay (cách nhau bởi dấu phẩy hoặc khoảng trắng)</label>
         <div class="flex gap-2">
-          <input id="input-manual" class="field" type="text" inputmode="numeric" placeholder="vd: 5, 3, 8, 1" aria-describedby="input-manual-error">
+          <input id="input-manual" class="field" type="text" inputmode="numeric" placeholder="vd: 5, 3, 8, 1" aria-describedby="input-manual-hint input-manual-error">
           <button id="btn-apply-manual" class="btn">Áp dụng</button>
         </div>
+        <!-- Gợi ý định dạng (từ inputSchema.manual.inputHint): JS ghi nội dung + bỏ "hidden" khi có; nhóm không khai báo thì giữ ẩn -->
+        <p id="input-manual-hint" class="text-xs muted mt-1 hidden"></p>
         <!-- Lỗi nhập: JS bỏ "hidden", ghi nội dung, thêm class is-invalid cho #input-manual -->
         <p id="input-manual-error" class="field-error mt-1 hidden" role="alert"></p>
         <!-- Thông báo (không phải lỗi) từ parseInput().note: JS bỏ "hidden" và ghi nội dung; ẩn lại khi gõ, tạo dữ liệu mới, đổi nhóm -->
         <p id="input-manual-note" class="field-note mt-2 hidden" role="status"><i data-lucide="info" aria-hidden="true"></i><span id="input-manual-note-text"></span></p>
+      </div>
+
+      <!-- Tùy chọn của nhóm (vd "Có hướng"): ẩn mặc định; JS bỏ "hidden" chỉ khi nhóm có inputSchema.options.
+           JS sinh mỗi option một hàng vào #input-options theo mẫu:
+           <div class="opt-row" data-option-id="{id}">
+             <label class="switch" for="input-opt-{id}">
+               <input type="checkbox" role="switch" class="switch-input" id="input-opt-{id}" data-option-id="{id}" aria-describedby="input-opt-{id}-hint" [checked]>
+               <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+               <span class="switch-label">{label}</span>
+               <span class="switch-state" aria-hidden="true"></span>   (chữ Tắt/Bật do CSS tự hiện)
+             </label>
+             <p class="text-xs muted" id="input-opt-{id}-hint">{hint}</p>   (bỏ nếu không có hint)
+           </div> -->
+      <div id="options-block" class="hidden space-y-2" role="group" aria-label="Tùy chọn của nhóm">
+        <div id="input-options" class="space-y-2"></div>
       </div>
 
       <!-- Giá trị cần tìm: ẩn mặc định bằng class "hidden"; JS bỏ "hidden" chỉ khi nhóm có inputSchema.target, thêm lại khi đổi sang nhóm khác -->
@@ -341,7 +358,7 @@
   </li>
 </template>
 
-<!-- Một ô legend. Đặt data-token = key của mục legend (default|compare|swap|pivot|sorted|range|read|eliminated|found|region|target) trên [data-role=swatch] -->
+<!-- Một ô legend. Đặt data-token = key của mục legend (default|compare|swap|pivot|sorted|range|read|eliminated|found|region|target|unvisited|frontier|current|finished|unreachable|activeEdge|treeEdge|start) trên [data-role=swatch] -->
 <template id="tpl-legend-item">
   <span class="legend-item"><span class="legend-swatch" data-role="swatch" data-token=""></span><span data-role="label"></span></span>
 </template>
@@ -389,9 +406,15 @@
 <script src="js/core/selftest.js"></script>
 <script src="js/categories/sorting.js"></script>
 <script src="js/categories/searching.js"></script>
+<script src="js/categories/graph-data.js"></script>
+<script src="js/categories/graph-msg.js"></script>
+<script src="js/categories/graph-test.js"></script>
+<script src="js/categories/graph.js"></script>
 <script src="js/categories/upcoming.js"></script>
 <script src="js/renderers/array-bars.js"></script>
 <script src="js/renderers/array-search.js"></script>
+<script src="js/renderers/graph-strip.js"></script>
+<script src="js/renderers/graph-nodes.js"></script>
 <script src="js/algorithms/sorting/bubble.js"></script>
 <script src="js/algorithms/sorting/quick.js"></script>
 <script src="js/algorithms/sorting/cocktail.js"></script>
@@ -408,8 +431,11 @@
 <script src="js/algorithms/searching/interpolation.js"></script>
 <script src="js/algorithms/searching/exponential.js"></script>
 <script src="js/algorithms/searching/ternary.js"></script>
+<script src="js/algorithms/graph/bfs.js"></script>
+<script src="js/algorithms/graph/dfs.js"></script>
 <script src="js/ui/view-utils.js"></script>
 <script src="js/ui/controls.js"></script>
+<script src="js/ui/input-extras.js"></script>
 <script src="js/ui/sidebar.js"></script>
 <script src="js/ui/step-model.js"></script>
 <script src="js/ui/virtual-list.js"></script>

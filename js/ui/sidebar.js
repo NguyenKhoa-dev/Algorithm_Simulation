@@ -9,6 +9,10 @@
     let cat = null;
     const sizeEl = $('input-size');
     const manualEl = $('input-manual');
+    const extras = ui.inputExtras.init(handlers); // khối giá trị cần tìm + tùy chọn
+    // Chữ gốc trong HTML, khôi phục khi nhóm không khai báo nhãn riêng
+    const sizeLabel0 = $('input-size-label').textContent;
+    const manualLabel0 = $('input-manual-label').textContent;
 
     // ----- Tab nhóm -----
     function renderTabs() {
@@ -87,8 +91,9 @@
       if (!r.ok) { showManualNote(''); showManualError(r.error); return; }
       showManualError('');
       showManualNote(r.note);
-      $('input-size-value').textContent = String(r.value.length);
-      sizeEl.value = String(AS.utils.clamp(r.value.length, Number(sizeEl.min), Number(sizeEl.max)));
+      const size = cat.sizeOf ? cat.sizeOf(r.value) : r.value.length;
+      $('input-size-value').textContent = String(size);
+      sizeEl.value = String(AS.utils.clamp(size, Number(sizeEl.min), Number(sizeEl.max)));
       handlers.onInput(r.value, { source: 'manual' });
     }
 
@@ -101,54 +106,6 @@
     $('btn-apply-manual').addEventListener('click', applyManual);
     manualEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') applyManual(); });
     manualEl.addEventListener('input', function () { showManualError(''); showManualNote(''); });
-
-    // ----- Giá trị cần tìm (chỉ khi nhóm có inputSchema.target) -----
-    const targetEl = $('input-target');
-    function showTargetError(msg) {
-      const err = $('input-target-error');
-      err.textContent = msg || '';
-      ui.show(err, !!msg);
-      targetEl.classList.toggle('is-invalid', !!msg);
-      if (msg) targetEl.setAttribute('aria-invalid', 'true'); else targetEl.removeAttribute('aria-invalid');
-    }
-    function modeButtons() { return Array.prototype.slice.call($('target-modes').querySelectorAll('button')); }
-    // Hiển thị giá trị cần tìm hiện tại và nút chế độ đang chọn ('manual' → không nút nào)
-    function showTarget(target, mode) {
-      targetEl.value = String(target);
-      showTargetError('');
-      modeButtons().forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'); });
-    }
-    function applyTarget() {
-      const r = cat.parseTarget(targetEl.value);
-      if (!r.ok) { showTargetError(r.error); return; }
-      showTargetError('');
-      handlers.onTargetValue(r.value);
-    }
-    function renderTarget(t) {
-      ui.show($('target-block'), !!t);
-      if (!t) return;
-      $('input-target-label').textContent = t.label;
-      targetEl.placeholder = t.placeholder || '';
-      $('input-target-hint').textContent = t.hint || '';
-      const wrap = $('target-modes');
-      wrap.textContent = '';
-      t.modes.forEach(function (m) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'btn target-mode';
-        b.dataset.mode = m.id;
-        b.setAttribute('aria-pressed', 'false');
-        b.textContent = m.label;
-        wrap.appendChild(b);
-      });
-    }
-    $('btn-apply-target').addEventListener('click', applyTarget);
-    targetEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') applyTarget(); });
-    targetEl.addEventListener('input', function () { showTargetError(''); });
-    $('target-modes').addEventListener('click', function (e) {
-      const b = e.target.closest('button[data-mode]');
-      if (b) handlers.onTargetMode(b.dataset.mode);
-    });
 
     // ----- Danh sách thuật toán -----
     function checkedIds() {
@@ -214,19 +171,25 @@
       sizeEl.step = String(sc.step);
       sizeEl.value = String(state.size);
       $('input-size-value').textContent = String(state.size);
-      manualEl.placeholder = c.inputSchema.manual.placeholder;
+      const mn = c.inputSchema.manual;
+      $('input-size-label').textContent = sc.label || sizeLabel0;
+      $('input-manual-label').textContent = mn.inputLabel || manualLabel0;
+      manualEl.setAttribute('inputmode', mn.inputMode || 'numeric');
+      const hint = $('input-manual-hint');
+      hint.textContent = mn.inputHint || '';
+      ui.show(hint, !!mn.inputHint);
+      manualEl.placeholder = mn.placeholder;
       manualEl.value = '';
       showManualError('');
       showManualNote('');
       renderKinds(state.kind);
-      renderTarget(c.inputSchema.target);
-      if (c.inputSchema.target) showTarget(state.target, state.targetMode);
+      extras.setCategory(c, state);
       renderTabs();
       renderAlgos(state.selectedIds);
       ui.refreshIcons();
     }
 
-    return { setCategory: setCategory, showTarget: showTarget };
+    return { setCategory: setCategory, showTarget: extras.showTarget };
   }
 
   ui.sidebar = { init: init };

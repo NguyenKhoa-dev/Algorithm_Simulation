@@ -36,12 +36,12 @@ function run() {
   const cnt = FILES.map(function (f) { return (html.match(new RegExp('src="' + f.replace(/\./g, '\\.') + '"', 'g')) || []).length; });
   add('T12-script-new', cnt.join() === '1,1', 'mỗi file mới đúng một thẻ <script>: ' + cnt.join(','));
   // I12: khung nhóm không đổi so với bản 0.6.0 (git chỉ đọc; bỏ qua nếu không có git)
-  const ch = Hist.git(['diff', '--name-only', Hist.COMMITS['0.6.0']]);
+  const ch = Hist.git(['diff', '--name-only', Hist.COMMITS['0.6.0'], Hist.COMMITS['0.7.0']]);
   if (ch === null) { res.push({ id: 'I12-frozen', ok: true, warn: true, evidence: 'SKIP: không có git' }); return res; }
   const files = ch.split('\n').filter(Boolean);
   const forb = files.filter(function (f) { return /^(js\/(core|ui|renderers|categories)\/|css\/)/.test(f) && f !== 'js/core/namespace.js'; });
   const sortChanged = files.filter(function (f) { return /^js\/algorithms\/(sorting|searching\/(linear|binary))\.?/.test(f); });
-  add('I12-frozen', forb.length === 0 && sortChanged.length === 0, 'so với 0.6.0: core/ui/renderers/categories/css không đổi (trừ namespace.js), Linear/Binary/Sắp xếp không đổi; file đổi: ' + files.join(', '));
+  add('I12-frozen', forb.length === 0 && sortChanged.length === 0, 'giữa 0.6.0 và 0.7.0: core/ui/renderers/categories/css không đổi (trừ namespace.js), Linear/Binary/Sắp xếp không đổi; file đổi: ' + files.join(', '));
   return res;
 }
 

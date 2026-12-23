@@ -39,15 +39,15 @@
         text: function (e) { return e.algo[f.key] ? 'Có' : 'Không'; }
       });
     });
-    const rc = cat.resultColumn;
-    if (rc) {
-      // Đọc state cuối của player (bảng chỉ dựng khi mọi player đã ở bước cuối)
+    // resultColumn là một cột hoặc mảng cột; đọc state cuối của player (bảng chỉ dựng khi mọi player đã ở bước cuối).
+    // Cột không có "value" là cột chữ (có thể dài) → đánh dấu để căn trái và cho xuống dòng
+    [].concat(cat.resultColumn || []).forEach(function (rc, k) {
       cols.push({
-        key: 'result', label: rc.label,
+        key: k === 0 ? 'result' : 'result-' + k, label: rc.label, wide: !rc.value,
         val: function (e) { return rc.value ? rc.value(e.player.getState()) : rc.text(e.player.getState()); },
         text: function (e) { return rc.text(e.player.getState()); }
       });
-    }
+    });
     return cols;
   }
 
@@ -84,7 +84,11 @@
         wrap.appendChild(err);
       }
       grid.appendChild(el);
-      if (e.player) card.renderer = AS.getRenderer(cat.renderer).create(el.querySelector('[data-role=canvas]'));
+      if (e.player) {
+        const canvas = el.querySelector('[data-role=canvas]');
+        if (cat.canvasLabel) canvas.setAttribute('aria-label', cat.canvasLabel);
+        card.renderer = AS.getRenderer(cat.renderer).create(canvas);
+      }
       cards.push(card);
     });
 
@@ -101,6 +105,7 @@
       cols.forEach(function (c) {
         const th = document.createElement('th');
         th.scope = 'col';
+        if (c.wide) th.dataset.col = 'text';
         if (c.key === sort.key) th.setAttribute('aria-sort', sort.dir > 0 ? 'ascending' : 'descending');
         const b = document.createElement('button');
         b.textContent = c.label;
@@ -124,6 +129,7 @@
         cols.forEach(function (c) {
           const td = document.createElement('td');
           td.textContent = c.text(e);
+          if (c.wide) td.dataset.col = 'text';
           tr.appendChild(td);
         });
         body.appendChild(tr);

@@ -8,7 +8,7 @@
   const renderers = {};
 
   // Khóa dành riêng của thuật toán, không được dùng làm key infoFields
-  const RESERVED = ['id', 'category', 'name', 'complexity', 'description', 'pseudocode', 'run'];
+  const RESERVED = ['id', 'category', 'name', 'complexity', 'description', 'pseudocode', 'run', 'verify'];
 
   function fail(msg) { throw new Error('[AlgoSim] ' + msg); }
   function isStr(v) { return typeof v === 'string' && v.length > 0; }
@@ -84,6 +84,52 @@
     });
   }
 
+  // "resultColumn": một cột (object) hoặc mảng cột; mỗi cột cần label, text (và value nếu có là hàm)
+  function checkResultColumn(c) {
+    if (c.resultColumn === undefined) return;
+    const list = [].concat(c.resultColumn);
+    const msg = 'Nhóm "' + c.id + '": "resultColumn" cần "label", hàm "text" (và "value" nếu có phải là hàm).';
+    if (list.length === 0) fail(msg);
+    list.forEach(function (r) {
+      if (!r || !isStr(r.label) || !isFn(r.text) || (r.value !== undefined && !isFn(r.value))) fail(msg);
+    });
+  }
+
+  // Một tùy chọn dạng công tắc của inputSchema.options
+  function checkOption(cid, o, seen) {
+    if (!o || typeof o.id !== 'string' || !/^[a-zA-Z][a-zA-Z0-9]*$/.test(o.id)) {
+      fail('Nhóm "' + cid + '": "options" có "id" không hợp lệ.');
+    }
+    if (seen[o.id]) fail('Nhóm "' + cid + '": tùy chọn "' + o.id + '" bị trùng id.');
+    seen[o.id] = true;
+    if (!isStr(o.label)) fail('Nhóm "' + cid + '": tùy chọn "' + o.id + '" thiếu "label".');
+    if (o.type !== 'toggle') fail('Nhóm "' + cid + '": tùy chọn "' + o.id + '" có "type" không hỗ trợ.');
+    if (o.default !== undefined && typeof o.default !== 'boolean') {
+      fail('Nhóm "' + cid + '": tùy chọn "' + o.id + '" có "default" không phải boolean.');
+    }
+    if (o.hint !== undefined && typeof o.hint !== 'string') {
+      fail('Nhóm "' + cid + '": tùy chọn "' + o.id + '" có "hint" không phải chuỗi.');
+    }
+  }
+
+  // Các trường tùy chọn mở rộng: inputSchema.options, sizeOf, canvasLabel, manual.input*
+  function checkExtras(c) {
+    const cid = c.id;
+    const opts = c.inputSchema.options;
+    if (opts !== undefined) {
+      if (!Array.isArray(opts)) fail('Nhóm "' + cid + '": "options" phải là mảng.');
+      const seen = {};
+      opts.forEach(function (o) { checkOption(cid, o, seen); });
+      if (!isFn(c.makeInput)) fail('Nhóm "' + cid + '" thiếu hàm "makeInput".');
+    }
+    if (c.sizeOf !== undefined && !isFn(c.sizeOf)) fail('Nhóm "' + cid + '": "sizeOf" phải là hàm.');
+    if (c.canvasLabel !== undefined && !isStr(c.canvasLabel)) fail('Nhóm "' + cid + '": "canvasLabel" phải là chuỗi không rỗng.');
+    const m = c.inputSchema.manual || {};
+    ['inputLabel', 'inputHint', 'inputMode'].forEach(function (k) {
+      if (m[k] !== undefined && typeof m[k] !== 'string') fail('Nhóm "' + cid + '": "manual.' + k + '" phải là chuỗi.');
+    });
+  }
+
   // Kiểm tra trường tùy chọn "infoFields" (thẻ thông tin thuật toán) và "resultColumn"
   function checkInfoFields(c) {
     const cid = c.id;
@@ -102,12 +148,7 @@
         }
       });
     }
-    const r = c.resultColumn;
-    if (r !== undefined) {
-      if (!r || !isStr(r.label) || !isFn(r.text) || (r.value !== undefined && !isFn(r.value))) {
-        fail('Nhóm "' + cid + '": "resultColumn" cần "label", hàm "text" (và "value" nếu có phải là hàm).');
-      }
-    }
+    checkResultColumn(c);
   }
 
   function registerCategory(def) {
@@ -116,7 +157,7 @@
     if (typeof def.icon !== 'string') fail('Nhóm "' + def.id + '" thiếu trường "icon".');
     if (typeof def.enabled !== 'boolean') fail('Nhóm "' + def.id + '" thiếu trường "enabled".');
     if (AS.getCategory(def.id)) fail('Nhóm "' + def.id + '" đã được đăng ký.');
-    if (def.enabled) { checkEnabledCategory(def); checkStepFilters(def); checkTarget(def); checkInfoFields(def); }
+    if (def.enabled) { checkEnabledCategory(def); checkStepFilters(def); checkTarget(def); checkInfoFields(def); checkExtras(def); }
     categories.push(Object.freeze(def));
     return def;
   }
@@ -142,6 +183,7 @@
     if (!Array.isArray(pc) || pc.length < 1 || pc.length > 15) {
       fail('Thuật toán "' + id + '" phải có mã giả từ 1 đến 15 dòng.');
     }
+    if (algo.verify !== undefined && !isFn(algo.verify)) fail('Thuật toán "' + id + '": "verify" phải là hàm.');
     if (!isFn(algo.run)) fail('Thuật toán "' + id + '" thiếu trường "run".');
     if (Object.prototype.toString.call(algo.run) !== '[object GeneratorFunction]') {
       fail('Thuật toán "' + id + '": "run" phải là generator function.');

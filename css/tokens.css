@@ -36,6 +36,21 @@
   --bar-text: #e8eaf6;      /* số trên cột (nếu vẽ) */
   --canvas-bg: #121631;
 
+  /* Nhóm Đồ thị (renderer graph-nodes). Tương phản tính trên --canvas-bg.
+     Đỉnh: phân biệt bằng hình thức viền, không chỉ màu (xem docs/design). */
+  --graph-node-unvisited: #7d86b8;   /* viền đỉnh chưa thăm (đỉnh rỗng, nét liền 1.5px); ~5.2:1 */
+  --graph-node-frontier: #56b4e9;    /* viền nét đứt + nền 22% : trong hàng đợi/ngăn xếp; ~7.7:1 */
+  --graph-node-current: #f0e442;     /* nền đặc + viền dày 3px: đang xét; ~14:1 */
+  --graph-node-finished: #2fbf8f;    /* nền đặc, không viền dày: đã thăm xong; ~7.8:1 */
+  --graph-node-unreachable: #e8743b; /* viền chấm + gạch chéo: không tới được; ~5.5:1 */
+  --graph-node-text: #e8eaf6;        /* chỉ số trên đỉnh rỗng/nền nhạt */
+  --graph-node-text-on: #0b1020;     /* chỉ số trên đỉnh nền đặc (finished, current); >= 8:1 */
+  --graph-start: #f2f4ff;            /* vòng ngoài đỉnh bắt đầu, viền đỉnh đang xét; ~15:1 */
+  --graph-edge: #6b75a8;             /* cạnh thường, nét liền 1.5px; ~3.9:1 */
+  --graph-edge-examined: #b9c0ee;    /* cạnh đã xét (không phải cạnh cây), nét đứt 2px; ~9:1 */
+  --graph-edge-active: #f0e442;      /* cạnh đang xét, 3px + chấm hai đầu + mũi chỉ chiều */
+  --graph-edge-tree: #2fbf8f;        /* cạnh cây duyệt, nét liền 4px */
+
   /* Mã giả tô sáng */
   --code-bg: #121631;
   --code-active-bg: rgba(124, 156, 255, 0.2);
@@ -79,6 +94,19 @@ html.light {
   --bar-range-dim: 0.4;
   --bar-text: #1a1d33;
   --canvas-bg: #f8f9ff;
+
+  --graph-node-unvisited: #6a729f;   /* ~4.5:1 */
+  --graph-node-frontier: #0072b2;    /* ~4.9:1 */
+  --graph-node-current: #8a6d00;     /* vàng đậm (vàng sáng không đủ tương phản trên nền sáng); ~4.7:1 */
+  --graph-node-finished: #00806a;    /* ~4.7:1 */
+  --graph-node-unreachable: #c24e00; /* ~4.5:1 */
+  --graph-node-text: #1a1d33;
+  --graph-node-text-on: #ffffff;     /* trên finished ~4.9:1, trên current ~4.9:1 */
+  --graph-start: #1a1d33;
+  --graph-edge: #7a83b0;             /* ~3.5:1 */
+  --graph-edge-examined: #3b4170;    /* ~9:1 */
+  --graph-edge-active: #8a6d00;
+  --graph-edge-tree: #00806a;
 
   --code-bg: #f8f9ff;
   --code-active-bg: rgba(61, 90, 254, 0.14);

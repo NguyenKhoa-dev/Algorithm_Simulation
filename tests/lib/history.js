@@ -4,7 +4,7 @@
 const cp = require('child_process');
 const H = require('./harness');
 
-const COMMITS = { '0.2.0': '64dae7e', '0.3.0': 'eac3324', '0.4.0': 'ad0b6ec', '0.5.0': '4403306', '0.5.1': '94b5b04', '0.6.0': '55416db', '0.7.0': '5d7f8e0' };
+const COMMITS = { '0.2.0': '64dae7e', '0.3.0': 'eac3324', '0.4.0': 'ad0b6ec', '0.5.0': '4403306', '0.5.1': '94b5b04', '0.6.0': '55416db', '0.7.0': '5d7f8e0', '0.8.0': 'bf59d30' };
 
 function git(args) {
   try { return cp.execFileSync('git', args, { cwd: H.ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; }

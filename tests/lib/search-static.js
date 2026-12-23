@@ -68,7 +68,7 @@ function run() {
   add('T12-script', cnt.every(function (c) { return c === 1; }) && iSo < iS && iS < iU && iB < iR && asc, 'mỗi file mới đúng 1 thẻ script; thứ tự sorting<searching<upcoming; array-bars<array-search; radix<' + V.SEARCH_IDS.join('<') + '<view-utils');
   // upcoming.js không còn searching
   const up = H.read('js/categories/upcoming.js');
-  add('C7', !/searching/.test(up) && /graph/.test(up) && /pathfinding/.test(up), 'upcoming.js không còn searching, còn graph + pathfinding');
+  add('C7', !/searching/.test(up) && !/graph/.test(up) && /pathfinding/.test(up), 'upcoming.js không còn searching và graph, còn pathfinding');
   // Phiên bản và tài liệu
   const rd = H.read('README.md'), cl = H.read('CHANGELOG.md');
   const miss = ['Linear Search', 'Binary Search', 'Jump Search', 'Interpolation Search', 'Tìm kiếm', 'linear.js', 'binary.js', 'jump.js', 'interpolation.js', 'searching.js', 'array-search'].filter(function (m) { return rd.indexOf(m) < 0; });

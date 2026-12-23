@@ -83,6 +83,14 @@
 .step-row-dot[data-type="found"] { background: var(--bar-found); border-radius: 0; width: 10px; height: 10px; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
 .step-row-dot[data-type="notFound"] { background: transparent; border: 2px solid var(--bar-eliminated); border-radius: 50%; width: 10px; height: 10px; box-sizing: border-box; }
 .step-row-dot[data-type="range"] { background: var(--accent); width: 10px; height: 4px; border-radius: 1px; }
+/* Nhóm Đồ thị: visit = hình bia (vòng + chấm), push = tam giác phải, pop = tam giác trái nhạt, edge = gạch chéo */
+.step-row-dot[data-type="visit"] {
+  width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--graph-node-finished);
+  background: radial-gradient(circle, var(--graph-node-finished) 0 35%, transparent 40%);
+}
+.step-row-dot[data-type="push"] { background: var(--graph-node-frontier); border-radius: 0; width: 9px; height: 10px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.step-row-dot[data-type="pop"] { background: var(--graph-node-frontier); opacity: 0.55; border-radius: 0; width: 9px; height: 10px; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.step-row-dot[data-type="edge"] { background: var(--graph-edge-examined); width: 11px; height: 3px; border-radius: 1px; transform: rotate(-35deg); }
 
 /* Bước hiện tại: nền + thanh trái 4px + chữ đậm + mũi tên (không chỉ dựa vào màu) */
 .step-row.is-current { background: var(--code-active-bg); border-left-color: var(--code-active-bar); font-weight: 600; }

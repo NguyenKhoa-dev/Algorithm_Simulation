@@ -2,10 +2,10 @@
 
 Web app mô phỏng từng bước hoạt động của các thuật toán, có giải thích tiếng Việt, tô sáng mã giả
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Dự án có nhiều nhóm thuật toán;
-**đã làm: Sắp xếp, Tìm kiếm**; còn "Sắp ra mắt": Đồ thị, Tìm đường.
+**đã làm: Sắp xếp, Tìm kiếm, Đồ thị**; còn "Sắp ra mắt": Tìm đường.
 
-**Phiên bản hiện tại: 0.8.0** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
-Radix Sort (có step "Đọc"); Tìm kiếm: Linear, Binary, Jump, Interpolation, Exponential, Ternary Search; xem tất cả các bước. Đặc tả chi tiết của từng phiên bản nằm ở
+**Phiên bản hiện tại: 0.9.0** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
+Radix Sort (có step "Đọc"); Tìm kiếm: Linear, Binary, Jump, Interpolation, Exponential, Ternary Search; Đồ thị: BFS, DFS; xem tất cả các bước. Đặc tả chi tiết của từng phiên bản nằm ở
 `docs/specs/`; CLAUDE.md chỉ tóm tắt. Khi CLAUDE.md và spec lệch nhau, spec mới nhất là nguồn sự thật về hành vi.
 
 ## Ràng buộc kỹ thuật (bắt buộc)
@@ -39,13 +39,18 @@ AlgoSim.registerCategory({
   // bắt buộc thêm khi enabled: true
   renderer,                             // id renderer đã đăng ký
   inputSchema,                          // UI dựng bảng dữ liệu đầu vào từ đây (size, kinds[{id,label,alias?}] → radio, defaultKind, manual,
-                                        //   target? = { label, placeholder?, hint?, modes:[{id,label}], defaultMode } → ô giá trị cần tìm)
+                                        //   target? = { label, placeholder?, hint?, modes:[{id,label}], defaultMode } → ô giá trị cần tìm,
+                                        //   options? = [{ id, label, type: 'toggle', hint?, default }] → công tắc (vd "Có hướng"),
+                                        //   manual.inputLabel? / inputHint? / inputMode? → nhãn, gợi ý, inputmode ô nhập tay)
+  sizeOf, canvasLabel,                  // TÙY CHỌN: nhãn thanh kích thước (vd "Số đỉnh"), aria-label canvas
   createInput(options, rng),            // sinh dữ liệu tự động
   parseInput(text),                     // → { ok: true, value, note? } | { ok: false, error } (tiếng Việt; note = thông báo thông tin)
-  pickTarget(data, mode, rng), parseTarget(text), makeInput(data, target),  // bắt buộc khi có inputSchema.target
+  pickTarget(data, mode, rng, options), parseTarget(text, data), makeInput(data, target, options),
+                                        //   bắt buộc khi có inputSchema.target
   infoFields,                           // TÙY CHỌN: [{ key, label, summary? }] — trường boolean bắt buộc trên thuật toán,
                                         //   hiện ở thẻ thông tin (dd#info-<key>); summary: true → thêm cột bảng tổng kết
-  resultColumn,                         // TÙY CHỌN: { label, text(finalState), value?(finalState) } — cột kết quả bảng tổng kết
+  resultColumn,                         // TÙY CHỌN: { label, text(finalState), value?(finalState) } hoặc mảng các object đó — cột kết quả
+                                        //   bảng tổng kết (cột không có value được coi là cột chữ, data-col="text")
   initState(input), applyStep(state, step), cloneState(state),
   statKeys,                             // [{ key, label, inc: { <stepType>: số } }] — core đếm theo bảng này
   legend,                               // [{ key, label }] — key ánh xạ token màu
@@ -55,13 +60,14 @@ AlgoSim.registerCategory({
   test                                  // { inputs(rng, n), validateStep(step, input), verify(input, finalState) } cho selfTest
 });
 ```
-Nhóm chưa làm (`graph`, `pathfinding`) chỉ khai báo `{ id, name, icon, enabled: false }`
+Nhóm chưa làm (`pathfinding`) chỉ khai báo `{ id, name, icon, enabled: false }`
 trong `js/categories/upcoming.js` → hiện tab "Sắp ra mắt".
 
 **Khai báo renderer:** `AlgoSim.registerRenderer(id, { create(canvas) → { draw(state), resize(), destroy() } })`
 
-**Khai báo thuật toán:** `AlgoSim.register({ id, category, name, complexity:{best,avg,worst,space}, description, pseudocode:[1–15 dòng], run: function*(input){}, …trường theo infoFields của nhóm })`
-(Sắp xếp: `stable`, `inPlace`; Tìm kiếm: `requiresSorted`). Id thuật toán là **toàn cục** (vd `linear-search`, `binary-search`).
+**Khai báo thuật toán:** `AlgoSim.register({ id, category, name, complexity:{best,avg,worst,space}, description, pseudocode:[1–15 dòng], run: function*(input){}, verify?(input, finalState), …trường theo infoFields của nhóm })`
+(Sắp xếp: `stable`, `inPlace`; Tìm kiếm: `requiresSorted`; Đồ thị: `shortestPath`). `verify` riêng của thuật toán
+(tùy chọn) được selfTest gọi sau `verify` của nhóm. Id thuật toán là **toàn cục** (vd `linear-search`, `binary-search`).
 
 **Step:** trường chung `{ type, line, msg }` (`line` = dòng mã giả 1..n, riêng `done` có `line: null`;
 `msg` = giải thích tiếng Việt). Step chỉ chứa giá trị nguyên thủy, không giữ tham chiếu tới mảng dữ liệu.
@@ -78,6 +84,13 @@ xếp + `note`); `type ∈ range | compare | found | notFound | done` (`range: [
 `compare {i}` = một lần so sánh ba chiều với x; `found {i}` / `notFound` đứng ngay trước `done`). Không sửa mảng.
 Bộ đếm: `compare` → So sánh +1, Truy cập mảng +1. Renderer `array-search`, token `--bar-found`, `--bar-eliminated`, `--bar-target`.
 
+**Nhóm Đồ thị** (quy ước: `docs/specs/_quy-uoc-do-thi.md`): dữ liệu `{ n, edges, pos, layout }` (4–16 đỉnh, vị trí tính sẵn, tất định),
+5 kiểu (Thưa, Dày, Cây, Lưới, Không liên thông), nhập tay `0-1, 1-2` (`0->1`); đỉnh bắt đầu qua `inputSchema.target`; công tắc "Có hướng"
+qua `inputSchema.options` (bật/tắt không sinh lại đồ thị). Duyệt kề tăng dần, chỉ duyệt thành phần chứa đỉnh bắt đầu.
+`type ∈ visit | push | pop | edge | done` (trường `v, u, from, ds`); state có `fault` (applyStep ghi lỗi bất nhất, verify đòi rỗng).
+Bộ đếm: `visit` → Đỉnh đã thăm +1, `edge` → Cạnh đã xét +1. Renderer `graph-nodes` (+ `graph-strip` vẽ hàng đợi/ngăn xếp ở đáy canvas),
+token `--graph-*`. Hàm dùng chung `AS.graphData` (`graph-data.js`), msg `AS.graphMsg`, móc test `AS.graphTest`.
+
 **selfTest:** `AlgoSim.selfTest({ verbose })` chạy mọi thuật toán qua móc `test` của nhóm.
 Không tự chạy khi tải trang, trừ khi URL có `?selftest`.
 
@@ -91,12 +104,13 @@ css/views.css     canvas, legend, mã giả, giải thích, bộ đếm, so sán
 css/controls.css  thanh điều khiển, tooltip phím tắt
 css/step-panel.css  panel "Tất cả các bước" (trượt phải, thanh lọc, danh sách cuộn ảo)
 js/core/        namespace.js (VERSION), utils.js, stats.js, registry.js, player.js (Player + Clock), selftest.js
-js/categories/  sorting.js, searching.js, upcoming.js (nhóm "Sắp ra mắt")
-js/renderers/   array-bars.js (Sắp xếp), array-search.js (Tìm kiếm)
+js/categories/  sorting.js, searching.js, graph-data.js, graph-msg.js, graph-test.js, graph.js, upcoming.js (nhóm "Sắp ra mắt")
+js/renderers/   array-bars.js (Sắp xếp), array-search.js (Tìm kiếm), graph-strip.js, graph-nodes.js (Đồ thị)
 js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js,
                         merge.js, heap.js, counting.js, radix.js
 js/algorithms/searching/  linear.js, binary.js, jump.js, interpolation.js, exponential.js, ternary.js
-js/ui/          view-utils.js, controls.js, sidebar.js, step-model.js (không DOM), virtual-list.js,
+js/algorithms/graph/      bfs.js, dfs.js
+js/ui/          view-utils.js, controls.js, input-extras.js, sidebar.js, step-model.js (không DOM), virtual-list.js,
                 step-panel.js, single-view.js, compare-view.js
 js/app.js
 tests/          run-selftest.js, browser-smoke.js, lib/ (chỉ QA, không nhúng vào index.html)
@@ -108,7 +122,7 @@ docs/qa/        báo cáo kiểm thử từ QA
 - CSS, sau Tailwind CDN: tokens → base → layout → views → controls → step-panel
   (controls ghi đè `.btn` ở mobile nên phải sau base; step-panel nạp cuối).
 - `<script>`: core (namespace → utils → stats → registry → player → selftest) → categories → renderers
-  → algorithms → ui (view-utils → controls → sidebar → step-model → virtual-list → step-panel
+  → algorithms → ui (view-utils → controls → input-extras → sidebar → step-model → virtual-list → step-panel
   → single-view → compare-view) → app.
 
 Thêm thuật toán = 1 file trong `js/algorithms/<nhóm>/` + 1 thẻ `<script>`.
@@ -151,6 +165,11 @@ không bao giờ thêm nhánh `if (category.id === …)` hay logic riêng của 
   đã so), Ternary Search (d = ⌊(hi−lo)/3⌋, so mid1 trước, chỉ so mid2 khi a[mid1] < x và mid1 ≠ mid2; thường tốn nhiều so sánh hơn
   Binary). Mọi thuật toán tìm kiếm: không ô nào bị `compare` hai lần. Chi tiết: `docs/specs/v0.8.0-exponential-search.md`,
   `docs/specs/v0.8.0-ternary-search.md`.
+- **v0.9.0 — Nhóm Đồ thị:** BFS (đánh dấu khi đưa vào hàng đợi, cho đường đi ngắn nhất theo số cạnh) và DFS (bản đệ quy, ngăn xếp
+  hiển thị là ngăn xếp lời gọi). Tổng step = 3·V_r + E_r + 1 cho cả hai nên so sánh luôn hòa hạng; bảng tổng kết thêm Đường đi ngắn nhất,
+  Thứ tự thăm, Độ sâu cây, Hàng chờ tối đa. Giao kèo thêm `options`, `sizeOf`, `canvasLabel`, `manual.input*`, `resultColumn` mảng,
+  `verify` của thuật toán; khối giá trị cần tìm + công tắc tách sang `ui/input-extras.js`. Chi tiết: `docs/specs/v0.9.0-nhom-do-thi.md`,
+  `docs/specs/v0.9.0-bfs.md`, `docs/specs/v0.9.0-dfs.md`, `docs/design/v0.9.0-nhom-do-thi.md`.
 
 ## Quy ước code
 - Mỗi file **JS và CSS** < 300 dòng; hàm ngắn, tên rõ nghĩa (tiếng Anh), comment tiếng Việt.
@@ -189,16 +208,16 @@ cho thấy thay đổi chạm tới mọi phần (ví dụ sửa `player.js`, `r
 | File thay đổi | Vùng bị ảnh hưởng cần kiểm |
 |---|---|
 | `js/algorithms/<nhóm>/<x>.js` | Chỉ thuật toán `<x>`: selfTest của nó, mã giả ↔ `line`, bộ đếm. Không kiểm thuật toán khác. |
-| `js/categories/<nhóm>.js` | Mọi thuật toán của nhóm đó (selfTest), bảng dữ liệu đầu vào, legend, bộ đếm, bộ lọc `stepFilters`. |
+| `js/categories/<nhóm>.js` (kể cả file phụ như `graph-data.js`, `graph-test.js`) | Mọi thuật toán của nhóm đó (selfTest), bảng dữ liệu đầu vào, legend, bộ đếm, bộ lọc `stepFilters`. |
 | `js/renderers/<r>.js` | Canvas ở xem đơn và so sánh của nhóm dùng renderer đó; đổi theme; resize. |
 | `js/core/player.js` | Rộng: tua/lùi/phát, timeline, so sánh, panel tất cả các bước. |
-| `js/core/registry.js`, `stats.js`, `utils.js` | Rộng: đăng ký nhóm/thuật toán, selfTest mọi thuật toán. |
+| `js/core/registry.js`, `stats.js`, `utils.js`, `selftest.js` | Rộng: đăng ký nhóm/thuật toán, selfTest mọi thuật toán. |
 | `js/core/namespace.js` (version) | Tiêu chí phiên bản: `#app-version`, console.info, README, CHANGELOG. |
 | `js/ui/step-model.js`, `virtual-list.js`, `step-panel.js` | Panel "Tất cả các bước"; lịch sử 10 bước nếu dùng chung dữ liệu. |
 | `js/ui/single-view.js` | Xem đơn: mã giả, giải thích, lịch sử, thẻ thông tin, bộ đếm, nút mở panel. |
 | `js/ui/compare-view.js` | So sánh: lưới, thứ hạng, bảng tổng kết. |
 | `js/ui/controls.js`, `view-utils.js` | Điều khiển phát, phím tắt (kể cả `L`, `Esc`), trạng thái nút. |
-| `js/ui/sidebar.js` | Tab nhóm, dữ liệu đầu vào, chọn thuật toán, drawer mobile. |
+| `js/ui/sidebar.js`, `input-extras.js` | Tab nhóm, dữ liệu đầu vào (kể cả khối giá trị cần tìm/đỉnh bắt đầu, công tắc) của mọi nhóm, chọn thuật toán, drawer mobile. |
 | `js/app.js` | Khởi động trang, chuyển xem đơn ↔ so sánh, rebuild, theme. |
 | `css/<file>.css` | Giao diện các thành phần nằm trong file đó (xem mục "Cấu trúc thư mục"); 375px nếu đổi bố cục; dark/light nếu đổi token. |
 | `index.html` | Các id/template bị đổi và JS dùng chúng; thứ tự nạp CSS/script nếu bị đổi. |

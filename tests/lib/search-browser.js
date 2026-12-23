@@ -39,7 +39,7 @@ module.exports.run = async function (B, check) {
     soon:t.map(x=>{const e=x.querySelector('[data-role=soon]');return e?getComputedStyle(e).display!=='none':false}),
     checked:[...document.querySelectorAll('#algo-list input')].map(i=>i.checked),ids:[...document.querySelectorAll('#algo-list [data-algo-id]')].map(e=>e.dataset.algoId),
     title:document.getElementById('single-title').textContent,size:document.getElementById('input-size').value,min:document.getElementById('input-size').min,max:document.getElementById('input-size').max}})()`);
-  check('S1', s1.tabs.join() === 'sorting:false:false,searching:true:false,graph:false:true,pathfinding:false:true' && s1.soon.join() === 'false,false,true,true' && s1.ids.join() === V.SEARCH_IDS.join() &&
+  check('S1', s1.tabs.join() === 'sorting:false:false,searching:true:false,graph:false:false,pathfinding:false:true' && s1.soon.join() === 'false,false,false,true' && s1.ids.join() === V.SEARCH_IDS.join() &&
     s1.checked.join() === V.SEARCH_IDS.map(function (id, k) { return k === 0; }).join() && s1.title === 'Linear Search', JSON.stringify(s1));
   // S2/G3/D3: radio
   const s2 = await ev(`(()=>({radios:[...document.querySelectorAll('input[name=input-kind]')].map(r=>r.value+'|'+r.nextElementSibling.textContent+'|'+r.checked+'|'+r.id),size:document.getElementById('input-size').value,
@@ -99,6 +99,7 @@ module.exports.run = async function (B, check) {
     dt:[...document.querySelectorAll('.info-grid dt')].map(e=>e.textContent).join(),inf:document.getElementById('info-requiressorted').textContent,stable:!!document.getElementById('info-stable'),inplace:!!document.getElementById('info-inplace'),
     avg:document.getElementById('info-avg').textContent,pc:[...document.querySelectorAll('#pseudocode-list li')].length})`);
   check('S9-L', st3.line.join() === '2' && fin.stats === 'So sánh=4|Truy cập mảng=4|Bước=7 / 7' && fin.msg === 'Hoàn tất! Tìm thấy x = 21 tại a[3].' && fin.dt === 'Tốt nhất,Trung bình,Xấu nhất,Bộ nhớ,Cần mảng sắp xếp' && fin.inf === 'Không' && !fin.stable && !fin.inplace && fin.avg === 'O(n)' && fin.pc === 4, JSON.stringify([st3, fin]));
+  await sleep(200); // chờ khung vẽ lại sau khi tua, tránh đọc canvas quá sớm
   const cF = await px('#single-canvas', 'found'), cT = await px('#single-canvas', 'target', 40), cE = await px('#single-canvas', 'eliminated');
   await shot('linear-found-dark');
   check('S8-found', cF > 200 && cT > 20 && cE > 50, 'khung cuối tìm thấy (dark): px found=' + cF + ', target=' + cT + ', eliminated=' + cE);
