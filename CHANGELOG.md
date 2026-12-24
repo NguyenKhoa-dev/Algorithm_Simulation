@@ -3,6 +3,15 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-24
+### Added
+- Nhóm Tìm đường đợt 2: Greedy Best-First Search (`greedy-best-first`, hàng đợi ưu tiên theo h, mỗi ô vào một lần, không bảo đảm đường ngắn nhất) và Depth-First Search (`grid-dfs`, ngăn xếp, đánh dấu khi lấy ra, có `skip`).
+- Mục legend "Số trên ô: h (Manhattan tới E)" (`cell-num-h`); hai ca kiểm thử nhóm P14 `SE/../..` và P15 `.../.#./.#E/.#./S#./...`.
+
+### Changed
+- `priority` thêm `'lifo'` (DFS) và luật mở ô theo `priority` (`'h'` chỉ mở ô chưa thăm); `AS.gridMsg` thêm mode `greedy`, `dfs`; renderer hiện f khi `priority` là `g+h` hoặc `h`, ngược lại hiện g.
+- Nhãn legend `cell-num-g` đổi thành "Số trên ô: g (từ S)"; chuỗi step của BFS, Dijkstra, A* không đổi; `core/` và `ui/` không đổi.
+
 ## [0.12.0] - 2026-12-24
 ### Added
 - Nhóm Tìm đường trên lưới ô vuông (4 hướng, tường, ô chi phí 2–9): BFS (`grid-bfs`, bỏ qua chi phí), Dijkstra, A* (Manhattan); cả ba dừng khi lấy E ra khỏi tập mở.

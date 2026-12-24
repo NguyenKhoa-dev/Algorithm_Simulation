@@ -62,7 +62,7 @@ function run() {
   const chain = function (l) { return l.every(function (f, i) { return at(f) >= 0 && (i === 0 || at(l[i - 1]) < at(f)); }); };
   const once = JS.slice(0, 5).concat(['js/ui/view-utils.js']).every(function (f) { return order.filter(function (o) { return o === f; }).length === 1; });
   add('W12-scriptOrder', chain(seq) && chain(rseq) && at('js/algorithms/graph/topo-dfs.js') + 1 === at('js/algorithms/graph/prim.js') && at('js/algorithms/graph/prim.js') + 1 === at('js/algorithms/graph/kruskal.js') &&
-    at('js/algorithms/graph/kruskal.js') + 1 === at('js/algorithms/pathfinding/grid-bfs.js') && at('js/algorithms/pathfinding/astar.js') + 1 === at('js/ui/view-utils.js') && once, 'thứ tự <script> đợt 2: categories (msg → mst → cases → test → graph), renderers (strip → strip-mst → layout → style → weights → nodes), topo-dfs → prim → kruskal → ui; mỗi file đúng một thẻ');
+    at('js/algorithms/graph/kruskal.js') + 1 === at('js/algorithms/pathfinding/grid-bfs.js') && at('js/algorithms/pathfinding/grid-dfs.js') + 1 === at('js/ui/view-utils.js') && once, 'thứ tự <script> đợt 2: categories (msg → mst → cases → test → graph), renderers (strip → strip-mst → layout → style → weights → nodes), topo-dfs → prim → kruskal → ui; mỗi file đúng một thẻ');
   const html = H.read('index.html');
   add('W9-legendComment', /mstEdge\|rejectedEdge\|pqEdge\|weight\)/.test(html), 'comment tpl-legend-item liệt kê data-token mới');
   return res;

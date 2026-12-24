@@ -64,8 +64,8 @@ function run() {
   const tags = (html.match(/<script\b/g) || []).length;
   add('PATH-scripts', seq.every(function (f, i) { return i === 0 || at(seq[i - 1]) + 1 === at(f); }) && at('js/renderers/graph-nodes.js') + 1 === at('js/renderers/grid-style.js') && at('js/renderers/grid-style.js') + 1 === at('js/renderers/grid-cells.js') &&
     at('js/algorithms/graph/kruskal.js') + 1 === at('js/algorithms/pathfinding/grid-bfs.js') && at('js/algorithms/pathfinding/grid-bfs.js') + 1 === at('js/algorithms/pathfinding/dijkstra.js') && at('js/algorithms/pathfinding/dijkstra.js') + 1 === at('js/algorithms/pathfinding/astar.js') &&
-    at('js/algorithms/pathfinding/astar.js') + 1 === at('js/ui/view-utils.js') && once && css === 'css/tokens.css,css/base.css,css/layout.css,css/views.css,css/controls.css,css/step-panel.css' && tags === order.length + 3,
-  'thứ tự <script> đúng spec §10 (graph → grid-data/gen/ref/msg/state/test → pathfinding → upcoming; graph-nodes → grid-style → grid-cells; kruskal → grid-bfs → dijkstra → astar → ui); mỗi file một thẻ (' + order.length + ' thẻ nội bộ); thứ tự CSS không đổi');
+    at('js/algorithms/pathfinding/astar.js') + 1 === at('js/algorithms/pathfinding/greedy-best-first.js') && at('js/algorithms/pathfinding/greedy-best-first.js') + 1 === at('js/algorithms/pathfinding/grid-dfs.js') && at('js/algorithms/pathfinding/grid-dfs.js') + 1 === at('js/ui/view-utils.js') && once && css === 'css/tokens.css,css/base.css,css/layout.css,css/views.css,css/controls.css,css/step-panel.css' && tags === order.length + 3,
+  'thứ tự <script> đúng spec §10 (graph → grid-data/gen/ref/msg/state/test → pathfinding → upcoming; graph-nodes → grid-style → grid-cells; kruskal → grid-bfs → dijkstra → astar → greedy → dfs → ui); mỗi file một thẻ (' + order.length + ' thẻ nội bộ); thứ tự CSS không đổi');
   // Token dark + light, swatch legend, chấm panel
   const tcss = H.read('css/tokens.css'), li = tcss.indexOf('html.light {'), miss = [];
   TOK.forEach(function (n) {

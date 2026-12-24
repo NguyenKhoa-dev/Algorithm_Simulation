@@ -3,7 +3,7 @@
   'use strict';
 
   const D = AS.gridData;
-  const PRIORITIES = ['g', 'g+h', 'h'];
+  const PRIORITIES = ['g', 'g+h', 'h', 'lifo'];
 
   function initState(input, algo) {
     const n = input.rows * input.cols;
@@ -35,14 +35,24 @@
     return s.priority === 'h' ? h : s.priority === 'g+h' ? g + h : g;
   }
 
-  // Chèn bản ghi giữ thứ tự (f tăng, g giảm, seq tăng)
+  // Chèn bản ghi giữ thứ tự (f tăng, g giảm, seq tăng); 'lifo': bản ghi mới nhất luôn ở đầu
   function insertRec(s, rec) {
+    if (s.priority === 'lifo') { s.open.unshift(rec); return; }
     let at = s.open.length;
     while (at > 0) {
       const o = s.open[at - 1];
       if ((rec[0] - o[0] || o[1] - rec[1] || rec[2] - o[2]) < 0) at--; else break;
     }
     s.open.splice(at, 0, rec);
+  }
+
+  // Luật mở ô theo priority: 'g'/'g+h' phải cải thiện g; 'h' chỉ mở ô chưa thăm; 'lifo' không có luật thêm
+  function openRule(s, v, g) {
+    if (s.priority === 'h') {
+      if (s.status[v] !== 0) setFault(s, 'open: với priority "h" chỉ được mở ô chưa thăm.');
+    } else if (s.priority !== 'lifo' && s.g[v] !== -1 && g >= s.g[v]) {
+      setFault(s, 'open: g mới không nhỏ hơn g[' + v + '] hiện có.');
+    }
   }
 
   function applyOpen(s, step) {
@@ -57,7 +67,7 @@
       if (from !== s.current) setFault(s, 'open: from không phải ô đang duyệt.');
       if (s.prevCheck !== v) setFault(s, 'open: không đứng ngay sau check của ô ' + v + '.');
       if (inGrid(s, from) && step.g !== s.g[from] + D.stepCost(s, v, s.weighted)) setFault(s, 'open: g không bằng g[from] + chi phí bước.');
-      if (inGrid(s, v) && s.g[v] !== -1 && step.g >= s.g[v]) setFault(s, 'open: g mới không nhỏ hơn g[' + v + '] hiện có.');
+      if (inGrid(s, v)) openRule(s, v, step.g);
     }
     if (inGrid(s, v) && step.f !== wantF(s, v, step.g)) setFault(s, 'open: f sai công thức của priority "' + s.priority + '".');
     if (!inGrid(s, v)) return;

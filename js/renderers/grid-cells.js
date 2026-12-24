@@ -135,7 +135,7 @@
       const ink = solid ? colors['text-on'] : colors.text;
       const costShown = w >= T.COST_NUM_MIN && st.cost[k] >= 2 && base !== 'start' && base !== 'goal';
       if (costShown) text(String(st.cost[k]), x + 2, y + 2, 9, solid ? colors['text-on'] : colors['cost-mark'], 'left', 'top', w);
-      const val = st.priority === 'g' ? st.g[k] : st.f[k];
+      const val = st.priority === 'g+h' || st.priority === 'h' ? st.f[k] : st.g[k];
       if (w < T.GF_MIN || val < 0 || base === 'start' || base === 'goal') return;
       const size = Math.min(13, Math.max(9, Math.floor(0.42 * w)));
       text(String(val), x + w / 2, y + w / 2 + (costShown ? 0.12 * w : 0), size, ink, 'center', 'middle', w);

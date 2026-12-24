@@ -18,7 +18,8 @@
     ['P5 lưới một cột', 'S/./././E'], ['P7 E bị vây', 'S...../...###/...#E#/...###'],
     ['P8 đủ chữ số 2–9', 'S98765432E/..........'], ['P9 tường chắn giữa', 'S.#.E/..#../.....'],
     ['P11 không đường, đủ ba nhánh check', 'S.#E/..#.'], ['P12 đi vòng vùng đắt', 'S5./.5E/...'],
-    ['P13 A* sinh skip', 'S2#E/...3']
+    ['P13 A* sinh skip', 'S2#E/...3'], ['P14 DFS đi vòng dù E kề S', 'SE/../..'],
+    ['P15 Greedy đi đường vòng', '.../.#./.#E/.#./S#./...']
   ];
 
   function inputs(rng, randomCases) {

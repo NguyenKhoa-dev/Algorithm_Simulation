@@ -29,8 +29,9 @@
     { key: 'cell-closed', label: 'Đã duyệt' }, { key: 'cell-current', label: 'Ô đang duyệt' },
     { key: 'cell-check', label: 'Ô kề đang xét' }, { key: 'cell-path', label: 'Đường đi tìm được' },
     { key: 'cell-start', label: 'Bắt đầu (S)' }, { key: 'cell-goal', label: 'Đích (E)' },
-    { key: 'cell-num-g', label: 'Số trên ô: g (chi phí từ S)', tag: 'label-g' },
-    { key: 'cell-num-f', label: 'Số trên ô: f = g + h', tag: 'label-f' }
+    { key: 'cell-num-g', label: 'Số trên ô: g (từ S)', tag: 'label-g' },
+    { key: 'cell-num-f', label: 'Số trên ô: f = g + h', tag: 'label-f' },
+    { key: 'cell-num-h', label: 'Số trên ô: h (Manhattan tới E)', tag: 'label-h' }
   ];
 
   const stepFilters = [

@@ -1,6 +1,6 @@
 # Mô phỏng thuật toán
 
-Phiên bản: 0.12.0 (xem [CHANGELOG.md](CHANGELOG.md))
+Phiên bản: 0.13.0 (xem [CHANGELOG.md](CHANGELOG.md))
 
 Web app mô phỏng từng bước hoạt động của các thuật toán, có giải thích tiếng Việt, tô sáng mã giả
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Hiện có bốn nhóm: **Sắp xếp**, **Tìm kiếm**, **Đồ thị** và **Tìm đường**.
@@ -82,7 +82,7 @@ js/renderers/   array-bars.js, array-search.js, graph-strip.js, graph-strip-mst.
 js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js, merge.js, heap.js, counting.js, radix.js
 js/algorithms/searching/  linear.js, binary.js, jump.js, interpolation.js, exponential.js, ternary.js
 js/algorithms/graph/  bfs.js, dfs.js, connected-components.js, cycle-detection.js, bipartite-check.js, topo-kahn.js, topo-dfs.js, prim.js, kruskal.js
-js/algorithms/pathfinding/  grid-bfs.js, dijkstra.js, astar.js
+js/algorithms/pathfinding/  grid-bfs.js, dijkstra.js, astar.js, greedy-best-first.js, grid-dfs.js
 js/ui/          view-utils, controls, input-extras, sidebar, step-model, virtual-list, step-panel, single-view, compare-view
 js/app.js
 tests/          công cụ kiểm thử (QA)
@@ -96,8 +96,10 @@ Player/Clock phát lại, renderer của nhóm vẽ trạng thái. Chi tiết xe
 | Breadth-First Search (BFS, hàng đợi, bỏ qua chi phí ô, ít ô nhất) | O(V) | Không |
 | Dijkstra (hàng đợi ưu tiên lazy theo g) | O(V log V) | Có |
 | A* (Manhattan, hàng đợi ưu tiên lazy theo f = g + h) | O(V log V) | Có |
+| Greedy Best-First Search (hàng đợi ưu tiên theo h, mỗi ô vào một lần) | O(V log V) | Không |
+| Depth-First Search (DFS, ngăn xếp, đi sâu rồi quay lui) | O(V) | Không |
 
-V = số ô. Cả ba dừng khi lấy ô đích E ra khỏi tập mở; trên lưới toàn chi phí 1, BFS và Dijkstra cho cùng số bước (hòa hạng).
+V = số ô. Cả năm dừng khi lấy ô đích E ra khỏi tập mở; trên lưới toàn chi phí 1, BFS và Dijkstra cho cùng số bước (hòa hạng).
 
 
 ## Thêm thuật toán

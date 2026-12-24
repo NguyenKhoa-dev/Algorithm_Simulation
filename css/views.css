@@ -120,9 +120,10 @@
 .legend-swatch[data-token="cell-start"]::after { content: "S"; }
 .legend-swatch[data-token="cell-goal"] { background: var(--grid-goal); border: 2px double var(--grid-ring); color: var(--grid-text-on); }
 .legend-swatch[data-token="cell-goal"]::after { content: "E"; }
-.legend-swatch[data-token="cell-num-g"], .legend-swatch[data-token="cell-num-f"] { width: auto; min-width: 14px; padding: 0 3px; background: var(--grid-empty); border-color: var(--grid-gap); color: var(--grid-text); }
+.legend-swatch[data-token="cell-num-g"], .legend-swatch[data-token="cell-num-f"], .legend-swatch[data-token="cell-num-h"] { width: auto; min-width: 14px; padding: 0 3px; background: var(--grid-empty); border-color: var(--grid-gap); color: var(--grid-text); }
 .legend-swatch[data-token="cell-num-g"]::after { content: "7"; }
 .legend-swatch[data-token="cell-num-f"]::after { content: "12"; }
+.legend-swatch[data-token="cell-num-h"]::after { content: "3"; }
 
 /* ---------- 8. MÃ GIẢ, GIẢI THÍCH ---------- */
 .pseudo { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0; margin: 0; list-style: none; counter-reset: ln; }

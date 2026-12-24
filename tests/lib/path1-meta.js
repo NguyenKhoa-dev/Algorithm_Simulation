@@ -25,12 +25,15 @@ function specDescription(file) {
 }
 
 const SPECS = {
-  'grid-bfs': 'docs/specs/v0.12.0-grid-bfs.md', dijkstra: 'docs/specs/v0.12.0-dijkstra.md', astar: 'docs/specs/v0.12.0-astar.md'
+  'grid-bfs': 'docs/specs/v0.12.0-grid-bfs.md', dijkstra: 'docs/specs/v0.12.0-dijkstra.md', astar: 'docs/specs/v0.12.0-astar.md',
+  'greedy-best-first': 'docs/specs/v0.13.0-greedy-best-first.md', 'grid-dfs': 'docs/specs/v0.13.0-grid-dfs.md'
 };
 const META = {
   'grid-bfs': { name: 'Breadth-First Search (BFS)', complexity: { best: 'O(1)', avg: 'O(V)', worst: 'O(V)', space: 'O(V)' }, weighted: false, optimal: false, heuristic: false, priority: 'g', legendTags: ['label-g'], lines: 10 },
   dijkstra: { name: 'Dijkstra', complexity: { best: 'O(1)', avg: 'O(V log V)', worst: 'O(V log V)', space: 'O(V)' }, weighted: true, optimal: true, heuristic: false, priority: 'g', legendTags: ['label-g'], lines: 13 },
-  astar: { name: 'A* (Manhattan)', complexity: { best: 'O(1)', avg: 'O(V log V)', worst: 'O(V log V)', space: 'O(V)' }, weighted: true, optimal: true, heuristic: true, priority: 'g+h', legendTags: ['label-f'], lines: 14 }
+  astar: { name: 'A* (Manhattan)', complexity: { best: 'O(1)', avg: 'O(V log V)', worst: 'O(V log V)', space: 'O(V)' }, weighted: true, optimal: true, heuristic: true, priority: 'g+h', legendTags: ['label-f'], lines: 14 },
+  'greedy-best-first': { name: 'Greedy Best-First Search', complexity: { best: 'O(1)', avg: 'O(V log V)', worst: 'O(V log V)', space: 'O(V)' }, weighted: false, optimal: false, heuristic: true, priority: 'h', legendTags: ['label-h'], lines: 10 },
+  'grid-dfs': { name: 'Depth-First Search (DFS)', complexity: { best: 'O(1)', avg: 'O(V)', worst: 'O(V)', space: 'O(V)' }, weighted: false, optimal: false, heuristic: false, priority: 'lifo', legendTags: ['label-g'], lines: 12 }
 };
 
 function registryTests(T, env) {
@@ -48,11 +51,11 @@ function registryTests(T, env) {
   const lg = cat.legend.map(function (l) { return l.key + (l.tag ? '@' + l.tag : ''); });
   T.check('PATH-T5', eq(cat.stepTypes, ['open', 'close', 'skip', 'check', 'found', 'notFound', 'path', 'done']) &&
     eq(sk, ['closed/Ô đã duyệt/{"close":1}', 'checks/Ô kề đã xét/{"check":1}', 'opens/Lượt vào tập mở/{"open":1}']) &&
-    eq(lg, ['cell-empty', 'cell-wall', 'cell-cost', 'cell-open', 'cell-closed', 'cell-current', 'cell-check', 'cell-path', 'cell-start', 'cell-goal', 'cell-num-g@label-g', 'cell-num-f@label-f']) &&
+    eq(lg, ['cell-empty', 'cell-wall', 'cell-cost', 'cell-open', 'cell-closed', 'cell-current', 'cell-check', 'cell-path', 'cell-start', 'cell-goal', 'cell-num-g@label-g', 'cell-num-f@label-f', 'cell-num-h@label-h']) &&
     eq(cat.stepFilters.map(function (f) { return f.id + ':' + f.types.join('+'); }), ['expand:close+skip', 'open:open', 'check:check', 'result:found+notFound+path+done']) &&
     eq(cat.infoFields.map(function (f) { return f.key + '/' + f.label + '/' + !!f.summary; }), ['weighted/Dùng chi phí ô/false', 'optimal/Bảo đảm chi phí nhỏ nhất/true', 'heuristic/Dùng heuristic/false']) &&
     eq(cat.resultColumn.map(function (c) { return c.label + '/' + (typeof c.value); }), ['Chi phí đường đi/function', 'Số ô trên đường/function', 'Kết luận/undefined']),
-  'stepTypes, statKeys (3), legend (12, tag label-g/label-f), stepFilters (4), infoFields (3), resultColumn (3) đúng §7');
+  'stepTypes, statKeys (3), legend (13, tag label-g/label-f/label-h; nhãn cell-num-g đổi), stepFilters (4), infoFields (3), resultColumn (3) đúng §7');
 }
 
 function metaTests(T, env) {
@@ -62,7 +65,7 @@ function metaTests(T, env) {
     ['name', 'weighted', 'optimal', 'heuristic', 'priority'].forEach(function (k) { if (a[k] !== m[k]) bad.push(id + '.' + k + '=' + a[k]); });
     if (!eq(a.complexity, m.complexity)) bad.push(id + '.complexity ' + JSON.stringify(a.complexity));
     if (!eq(a.legendTags, m.legendTags)) bad.push(id + '.legendTags');
-    if (a.category !== 'pathfinding' || a.heuristic !== (a.priority !== 'g')) bad.push(id + ' category/heuristic≡(priority≠g)');
+    if (a.category !== 'pathfinding' || a.heuristic !== (a.priority === 'g+h' || a.priority === 'h')) bad.push(id + ' category/heuristic≡(priority∈{g+h,h})');
     const ps = specPseudo(SPECS[id]);
     if (ps.length !== m.lines || !eq(a.pseudocode, ps)) bad.push(id + '.pseudocode ≠ spec (' + a.pseudocode.length + ' dòng vs ' + ps.length + '): ' + JSON.stringify(ps.filter(function (x, i) { return x !== a.pseudocode[i]; }).slice(0, 2)));
     const d = specDescription(SPECS[id]);
@@ -70,7 +73,7 @@ function metaTests(T, env) {
     if (typeof a.verify !== 'function') bad.push(id + ' thiếu verify riêng');
     if (a.pseudocode.length > 15 || a.pseudocode.some(function (l) { return /^\s*\d+[ .)]/.test(l); })) bad.push(id + ' mã giả >15 dòng hoặc có số dòng');
   });
-  T.check('PATH-meta', bad.length === 0, '3 thuật toán: metadata (name, complexity, weighted/optimal/heuristic/priority, legendTags), pseudocode (10/13/14 dòng) và description khớp NGUYÊN VĂN spec trích tự động. Sai: ' + (bad.join(' | ') || 'không'));
+  T.check('PATH-meta', bad.length === 0, '5 thuật toán: metadata (name, complexity, weighted/optimal/heuristic/priority, legendTags), pseudocode (10/13/14/10/12 dòng) và description khớp NGUYÊN VĂN spec trích tự động. Sai: ' + (bad.join(' | ') || 'không'));
 }
 
 function selfTestTests(T, env) {
@@ -80,9 +83,9 @@ function selfTestTests(T, env) {
     'selfTest: ok=' + r.ok + ', ' + r.algorithms + ' thuật toán, ' + r.cases + ' ca, lỗi=' + r.failures.length);
   const cat = AS.getCategory('pathfinding'), list = cat.test.inputs(AS.utils.createRng(1), 30);
   const names = list.map(function (c) { return c.name; });
-  const need = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11', 'P12', 'P13'].filter(function (p) { return !names.some(function (n) { return n.indexOf(p + ' ') === 0; }); });
+  const need = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11', 'P12', 'P13', 'P14', 'P15'].filter(function (p) { return !names.some(function (n) { return n.indexOf(p + ' ') === 0; }); });
   const g = list.filter(function (c) { return c.name.indexOf('G ') === 0; });
-  T.check('PATH-T8-cases', need.length === 0 && g.length === 10 + 30 && list.length === 13 + 40, 'test.inputs(rng, 30): ' + list.length + ' ca; thiếu ca quy ước: ' + (need.join(',') || 'không') + '; ca G: ' + g.length + ' (10 cố định + 30 ngẫu nhiên)');
+  T.check('PATH-T8-cases', need.length === 0 && g.length === 10 + 30 && list.length === 15 + 40, 'test.inputs(rng, 30): ' + list.length + ' ca; thiếu ca quy ước: ' + (need.join(',') || 'không') + '; ca G: ' + g.length + ' (10 cố định + 30 ngẫu nhiên)');
 }
 
 module.exports = { registryTests: registryTests, metaTests: metaTests, selfTestTests: selfTestTests, specPseudo: specPseudo };

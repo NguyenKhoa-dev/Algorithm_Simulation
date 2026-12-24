@@ -44,6 +44,12 @@ const P1V = require('./lib/path1-verify');
 const P1C = require('./lib/path1-contrast');
 const P1X = require('./lib/path1-static');
 const P1U = require('./lib/path1-mutation');
+const P2Q = require('./lib/path2-seq');
+const P2S = require('./lib/path2-state');
+const P2F = require('./lib/path2-frozen');
+const P2R = require('./lib/path2-render');
+const P2X = require('./lib/path2-static');
+const P2U = require('./lib/path2-mutation');
 const V = require('./lib/version');
 
 // Lọc nhóm: node tests/run-selftest.js --only=batch1,static (mặc định chạy tất cả)
@@ -144,6 +150,14 @@ guard('path1', function () {
 }, 'path1');
 guard('static-path1', function () { P1X.run().forEach(function (r) { results.push(r); }); P1C.run(T); }, 'path1');
 guard('path1-mutation', function () { P1U.run(T); }, 'path1-mutation');
+guard('path2', function () {
+  const e = H.load();
+  P2Q.specTests(T, e); P2Q.msgTests(T, e); P2Q.boundTests(T, e); P2Q.differentialTests(T, e); P2Q.certTests(T, e); P2Q.weightTests(T, e);
+  P2S.faultTests(T, e); P2S.initTests(T, e); P2S.tamperTests(T, e); P2S.verifyTests(T, e); P2S.playerTests(T, e);
+  P2F.run(T, e); P2R.run(T, e);
+}, 'path2');
+guard('static-path2', function () { P2X.run().forEach(function (r) { results.push(r); }); }, 'path2');
+guard('path2-mutation', function () { P2U.run(T); }, 'path2-mutation');
 guard('mutation', function () { S3M.run(T); }, 'mutation');
 guard('static', function () { Static.run().forEach(function (r) { results.push(r); }); });
 guard('static-batch1', function () { B1S.run().forEach(function (r) { results.push(r); }); });

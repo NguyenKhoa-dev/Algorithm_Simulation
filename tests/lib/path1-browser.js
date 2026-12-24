@@ -56,12 +56,12 @@ module.exports.run = async function (B, check) {
     title:q('#single-title').textContent,aria:q('#single-canvas').getAttribute('aria-label'),count:q('#algo-count').textContent,single:vis('single-view'),compare:vis('compare-view')}})()`);
   check('PATH-T1-T2', sb.sel === 'true' && sb.label === 'Số cột' && sb.min === '9' && sb.max === '41' && sb.step === '2' && sb.val === '21' &&
     sb.kinds === 'Trống=empty|Tường ngẫu nhiên=walls|Mê cung=maze|Địa hình có chi phí=terrain|Không có đường=blocked' && sb.checked === 'walls' && !sb.target && !sb.options &&
-    sb.mlabel === 'Nhập lưới' && sb.ph === 'VD: S..#/.#../...E' && sb.im === 'text' && sb.hintVis && /^Mỗi hàng là một dãy ký tự/.test(sb.hint) && sb.algos === 'grid-bfs:true,dijkstra:false,astar:false' &&
+    sb.mlabel === 'Nhập lưới' && sb.ph === 'VD: S..#/.#../...E' && sb.im === 'text' && sb.hintVis && /^Mỗi hàng là một dãy ký tự/.test(sb.hint) && sb.algos === 'grid-bfs:true,dijkstra:false,astar:false,greedy-best-first:false,grid-dfs:false' &&
     sb.title === 'Breadth-First Search (BFS)' && sb.aria === 'Lưới ô vuông mô phỏng thuật toán tìm đường' && sb.count === '1/6' && sb.single && !sb.compare, JSON.stringify(sb));
   const leg1 = await text('#legend .legend-item');
   const info = await ev("({dt:[...document.querySelectorAll('.info-grid dt')].map(e=>e.textContent).join('|'),w:document.getElementById('info-weighted').textContent,o:document.getElementById('info-optimal').textContent,h:document.getElementById('info-heuristic').textContent,best:document.getElementById('info-best').textContent})");
   const st0 = await text('#single-stats .stat');
-  check('PATH-T10-legend', leg1 === 'Ô trống|Tường|Ô chi phí cao (số = chi phí)|Trong tập mở (chờ duyệt)|Đã duyệt|Ô đang duyệt|Ô kề đang xét|Đường đi tìm được|Bắt đầu (S)|Đích (E)|Số trên ô: g (chi phí từ S)' &&
+  check('PATH-T10-legend', leg1 === 'Ô trống|Tường|Ô chi phí cao (số = chi phí)|Trong tập mở (chờ duyệt)|Đã duyệt|Ô đang duyệt|Ô kề đang xét|Đường đi tìm được|Bắt đầu (S)|Đích (E)|Số trên ô: g (từ S)' &&
     info.dt === 'Tốt nhất|Trung bình|Xấu nhất|Bộ nhớ|Dùng chi phí ô|Bảo đảm chi phí nhỏ nhất|Dùng heuristic' && info.w === 'Không' && info.o === 'Không' && info.h === 'Không' && info.best === 'O(1)' &&
     /^Ô đã duyệt0\|Ô kề đã xét0\|Lượt vào tập mở0\|Bước0 \/ \d+$/.test(st0), 'legend BFS=' + leg1 + '; info=' + JSON.stringify(info) + '; stats=' + st0);
   await shot('path-single-initial');
@@ -213,7 +213,7 @@ module.exports.run = async function (B, check) {
     await click('#category-tabs [data-category-id="' + cat + '"]'); await sleep(500);
     seen[cat] = await ev("({kinds:document.querySelectorAll('#input-kind-list input').length,target:getComputedStyle(document.getElementById('target-block')).display!=='none',opts:getComputedStyle(document.getElementById('options-block')).display!=='none',leg:document.querySelectorAll('#legend .legend-item').length,algos:document.querySelectorAll('#algo-list [data-algo-id]').length,label:document.getElementById('input-size-label').textContent,pan:[...document.querySelectorAll('#step-panel-filters input')].length})");
   }
-  check('PATH-T13-switch', seen.sorting.kinds === 4 && !seen.sorting.target && !seen.sorting.opts && seen.graph.target && seen.graph.opts && seen.graph.label === 'Số đỉnh' && seen.searching.target && !seen.searching.opts && seen.pathfinding.kinds === 5 && !seen.pathfinding.target && !seen.pathfinding.opts && seen.pathfinding.algos === 3 && seen.pathfinding.label === 'Số cột',
+  check('PATH-T13-switch', seen.sorting.kinds === 4 && !seen.sorting.target && !seen.sorting.opts && seen.graph.target && seen.graph.opts && seen.graph.label === 'Số đỉnh' && seen.searching.target && !seen.searching.opts && seen.pathfinding.kinds === 5 && !seen.pathfinding.target && !seen.pathfinding.opts && seen.pathfinding.algos === 5 && seen.pathfinding.label === 'Số cột',
     JSON.stringify(seen));
   const st = await ev("AlgoSim.selfTest({verbose:false})");
   const all = errs();

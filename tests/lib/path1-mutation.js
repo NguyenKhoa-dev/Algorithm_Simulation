@@ -61,7 +61,7 @@ const MUT = [
   [STATE, "if (from !== s.current) setFault(s, 'open: from không phải ô đang duyệt.');", '', 'state: bỏ luật open.from = current', 'state'],
   [STATE, "if (s.prevCheck !== v) setFault(s, 'open: không đứng ngay sau check của ô ' + v + '.');", '', 'state: bỏ luật open ngay sau check', 'state'],
   [STATE, "if (unfinished(s)) setFault(s, step.type + ': ô đang duyệt chưa xét hết ô kề.');", '', 'state: bỏ luật close khi chưa xét hết ô kề', 'state'],
-  [STATE, "if (inGrid(s, v) && s.g[v] !== -1 && step.g >= s.g[v])", "if (inGrid(s, v) && s.g[v] !== -1 && step.g > s.g[v])", 'state: cho phép open không cải thiện khi bằng', 'state'],
+  [STATE, "} else if (s.priority !== 'lifo' && s.g[v] !== -1 && g >= s.g[v]) {", "} else if (s.priority !== 'lifo' && s.g[v] !== -1 && g > s.g[v]) {", 'state: cho phép open không cải thiện khi bằng (luật nằm trong openRule)', 'state'],
   [STATE, "step.f !== wantF(s, v, step.g)", "false", 'state: bỏ kiểm f', 'state'],
   [STATE, 'if (inGrid(s, step.v) && step.v !== s.start) s.pathCost += s.cost[step.v];', 'if (inGrid(s, step.v) && step.v !== s.start) s.pathCost += 1;', 'state: pathCost đếm số bước thay vì chi phí', 'seq'],
   [STATE, 'status: s.status.slice(), g: s.g.slice()', 'status: s.status, g: s.g.slice()', 'cloneState: chia sẻ mảng status', 'state'],

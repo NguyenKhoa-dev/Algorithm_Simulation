@@ -4,10 +4,10 @@ Web app mô phỏng từng bước hoạt động của các thuật toán, có 
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Dự án có nhiều nhóm thuật toán;
 **đã làm: Sắp xếp, Tìm kiếm, Đồ thị, Tìm đường** (không còn nhóm "Sắp ra mắt").
 
-**Phiên bản hiện tại: 0.12.0** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
+**Phiên bản hiện tại: 0.13.0** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
 Radix Sort (có step "Đọc"); Tìm kiếm: Linear, Binary, Jump, Interpolation, Exponential, Ternary Search; Đồ thị: BFS, DFS,
 Connected Components, Cycle Detection, Bipartite Check, Topological Sort (Kahn, DFS), Minimum Spanning Tree (Prim, Kruskal);
-Tìm đường (lưới ô vuông): BFS, Dijkstra, A* (Manhattan); xem tất cả các bước. Đặc tả chi tiết của từng phiên bản nằm ở
+Tìm đường (lưới ô vuông): BFS, Dijkstra, A* (Manhattan), Greedy Best-First, DFS; xem tất cả các bước. Đặc tả chi tiết của từng phiên bản nằm ở
 `docs/specs/`; CLAUDE.md chỉ tóm tắt. Khi CLAUDE.md và spec lệch nhau, spec mới nhất là nguồn sự thật về hành vi.
 
 ## Ràng buộc kỹ thuật (bắt buộc)
@@ -111,9 +111,11 @@ móc test `AS.graphTest`.
 `k = r·cols + c`; `cost[k] = 0` là tường, `1..9` là chi phí đi vào ô. Số cột lẻ 9–41 (`sizeOf`), số hàng `2·⌊7·cols/25⌋ + 1`; 5 kiểu
 (Trống, Tường ngẫu nhiên, Mê cung có vòng, Địa hình có chi phí 5, Không có đường), S/E cố định, sinh tất định theo `rng`; nhập tay một
 dòng, hàng cách nhau bởi `/` (`S # . E`, chữ số 1–9), tối đa 25×41. Không dùng `target`/`options`. Đi 4 hướng, thứ tự trên → phải →
-dưới → trái; heuristic Manhattan. Hàng đợi ưu tiên **lazy**, thứ tự lấy ra chung `(f tăng, g giảm, seq tăng)` (FIFO của BFS khớp thứ tự
-này); dừng khi lấy E ra rồi truy vết. `type ∈ open | close | skip | check | found | notFound | path | done` (`skip` = bỏ bản ghi cũ khi
-lấy ra; trên mô hình chi phí-theo-ô chỉ A* có thể sinh `skip`). Thuật toán khai báo `priority ∈ 'g' | 'g+h'`. State có `status, g, f,
+dưới → trái; heuristic Manhattan. Tập mở **lazy**; thuật toán khai báo `priority ∈ 'g' | 'g+h' | 'h' | 'lifo'` (bảng đầy đủ:
+quy ước §0.1) — `'g'`/`'g+h'`/`'h'` lấy theo `(f tăng, g giảm, seq tăng)` (FIFO của BFS khớp thứ tự này), `'lifo'` (DFS) lấy seq lớn
+nhất; luật open suy từ priority (`'h'` chỉ mở ô chưa thăm, `'lifo'` được đẩy lại ô đang trong ngăn xếp); `heuristic === (priority ∈
+{'g+h','h'})`, renderer hiện f khi đó, còn lại hiện g. Dừng khi lấy E ra rồi truy vết. `type ∈ open | close | skip | check | found | notFound | path | done` (`skip` = bỏ bản ghi cũ khi
+lấy ra; trên mô hình chi phí-theo-ô chỉ A* và DFS có thể sinh `skip`). State có `status, g, f,
 parent, open, seq, order, current, active, outcome, path, pathCost, bestCost, fault`. Bộ đếm: `close` → Ô đã duyệt, `check` → Ô kề đã
 xét, `open` → Lượt vào tập mở. Cột kết quả: Chi phí đường đi, Số ô trên đường, Kết luận (Tối ưu / Không tối ưu (nhỏ nhất X) / Không có
 đường). Renderer `grid-cells` (+ `grid-style`), token `--grid-*`, legend key `cell-*`. Hàm dùng chung `AS.gridData`, sinh dữ liệu
@@ -142,7 +144,7 @@ js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertio
 js/algorithms/searching/  linear.js, binary.js, jump.js, interpolation.js, exponential.js, ternary.js
 js/algorithms/graph/      bfs.js, dfs.js, connected-components.js, cycle-detection.js, bipartite-check.js,
                           topo-kahn.js, topo-dfs.js, prim.js, kruskal.js
-js/algorithms/pathfinding/  grid-bfs.js, dijkstra.js, astar.js
+js/algorithms/pathfinding/  grid-bfs.js, dijkstra.js, astar.js, greedy-best-first.js, grid-dfs.js
 js/ui/          view-utils.js, controls.js, input-extras.js, sidebar.js, step-model.js (không DOM), virtual-list.js,
                 step-panel.js, single-view.js, compare-view.js
 js/app.js
@@ -218,6 +220,10 @@ không bao giờ thêm nhánh `if (category.id === …)` hay logic riêng của 
   ⇒ hòa hạng. Không đổi `core/`/`ui/`; tab "Sắp ra mắt" biến mất. Chi tiết: `docs/specs/v0.12.0-nhom-tim-duong.md`,
   `docs/specs/v0.12.0-grid-bfs.md`, `docs/specs/v0.12.0-dijkstra.md`, `docs/specs/v0.12.0-astar.md`,
   `docs/design/v0.12.0-nhom-tim-duong.md`.
+- **v0.13.0 — Tìm đường đợt 2:** Greedy Best-First (`priority: 'h'`, chỉ mở ô chưa thăm, nhanh nhưng không tối ưu) và DFS (`grid-dfs`,
+  ngăn xếp `'lifo'`, đánh dấu khi lấy ra, đẩy lại ô đang trong ngăn xếp → có `skip`). Legend thêm `cell-num-h`, nhãn g thành "g (từ S)";
+  ca nhóm thêm P14, P15. Chi tiết: `docs/specs/v0.13.0-greedy-best-first.md`, `docs/specs/v0.13.0-grid-dfs.md`,
+  `docs/specs/_quy-uoc-tim-duong.md` §0.1.
 
 ## Quy ước code
 - Mỗi file **JS và CSS** < 300 dòng; hàm ngắn, tên rõ nghĩa (tiếng Anh), comment tiếng Việt.

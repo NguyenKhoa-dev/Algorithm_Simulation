@@ -69,7 +69,8 @@
   }
 
   // Mô phỏng tập mở theo quy ước: khóa (f tăng, g giảm, seq tăng); dừng khi lấy E ra.
-  // o = { priority: 'g' | 'g+h' | 'h', weighted }
+  // Luật mở ô suy từ priority: 'g'/'g+h' khi cải thiện g; 'h' khi ô chưa thăm; 'lifo' khi ô chưa duyệt.
+  // o = { priority: 'g' | 'g+h' | 'h' | 'lifo', weighted }; 'lifo' lấy bản ghi seq lớn nhất
   function search(g, o) {
     const n = g.rows * g.cols;
     const status = new Array(n).fill(0);
@@ -85,7 +86,8 @@
       for (let i = 1; i < recs.length; i++) {
         const a = recs[i];
         const b = recs[best];
-        if ((a[0] - b[0] || b[1] - a[1] || a[2] - b[2]) < 0) best = i;
+        const better = o.priority === 'lifo' ? a[2] > b[2] : (a[0] - b[0] || b[1] - a[1] || a[2] - b[2]) < 0;
+        if (better) best = i;
       }
       const u = recs.splice(best, 1)[0][3];
       if (status[u] === 2) { res.skips++; continue; }
@@ -96,7 +98,7 @@
         res.checks++;
         if (status[v] === 2) return;
         const ng = gv[u] + (o.weighted ? g.cost[v] : 1);
-        if (gv[v] !== -1 && ng >= gv[v]) return;
+        if (o.priority === 'h' ? status[v] !== 0 : o.priority !== 'lifo' && gv[v] !== -1 && ng >= gv[v]) return;
         gv[v] = ng;
         parent[v] = u;
         status[v] = 1;
