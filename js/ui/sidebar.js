@@ -67,8 +67,18 @@
       const k = cat.inputSchema.kinds.filter(function (x) { return (x.alias || x.id) === (r && r.value); })[0];
       return k ? k.id : cat.inputSchema.defaultKind;
     }
+    // Nhãn kích thước luôn bằng giá trị slider (= kích thước dữ liệu sinh ra)
+    function syncSizeLabel() { $('input-size-value').textContent = sizeEl.value; }
+    // Kẹp vào [min, max] và làm tròn theo step của slider
+    function snapToSlider(v) {
+      const min = Number(sizeEl.min);
+      const step = Number(sizeEl.step) || 1;
+      const snapped = min + Math.round((v - min) / step) * step;
+      return AS.utils.clamp(snapped, min, Number(sizeEl.max));
+    }
     function generate() {
       showManualNote('');
+      syncSizeLabel();
       const size = Number(sizeEl.value);
       const kind = currentKind();
       handlers.onInput(cat.createInput({ size: size, kind: kind }), { source: 'generated', size: size, kind: kind });
@@ -94,12 +104,12 @@
       showManualNote(r.note);
       const size = cat.sizeOf ? cat.sizeOf(r.value) : r.value.length;
       $('input-size-value').textContent = String(size);
-      sizeEl.value = String(AS.utils.clamp(size, Number(sizeEl.min), Number(sizeEl.max)));
+      sizeEl.value = String(snapToSlider(size));
       handlers.onInput(r.value, { source: 'manual' });
     }
 
     sizeEl.addEventListener('input', function () {
-      $('input-size-value').textContent = sizeEl.value;
+      syncSizeLabel();
       generateLater();
     });
     $('input-kind-list').addEventListener('change', generate);

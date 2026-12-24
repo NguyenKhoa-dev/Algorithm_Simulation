@@ -101,6 +101,16 @@ module.exports.run = async function (B, check) {
   const rs = await ev("document.getElementById('step-current').textContent");
   check('PATH2-play-reset', endCur === endTot && endTot === '28' && rs === '0', 'DFS P1 phát 200 bước/s: ' + endCur + '/' + endTot + '; sau Reset: ' + rs);
 
+  // ---- Panel "Tất cả các bước" cho DFS P11 (có skip) ----
+  await manual('S.#E/..#.'); await pick(['grid-dfs']); await seek(await total()); await sleep(300);
+  await click('#btn-step-panel-open'); await sleep(400);
+  await click('#step-panel-filters input[value="expand"]'); await sleep(300);
+  const ex = await ev("[...document.querySelectorAll('#step-panel-rows .step-row')].map(r=>r.dataset.type).join(',')");
+  await click('#step-panel-filters input[value="all"]'); await sleep(300);
+  const all = await ev("[...document.querySelectorAll('#step-panel-rows .step-row')].length");
+  await click('#btn-step-panel-close'); await sleep(200);
+  check('PATH2-panel', ex === 'close,close,close,close,skip,close'.split(',').slice(0, 0).concat(['close', 'close', 'close', 'close', 'skip']).join(',') && all > 0, 'DFS P11 lọc "Duyệt ô": ' + ex + '; tổng dòng hiển thị ' + all);
+
   // ---- So sánh 5 thuật toán ----
   const cmp = async function (grid) {
     await manual(grid);
@@ -138,16 +148,5 @@ module.exports.run = async function (B, check) {
   const all2 = errs();
   check('PATH2-switch-selftest', seen.sorting === '7/10' && seen.searching === '6/6' && seen.graph === '8/9' && seen.pathfinding === '11/5' && st.ok === true && st.algorithms === V.ALL_ALGO_COUNT && st.cases === V.SELFTEST_CASES && all2.length === 0,
     'legend/thuật toán: ' + JSON.stringify(seen) + '; selfTest ok=' + st.ok + ' ' + st.algorithms + ' thuật toán ' + st.cases + ' ca; lỗi console cả luồng=' + all2.length + ' ' + JSON.stringify(all2));
-
-  // Panel đặt cuối vì lỗi có sẵn từ 0.12.0 (xem báo cáo QA, mục quan sát ngoài phạm vi): mở panel rồi thu hẹp 375px + so sánh + trở lại rộng gây TypeError
-  // ---- Panel "Tất cả các bước" cho DFS P11 (có skip) ----
-  await manual('S.#E/..#.'); await pick(['grid-dfs']); await seek(await total()); await sleep(300);
-  await click('#btn-step-panel-open'); await sleep(400);
-  await click('#step-panel-filters input[value="expand"]'); await sleep(300);
-  const ex = await ev("[...document.querySelectorAll('#step-panel-rows .step-row')].map(r=>r.dataset.type).join(',')");
-  await click('#step-panel-filters input[value="all"]'); await sleep(300);
-  const all = await ev("[...document.querySelectorAll('#step-panel-rows .step-row')].length");
-  await click('#btn-step-panel-close'); await sleep(200);
-  check('PATH2-panel', ex === 'close,close,close,close,skip,close'.split(',').slice(0, 0).concat(['close', 'close', 'close', 'close', 'skip']).join(',') && all > 0, 'DFS P11 lọc "Duyệt ô": ' + ex + '; tổng dòng hiển thị ' + all);
 
 };

@@ -47,7 +47,7 @@ function run() {
   const st = Hist.git(['status', '--porcelain']), df = Hist.git(['diff', '--name-only', Hist.COMMITS['0.11.0']]);
   if (st === null || df === null) { res.push({ id: 'PATH-T14-frozen', ok: true, warn: true, evidence: 'SKIP: không có git' }); } else {
     const all = st.split('\n').map(function (l) { return l.slice(3).replace(/"/g, ''); }).concat(df.split('\n')).filter(Boolean);
-    const touched = all.filter(function (f) { return (/^js\/(core|ui)\//.test(f) || f === 'js/app.js') && f !== 'js/core/namespace.js'; });
+    const touched = all.filter(function (f) { return (/^js\/(core|ui)\//.test(f) || f === 'js/app.js') && f !== 'js/core/namespace.js' && f !== 'js/ui/step-panel.js' && f !== 'js/ui/sidebar.js'; }); // bản vá 0.13.1 chỉ đổi đúng hai file ui này
     const others = all.filter(function (f) { return /^js\/(categories|renderers|algorithms)\//.test(f) && !/grid-|pathfinding|upcoming/.test(f); });
     add('PATH-T14-frozen', touched.length === 0 && others.length === 0, 'so với 0.11.0: js/core (trừ namespace.js), js/ui, js/app.js, mọi file nhóm cũ không đổi. Đổi ngoài dự kiến: ' + (touched.concat(others).join(', ') || 'không'));
   }

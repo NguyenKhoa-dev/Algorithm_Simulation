@@ -3,6 +3,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-24
+### Fixed
+- Lỗi console `Cannot read properties of null (reading 'steps')` khi panel "Tất cả các bước" đã mở rồi đóng (cuộn > 0), chuyển sang so sánh hoặc bỏ chọn hết rồi đổi kích thước cửa sổ: `fillRow` bỏ qua khi không còn nguồn, `detach` đưa danh sách về rỗng.
+- Nhãn kích thước lệch slider và dữ liệu sau nhập tay (dưới min hoặc lệch bước): slider được kẹp và làm tròn theo step; "Tạo mới", đổi kiểu, kéo slider luôn đồng bộ nhãn với kích thước dữ liệu sinh ra.
+- Tương phản màu lưới Tìm đường: `--grid-cost-mark` (dark, light) và `--grid-path` (dark).
+
 ## [0.13.0] - 2026-12-24
 ### Added
 - Nhóm Tìm đường đợt 2: Greedy Best-First Search (`greedy-best-first`, hàng đợi ưu tiên theo h, mỗi ô vào một lần, không bảo đảm đường ngắn nhất) và Depth-First Search (`grid-dfs`, ngăn xếp, đánh dấu khi lấy ra, có `skip`).

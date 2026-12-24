@@ -48,6 +48,7 @@
 
   // Điền một dòng từ số bước m = rowAt(r)
   function fillRow(row, r) {
+    if (!src || !curModel) return; // nguồn đã gỡ: không đọc steps
     const m = curModel.rowAt(r);
     const step = m > 0 ? src.steps[m - 1] : null;
     const msg = step ? step.msg : INITIAL_MSG;
@@ -158,7 +159,10 @@
   }
 
   // Gọi ở đầu rebuild: ngừng đọc dữ liệu cũ nhưng nhớ trạng thái mở
-  function detach() { src = null; }
+  function detach() {
+    src = null; curModel = null; curM = 0;
+    if (list) { list.setCount(0); list.refresh(); }
+  }
 
   // Gọi ở cuối rebuild: nguồn mới (hoặc null: so sánh / rỗng / lỗi)
   function setSource(s) {

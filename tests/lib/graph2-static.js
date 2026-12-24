@@ -38,7 +38,7 @@ function run() {
   // core/ui/app không đổi so với 0.10.0 (trừ namespace)
   const ch = Hist.git(['diff', '--name-only', Hist.COMMITS['0.10.0']]);
   if (ch === null) { res.push({ id: 'W12-frozen', ok: true, warn: true, evidence: 'SKIP: không có git' }); } else {
-    const files = ch.split('\n').filter(Boolean).filter(function (f) { return /^js\/(core|ui)\//.test(f) || f === 'js/app.js'; }).filter(function (f) { return f !== 'js/core/namespace.js'; });
+    const files = ch.split('\n').filter(Boolean).filter(function (f) { return /^js\/(core|ui)\//.test(f) || f === 'js/app.js'; }).filter(function (f) { return f !== 'js/core/namespace.js' && f !== 'js/ui/step-panel.js' && f !== 'js/ui/sidebar.js'; }); // bản vá 0.13.1 chỉ đổi đúng hai file ui này
     add('W12-frozen', files.length === 0, files.join(', ') || 'js/core (trừ namespace.js), js/ui, js/app.js không đổi so với 0.10.0');
   }
   // Token mới có đủ dark/light

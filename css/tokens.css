@@ -75,13 +75,13 @@
   --grid-empty: #232a52;          /* ô trống chưa thăm; khe giữa ô là --grid-gap */
   --grid-wall: #b4bbe6;           /* tường: khối đặc sáng nhất lưới; ~9:1 trên --canvas-bg */
   --grid-cost: #8a5a14;           /* đầu thang ô chi phí 9; chi phí 2 = 30% (trộn với --grid-empty), chữ --grid-text >= 5:1 */
-  --grid-cost-mark: #ffd28a;      /* tam giác góc trên-phải ô chi phí + chữ số chi phí; ~11:1 */
+  --grid-cost-mark: #ffe6b8;      /* tam giác góc trên-phải ô chi phí + chữ số chi phí; 4.86:1 trên ô chi phí 9 */
   --grid-open: #56b4e9;           /* tập mở: viền đứt 2px + nền 28%; ~7.7:1 */
   --grid-closed: #1a7a62;         /* đã duyệt: nền đặc; chữ --grid-text ~4.7:1 */
   --grid-closed-edge: #2fbf8f;    /* viền trong 1.5px của ô đã duyệt; ~7.8:1 */
   --grid-current: #f0e442;        /* ô đang duyệt: nền đặc + viền dày 3px --grid-ring; ~14:1 */
   --grid-check: #cc79a7;          /* ô kề đang xét: viền đứt 2px + nền 45% + chấm giữa; ~5.9:1 */
-  --grid-path: #e8743b;           /* ô thuộc đường đi: nền đặc, kèm đường nối tâm; ~6.2:1 với --grid-text-on */
+  --grid-path: #d9622a;           /* ô thuộc đường đi: nền đặc, kèm đường nối tâm; 5.2:1 với --grid-text-on, 3.3:1 với --grid-path-line */
   --grid-path-line: #f2f4ff;      /* đường gấp khúc nối tâm ô trên path; ~15:1 */
   --grid-start: #f2f4ff;          /* ô bắt đầu S: nền đặc sáng + chữ S */
   --grid-goal: #8fa8ff;           /* ô đích E: nền đặc + chữ E + vòng đôi; ~8:1 với --grid-text-on */
@@ -168,7 +168,7 @@ html.light {
   --grid-empty: #e9ecf8;
   --grid-wall: #2b3050;           /* ~13:1 trên --canvas-bg */
   --grid-cost: #e8a54b;           /* thang chi phí sáng dần về cam; chữ --grid-text >= 8:1 */
-  --grid-cost-mark: #6b3d00;      /* ~4.5:1 trên ô chi phí cao nhất */
+  --grid-cost-mark: #5a3000;      /* 5.3:1 trên ô chi phí cao nhất */
   --grid-open: #0072b2;           /* ~4.9:1 */
   --grid-closed: #8fd8bd;         /* nền nhạt, chữ --grid-text ~9:1; nhận biết nhờ viền */
   --grid-closed-edge: #00806a;    /* ~4.6:1 */

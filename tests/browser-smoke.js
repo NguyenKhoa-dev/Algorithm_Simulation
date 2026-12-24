@@ -17,9 +17,10 @@ const graph1 = require('./lib/graph1-browser');
 const graphMst = require('./lib/graph2-browser');
 const path1 = require('./lib/path1-browser');
 const path2 = require('./lib/path2-browser');
+const fix0131 = require('./lib/fix0131-browser');
 const layout = require('./lib/layout-sidebar');
 
-// Lọc nhóm: --only=main,batch1,batch2,batch3,layout,search,graph,graph1,graph2,path1,path2,panel (mặc định chạy tất cả)
+// Lọc nhóm: --only=main,batch1,batch2,batch3,layout,search,graph,graph1,graph2,path1,path2,fix0131,panel (mặc định chạy tất cả)
 const onlyArg = process.argv.filter(function (a) { return a.indexOf('--only=') === 0; })[0];
 const only = onlyArg ? onlyArg.slice(7).split(',') : null;
 const want = function (g) { return !only || only.indexOf(g) >= 0; };
@@ -237,6 +238,7 @@ async function main() {
     if (want('graph2')) await graphMst.run(B, check);
     if (want('path1')) await path1.run(B, check);
     if (want('path2')) await path2.run(B, check);
+    if (want('fix0131')) await fix0131.run(B, check);
     if (want('layout')) await layout.run(B, check);
     // ---- Panel "Tất cả các bước" (v0.2.0) trên trang mới ----
     if (want('panel')) await panel.run(B, check);

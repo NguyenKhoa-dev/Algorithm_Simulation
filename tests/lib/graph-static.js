@@ -80,9 +80,10 @@ function run() {
     const files = ch.split('\n').filter(Boolean);
     const frozen = ['js/core/player.js', 'js/core/stats.js', 'js/core/utils.js', 'js/ui/step-model.js', 'js/ui/virtual-list.js', 'js/ui/step-panel.js', 'js/ui/controls.js', 'js/ui/view-utils.js',
       'js/renderers/array-bars.js', 'js/renderers/array-search.js', 'js/categories/sorting.js', 'js/categories/searching.js', 'css/base.css', 'css/controls.css'];
-    const touched = files.filter(function (f) { return frozen.indexOf(f) >= 0 || /^js\/algorithms\/(sorting|searching)\//.test(f); });
+    const PATCH_0131 = ['js/ui/step-panel.js', 'js/ui/sidebar.js']; // bản vá 0.13.1 chỉ được đổi đúng hai file này
+    const touched = files.filter(function (f) { return PATCH_0131.indexOf(f) < 0 && frozen.indexOf(f) >= 0 || /^js\/algorithms\/(sorting|searching)\//.test(f); });
     const allowed = ['CHANGELOG.md', 'README.md', 'index.html', 'js/app.js', 'js/categories/upcoming.js', 'js/core/namespace.js', 'js/core/registry.js', 'js/core/selftest.js', 'js/ui/compare-view.js',
-      'js/ui/sidebar.js', 'js/ui/single-view.js'].concat(CSS);
+      'js/ui/sidebar.js', 'js/ui/single-view.js'].concat(CSS, PATCH_0131);
     const later = /^js\/(algorithms\/pathfinding\/|categories\/(grid-|pathfinding)|renderers\/grid-|categories\/graph-mst|renderers\/graph-(strip-mst|weights)|algorithms\/graph\/(prim|kruskal))/;
     const unexpected = files.filter(function (f) { return /^(js|css)\//.test(f) && allowed.indexOf(f) < 0 && NEW_JS.indexOf(f) < 0 && !later.test(f); });
     add('G14-frozen', touched.length === 0 && unexpected.length === 0, 'so với 0.8.0: không đổi player/stats/utils/step-model/virtual-list/step-panel/controls/view-utils, array-bars/array-search, sorting.js/searching.js, 16 thuật toán Sắp xếp + Tìm kiếm. Đổi ngoài dự kiến: ' + (touched.concat(unexpected).join(', ') || 'không'));
