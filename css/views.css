@@ -97,6 +97,33 @@
 }
 .legend-swatch[data-token="weight"]::after { content: "5"; }
 
+/* Nhóm Tìm đường: swatch khớp cách vẽ ô trên canvas (viền/nét/ký hiệu khác nhau, không chỉ màu) */
+.legend-swatch[data-token^="cell-"] { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; line-height: 1; }
+.legend-swatch[data-token="cell-empty"] { background: var(--grid-empty); border-color: var(--grid-gap); }
+.legend-swatch[data-token="cell-wall"] { background: var(--grid-wall); border-color: var(--grid-wall); }
+.legend-swatch[data-token="cell-cost"] {
+  background: linear-gradient(225deg, var(--grid-cost-mark) 0 38%, transparent 38%), color-mix(in srgb, var(--grid-cost) 70%, var(--grid-empty));
+  border-color: var(--grid-gap);
+}
+.legend-swatch[data-token="cell-open"] { background: color-mix(in srgb, var(--grid-open) 28%, var(--grid-empty)); border: 2px dashed var(--grid-open); }
+.legend-swatch[data-token="cell-closed"] { background: var(--grid-closed); border: 2px solid var(--grid-closed-edge); }
+.legend-swatch[data-token="cell-current"] { background: var(--grid-current); border: 3px solid var(--grid-ring); }
+.legend-swatch[data-token="cell-check"] {
+  background: radial-gradient(circle, var(--grid-ring) 0 14%, transparent 18%), color-mix(in srgb, var(--grid-check) 45%, var(--grid-empty));
+  border: 2px dashed var(--grid-check);
+}
+.legend-swatch[data-token="cell-path"] {
+  background: linear-gradient(var(--grid-path-line), var(--grid-path-line)) center / 100% 3px no-repeat, var(--grid-path);
+  border-color: var(--grid-path);
+}
+.legend-swatch[data-token="cell-start"] { background: var(--grid-start); border: 2px solid var(--grid-ring); color: var(--grid-text-on); }
+.legend-swatch[data-token="cell-start"]::after { content: "S"; }
+.legend-swatch[data-token="cell-goal"] { background: var(--grid-goal); border: 2px double var(--grid-ring); color: var(--grid-text-on); }
+.legend-swatch[data-token="cell-goal"]::after { content: "E"; }
+.legend-swatch[data-token="cell-num-g"], .legend-swatch[data-token="cell-num-f"] { width: auto; min-width: 14px; padding: 0 3px; background: var(--grid-empty); border-color: var(--grid-gap); color: var(--grid-text); }
+.legend-swatch[data-token="cell-num-g"]::after { content: "7"; }
+.legend-swatch[data-token="cell-num-f"]::after { content: "12"; }
+
 /* ---------- 8. MÃ GIẢ, GIẢI THÍCH ---------- */
 .pseudo { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0; margin: 0; list-style: none; counter-reset: ln; }
 .pseudo-line {

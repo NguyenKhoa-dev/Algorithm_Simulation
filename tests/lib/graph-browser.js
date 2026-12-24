@@ -38,7 +38,7 @@ module.exports.run = async function (B, check) {
   const g1 = await ev(`(()=>{const t=[...document.querySelectorAll('#category-tabs .cat-tab')];return {tabs:t.map(x=>x.dataset.categoryId+':'+x.classList.contains('is-active')+':'+x.classList.contains('is-soon')),
     soon:t.map(x=>{const e=x.querySelector('[data-role=soon]');return e?getComputedStyle(e).display!=='none':false}),names:t.map(x=>x.textContent.replace(/\\s+/g,' ').trim()),
     ids:[...document.querySelectorAll('#algo-list [data-algo-id]')].map(e=>e.dataset.algoId),checked:[...document.querySelectorAll('#algo-list input')].map(i=>i.checked),title:document.getElementById('single-title').textContent}})()`);
-  check('G1', g1.tabs.join() === 'sorting:false:false,searching:false:false,graph:true:false,pathfinding:false:true' && g1.soon.join() === 'false,false,false,true' && g1.ids.join() === 'bfs,dfs,connected-components,cycle-detection,bipartite-check,topo-kahn,topo-dfs,prim,kruskal' &&
+  check('G1', g1.tabs.join() === 'sorting:false:false,searching:false:false,graph:true:false,pathfinding:false:false' && g1.soon.join() === 'false,false,false,false' && g1.ids.join() === 'bfs,dfs,connected-components,cycle-detection,bipartite-check,topo-kahn,topo-dfs,prim,kruskal' &&
     g1.checked.join() === 'true,false,false,false,false,false,false,false,false' && g1.title === 'Breadth-First Search (BFS)', JSON.stringify(g1));
   // G2: sidebar
   const g2 = await ev(`(()=>{const v=function(e){return !e.classList.contains('hidden')};const sz=document.getElementById('input-size');

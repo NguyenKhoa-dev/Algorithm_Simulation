@@ -105,6 +105,18 @@
   background: transparent; border: 2px dotted var(--graph-edge-rejected); border-radius: 2px;
   width: 10px; height: 10px; box-sizing: border-box;
 }
+/* Nhóm Tìm đường: open = ô vuông rỗng viền đứt xanh, close = ô vuông đặc có viền sáng, skip = ô vuông mờ gạch ngang,
+   check = vòng tròn viền đứt tím + chấm, path = thanh ngang dày màu path */
+.step-row-dot[data-type="open"] { background: transparent; border: 2px dashed var(--grid-open); border-radius: 2px; width: 10px; height: 10px; box-sizing: border-box; }
+.step-row-dot[data-type="close"] { background: var(--grid-closed); border: 2px solid var(--grid-closed-edge); border-radius: 2px; width: 10px; height: 10px; box-sizing: border-box; }
+.step-row-dot[data-type="skip"] {
+  width: 10px; height: 10px; border-radius: 2px; opacity: 0.55; background: linear-gradient(var(--grid-closed-edge), var(--grid-closed-edge)) center / 100% 2px no-repeat, var(--grid-closed);
+}
+.step-row-dot[data-type="check"] {
+  width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px dashed var(--grid-check);
+  background: radial-gradient(circle, var(--grid-check) 0 30%, transparent 35%);
+}
+.step-row-dot[data-type="path"] { background: var(--grid-path); width: 12px; height: 5px; border-radius: 2px; }
 
 /* Bước hiện tại: nền + thanh trái 4px + chữ đậm + mũi tên (không chỉ dựa vào màu) */
 .step-row.is-current { background: var(--code-active-bg); border-left-color: var(--code-active-bar); font-weight: 600; }

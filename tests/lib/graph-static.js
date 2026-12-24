@@ -68,9 +68,9 @@ function run() {
   const chain = function (list) { return list.every(function (f, i) { return i === 0 || at(list[i - 1]) < at(f); }); };
   const adjacent = function (list) { return list.every(function (f, i) { return i === 0 || at(list[i - 1]) + 1 === at(f); }); };
   const g = function (x) { return 'js/algorithms/graph/' + x + '.js'; };
-  const ordOk = chain(['searching', 'graph-gen', 'graph-data', 'graph-ref', 'graph-msg', 'graph-mst', 'graph-cases', 'graph-test', 'graph', 'upcoming'].map(function (x) { return 'js/categories/' + x + '.js'; })) &&
-    chain(['array-search', 'graph-strip', 'graph-strip-mst', 'graph-layout', 'graph-style', 'graph-weights', 'graph-nodes'].map(function (x) { return 'js/renderers/' + x + '.js'; })) &&
-    adjacent(['js/algorithms/searching/ternary.js'].concat(['bfs', 'dfs', 'connected-components', 'cycle-detection', 'bipartite-check', 'topo-kahn', 'topo-dfs', 'prim', 'kruskal'].map(g), ['js/ui/view-utils.js'])) &&
+  const ordOk = chain(['searching', 'graph-gen', 'graph-data', 'graph-ref', 'graph-msg', 'graph-mst', 'graph-cases', 'graph-test', 'graph', 'grid-data', 'pathfinding', 'upcoming'].map(function (x) { return 'js/categories/' + x + '.js'; })) &&
+    chain(['array-search', 'graph-strip', 'graph-strip-mst', 'graph-layout', 'graph-style', 'graph-weights', 'graph-nodes', 'grid-style', 'grid-cells'].map(function (x) { return 'js/renderers/' + x + '.js'; })) &&
+    adjacent(['js/algorithms/searching/ternary.js'].concat(['bfs', 'dfs', 'connected-components', 'cycle-detection', 'bipartite-check', 'topo-kahn', 'topo-dfs', 'prim', 'kruskal'].map(g), ['grid-bfs', 'dijkstra', 'astar'].map(function (x) { return 'js/algorithms/pathfinding/' + x + '.js'; }), ['js/ui/view-utils.js'])) &&
     at('js/ui/controls.js') < at('js/ui/input-extras.js') && at('js/ui/input-extras.js') + 1 === at('js/ui/sidebar.js');
   const css = (html.match(/css\/[a-z-]+\.css/g) || []).join();
   add('G16-script', cnt.every(function (c) { return c === 1; }) && ordOk && css === 'css/tokens.css,css/base.css,css/layout.css,css/views.css,css/controls.css,css/step-panel.css', 'mỗi file mới đúng một thẻ <script> (' + cnt.join('') + '), thứ tự nạp đúng spec đợt §4.8 (categories, renderers, 9 thuật toán đồ thị liền nhau sau ternary (v0.11: thêm graph-mst, graph-strip-mst, graph-weights, prim, kruskal), input-extras ngay trước sidebar); thứ tự CSS không đổi');
@@ -83,7 +83,8 @@ function run() {
     const touched = files.filter(function (f) { return frozen.indexOf(f) >= 0 || /^js\/algorithms\/(sorting|searching)\//.test(f); });
     const allowed = ['CHANGELOG.md', 'README.md', 'index.html', 'js/app.js', 'js/categories/upcoming.js', 'js/core/namespace.js', 'js/core/registry.js', 'js/core/selftest.js', 'js/ui/compare-view.js',
       'js/ui/sidebar.js', 'js/ui/single-view.js'].concat(CSS);
-    const unexpected = files.filter(function (f) { return /^(js|css)\//.test(f) && allowed.indexOf(f) < 0 && NEW_JS.indexOf(f) < 0; });
+    const later = /^js\/(algorithms\/pathfinding\/|categories\/(grid-|pathfinding)|renderers\/grid-|categories\/graph-mst|renderers\/graph-(strip-mst|weights)|algorithms\/graph\/(prim|kruskal))/;
+    const unexpected = files.filter(function (f) { return /^(js|css)\//.test(f) && allowed.indexOf(f) < 0 && NEW_JS.indexOf(f) < 0 && !later.test(f); });
     add('G14-frozen', touched.length === 0 && unexpected.length === 0, 'so với 0.8.0: không đổi player/stats/utils/step-model/virtual-list/step-panel/controls/view-utils, array-bars/array-search, sorting.js/searching.js, 16 thuật toán Sắp xếp + Tìm kiếm. Đổi ngoài dự kiến: ' + (touched.concat(unexpected).join(', ') || 'không'));
   }
   // Tài liệu và phiên bản

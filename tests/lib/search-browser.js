@@ -39,7 +39,7 @@ module.exports.run = async function (B, check) {
     soon:t.map(x=>{const e=x.querySelector('[data-role=soon]');return e?getComputedStyle(e).display!=='none':false}),
     checked:[...document.querySelectorAll('#algo-list input')].map(i=>i.checked),ids:[...document.querySelectorAll('#algo-list [data-algo-id]')].map(e=>e.dataset.algoId),
     title:document.getElementById('single-title').textContent,size:document.getElementById('input-size').value,min:document.getElementById('input-size').min,max:document.getElementById('input-size').max}})()`);
-  check('S1', s1.tabs.join() === 'sorting:false:false,searching:true:false,graph:false:false,pathfinding:false:true' && s1.soon.join() === 'false,false,false,true' && s1.ids.join() === V.SEARCH_IDS.join() &&
+  check('S1', s1.tabs.join() === 'sorting:false:false,searching:true:false,graph:false:false,pathfinding:false:false' && s1.soon.join() === 'false,false,false,false' && s1.ids.join() === V.SEARCH_IDS.join() &&
     s1.checked.join() === V.SEARCH_IDS.map(function (id, k) { return k === 0; }).join() && s1.title === 'Linear Search', JSON.stringify(s1));
   // S2/G3/D3: radio
   const s2 = await ev(`(()=>({radios:[...document.querySelectorAll('input[name=input-kind]')].map(r=>r.value+'|'+r.nextElementSibling.textContent+'|'+r.checked+'|'+r.id),size:document.getElementById('input-size').value,

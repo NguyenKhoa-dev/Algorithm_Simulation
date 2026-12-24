@@ -36,6 +36,14 @@ const G2S = require('./lib/graph2-state');
 const G2T = require('./lib/graph2-static');
 const G2L = require('./lib/graph2-labels');
 const G2M = require('./lib/graph2-mutation');
+const P1M = require('./lib/path1-meta');
+const P1S = require('./lib/path1-seq');
+const P1D = require('./lib/path1-data');
+const P1T = require('./lib/path1-state');
+const P1V = require('./lib/path1-verify');
+const P1C = require('./lib/path1-contrast');
+const P1X = require('./lib/path1-static');
+const P1U = require('./lib/path1-mutation');
 const V = require('./lib/version');
 
 // Lọc nhóm: node tests/run-selftest.js --only=batch1,static (mặc định chạy tất cả)
@@ -126,6 +134,16 @@ guard('graph2', function () {
 }, 'graph2');
 guard('static-graph2', function () { G2T.run().forEach(function (r) { results.push(r); }); }, 'graph2');
 guard('graph2-mutation', function () { G2M.run(T); }, 'graph2-mutation');
+guard('path1', function () {
+  P1M.registryTests(T, H.load()); P1M.metaTests(T, H.load()); P1M.selfTestTests(T, H.load());
+  const e = H.load();
+  P1S.specTests(T, e); P1S.msgTests(T, e); P1S.boundTests(T, e); P1S.differentialTests(T, e); P1S.certTests(T, e);
+  P1D.parseTests(T, e); P1D.generationTests(T, e); P1D.purityTests(T, e);
+  P1T.faultTests(T, e); P1T.cloneTests(T, e); P1T.validateTests(T, e); P1T.tamperTests(T, e); P1T.playerTests(T, e);
+  P1V.groupVerifyTests(T, e); P1V.algoVerifyTests(T, e);
+}, 'path1');
+guard('static-path1', function () { P1X.run().forEach(function (r) { results.push(r); }); P1C.run(T); }, 'path1');
+guard('path1-mutation', function () { P1U.run(T); }, 'path1-mutation');
 guard('mutation', function () { S3M.run(T); }, 'mutation');
 guard('static', function () { Static.run().forEach(function (r) { results.push(r); }); });
 guard('static-batch1', function () { B1S.run().forEach(function (r) { results.push(r); }); });

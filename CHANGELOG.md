@@ -3,6 +3,17 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-24
+### Added
+- Nhóm Tìm đường trên lưới ô vuông (4 hướng, tường, ô chi phí 2–9): BFS (`grid-bfs`, bỏ qua chi phí), Dijkstra, A* (Manhattan); cả ba dừng khi lấy E ra khỏi tập mở.
+- Dữ liệu: số cột lẻ 9–41, hàng tự tính; 5 kiểu (Trống, Tường ngẫu nhiên, Mê cung có vòng, Địa hình có chi phí, Không có đường); nhập tay một dòng với `/` ngăn hàng (`S`, `E`, `#`, `.`, chữ số 1–9, tối đa 25×41) kèm lỗi và ghi chú không có đường.
+- Step `open`, `close`, `skip`, `check`, `found`, `notFound`, `path`; bộ đếm "Ô đã duyệt", "Ô kề đã xét", "Lượt vào tập mở"; bộ lọc "Duyệt ô", "Tập mở", "Xét ô kề", "Kết quả"; thẻ thông tin "Dùng chi phí ô", "Bảo đảm chi phí nhỏ nhất", "Dùng heuristic"; cột bảng tổng kết "Chi phí đường đi", "Số ô trên đường", "Kết luận".
+- Renderer `grid-cells` (`AS.gridStyle`) vẽ lưới, tập mở/đã duyệt, đường đi nối tâm ô, số g hoặc f, dấu X khi không có đường.
+- `AS.gridData`, `AS.gridGen`, `AS.gridRef`, `AS.gridMsg`, `AS.gridState`, `AS.gridTest`.
+
+### Changed
+- `upcoming.js` không còn nhóm nào (không còn tab "Sắp ra mắt"); `core/` và `ui/` không đổi.
+
 ## [0.11.0] - 2026-12-23
 ### Added
 - Trọng số cạnh cho nhóm Đồ thị: mọi đồ thị có trọng số nguyên 1–9 (mảng `weights` song song `edges`, sinh tất định từ cấu trúc đồ thị, không tiêu thụ luồng ngẫu nhiên); nhập tay `0-1:5` (thiếu `:w` thì bằng 1) kèm thông báo lỗi và ghi chú trùng cạnh khác trọng số; nhãn số trên cạnh ở mọi thuật toán.

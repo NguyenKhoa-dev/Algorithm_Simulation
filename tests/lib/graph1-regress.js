@@ -1,5 +1,6 @@
 'use strict';
 /* Kiểu dữ liệu dag (T11), hồi quy so với bản 0.9.1 qua git (T11, T16, T17), selfTest theo requires (T7), cột Kết luận (T14). */
+const V = require('./version');
 const H = require('./harness');
 const Grp = require('./graph1-group');
 const R = require('./graph1-ref');
@@ -108,8 +109,8 @@ function selfTestTests(T, env) {
   const everyOpt = cases.every(function (c) { return c.options && typeof c.options.directed === 'boolean'; });
   const kahnN = cases.filter(function (c) { return !AS.unmetRequirement(AS.get('topo-kahn'), c.options); }).length;
   const ccN = cases.filter(function (c) { return !AS.unmetRequirement(AS.get('connected-components'), c.options); }).length;
-  T.check('T7', r.ok && r.algorithms === 25 && bad.length === 0 && modes[0] > 0 && modes[1] > 0 && everyOpt && by[AS.get('topo-kahn').name]['Số ca'] === kahnN && by[AS.get('connected-components').name]['Số ca'] === ccN && kahnN + ccN === cases.length,
-    'selfTest ok=' + r.ok + ', 25 thuật toán, ' + r.cases + ' ca; 5 thuật toán mới đều có ca > 0, 0 lỗi; mọi ca có options.directed; ca hai chế độ ' + modes + '; Kahn chỉ chạy ' + kahnN + ' ca có hướng, CC ' + ccN + ' ca vô hướng (bỏ ca không hợp). ' + bad.join(' | '));
+  T.check('T7', r.ok && r.algorithms === V.ALL_ALGO_COUNT && bad.length === 0 && modes[0] > 0 && modes[1] > 0 && everyOpt && by[AS.get('topo-kahn').name]['Số ca'] === kahnN && by[AS.get('connected-components').name]['Số ca'] === ccN && kahnN + ccN === cases.length,
+    'selfTest ok=' + r.ok + ', ' + r.algorithms + ' thuật toán, ' + r.cases + ' ca; 5 thuật toán mới đều có ca > 0, 0 lỗi; mọi ca có options.directed; ca hai chế độ ' + modes + '; Kahn chỉ chạy ' + kahnN + ' ca có hướng, CC ' + ccN + ' ca vô hướng (bỏ ca không hợp). ' + bad.join(' | '));
   // requires: thuật toán không còn ca nào → lỗi "(không có ca)" (nhóm tạm chỉ có ca vô hướng)
   const AS2 = H.load().AS;
   const base = AS2.getCategory('graph');

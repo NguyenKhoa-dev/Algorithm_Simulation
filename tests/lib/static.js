@@ -31,12 +31,14 @@ const EXPECTED_ORDER = [
   'js/core/selftest.js', 'js/categories/sorting.js', 'js/categories/searching.js',
   'js/categories/graph-gen.js', 'js/categories/graph-data.js', 'js/categories/graph-ref.js', 'js/categories/graph-msg.js',
   'js/categories/graph-mst.js', 'js/categories/graph-cases.js', 'js/categories/graph-test.js', 'js/categories/graph.js',
-  'js/categories/upcoming.js', 'js/renderers/array-bars.js', 'js/renderers/array-search.js',
+  'js/categories/grid-data.js', 'js/categories/grid-gen.js', 'js/categories/grid-ref.js', 'js/categories/grid-msg.js', 'js/categories/grid-state.js',
+  'js/categories/grid-test.js', 'js/categories/pathfinding.js', 'js/categories/upcoming.js', 'js/renderers/array-bars.js', 'js/renderers/array-search.js',
   'js/renderers/graph-strip.js', 'js/renderers/graph-strip-mst.js', 'js/renderers/graph-layout.js', 'js/renderers/graph-style.js',
-  'js/renderers/graph-weights.js', 'js/renderers/graph-nodes.js'
+  'js/renderers/graph-weights.js', 'js/renderers/graph-nodes.js', 'js/renderers/grid-style.js', 'js/renderers/grid-cells.js'
 ].concat(V.ALGO_IDS.map(function (id) { return 'js/algorithms/sorting/' + id.replace('-sort', '') + '.js'; }),
   V.SEARCH_IDS.map(function (id) { return 'js/algorithms/searching/' + id.replace('-search', '') + '.js'; }),
-  V.GRAPH_IDS.map(function (id) { return 'js/algorithms/graph/' + id + '.js'; }));
+  V.GRAPH_IDS.map(function (id) { return 'js/algorithms/graph/' + id + '.js'; }),
+  V.PATH_IDS.map(function (id) { return 'js/algorithms/pathfinding/' + id + '.js'; }));
 const EXPECTED_UI = [
   'js/ui/view-utils.js', 'js/ui/controls.js', 'js/ui/input-extras.js', 'js/ui/sidebar.js', 'js/ui/step-model.js', 'js/ui/virtual-list.js',
   'js/ui/step-panel.js', 'js/ui/single-view.js', 'js/ui/compare-view.js', 'js/app.js'

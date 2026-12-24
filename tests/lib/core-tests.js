@@ -29,7 +29,7 @@ function registryTests(T, env) {
   const AS = env.AS;
   const cats = AS.listCategories();
   T.check('8', H.eq(cats.map(function (c) { return c.id; }), ['sorting', 'searching', 'graph', 'pathfinding']) &&
-    H.eq(cats.map(function (c) { return c.enabled; }), [true, true, true, false]) &&
+    H.eq(cats.map(function (c) { return c.enabled; }), [true, true, true, true]) &&
     H.eq(cats.slice(1).map(function (c) { return c.name + '/' + c.icon; }), ['Tìm kiếm/search', 'Đồ thị/network', 'Tìm đường/route']),
     JSON.stringify(cats.map(function (c) { return [c.id, c.enabled, c.name, c.icon]; })));
   T.check('9', H.eq(AS.listByCategory('sorting').map(function (a) { return a.id; }), V.ALGO_IDS) &&

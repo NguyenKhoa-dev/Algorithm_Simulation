@@ -2,12 +2,12 @@
 
 Web app mô phỏng từng bước hoạt động của các thuật toán, có giải thích tiếng Việt, tô sáng mã giả
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Dự án có nhiều nhóm thuật toán;
-**đã làm: Sắp xếp, Tìm kiếm, Đồ thị**; còn "Sắp ra mắt": Tìm đường.
+**đã làm: Sắp xếp, Tìm kiếm, Đồ thị, Tìm đường** (không còn nhóm "Sắp ra mắt").
 
-**Phiên bản hiện tại: 0.11.0** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
+**Phiên bản hiện tại: 0.12.0** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
 Radix Sort (có step "Đọc"); Tìm kiếm: Linear, Binary, Jump, Interpolation, Exponential, Ternary Search; Đồ thị: BFS, DFS,
 Connected Components, Cycle Detection, Bipartite Check, Topological Sort (Kahn, DFS), Minimum Spanning Tree (Prim, Kruskal);
-xem tất cả các bước. Đặc tả chi tiết của từng phiên bản nằm ở
+Tìm đường (lưới ô vuông): BFS, Dijkstra, A* (Manhattan); xem tất cả các bước. Đặc tả chi tiết của từng phiên bản nằm ở
 `docs/specs/`; CLAUDE.md chỉ tóm tắt. Khi CLAUDE.md và spec lệch nhau, spec mới nhất là nguồn sự thật về hành vi.
 
 ## Ràng buộc kỹ thuật (bắt buộc)
@@ -64,13 +64,13 @@ AlgoSim.registerCategory({
   test                                  // { inputs(rng, n), validateStep(step, input), verify(input, finalState) } cho selfTest
 });
 ```
-Nhóm chưa làm (`pathfinding`) chỉ khai báo `{ id, name, icon, enabled: false }`
-trong `js/categories/upcoming.js` → hiện tab "Sắp ra mắt".
+Nhóm chưa làm chỉ khai báo `{ id, name, icon, enabled: false }` trong mảng của `js/categories/upcoming.js` → hiện tab
+"Sắp ra mắt" (hiện mảng rỗng: mọi nhóm đã làm).
 
 **Khai báo renderer:** `AlgoSim.registerRenderer(id, { create(canvas) → { draw(state), resize(), destroy() } })`
 
 **Khai báo thuật toán:** `AlgoSim.register({ id, category, name, complexity:{best,avg,worst,space}, description, pseudocode:[1–15 dòng], run: function*(input){}, verify?(input, finalState), requires?, legendTags?, …trường theo infoFields của nhóm })`
-(Sắp xếp: `stable`, `inPlace`; Tìm kiếm: `requiresSorted`; Đồ thị: `shortestPath`, `wholeGraph`, `weighted`). `verify` riêng của thuật toán
+(Sắp xếp: `stable`, `inPlace`; Tìm kiếm: `requiresSorted`; Đồ thị: `shortestPath`, `wholeGraph`, `weighted`; Tìm đường: `weighted`, `optimal`, `heuristic`, kèm `priority`). `verify` riêng của thuật toán
 (tùy chọn) được selfTest gọi sau `verify` của nhóm. `requires: { <optionId>: boolean }` (tùy chọn) = điều kiện áp dụng theo
 `inputSchema.options`: `AS.unmetRequirement(algo, options)` trả `null` hoặc câu gợi ý; UI làm mờ thuật toán không hợp (checkbox khóa,
 gợi ý chữ), đổi công tắc thì tự bỏ chọn thuật toán hết hợp + `#algo-drop-note` (rỗng → tự chọn thuật toán hợp đầu tiên);
@@ -107,6 +107,18 @@ chỉ-vô-hướng/chỉ-có-hướng qua `requires: { directed }`. Bộ đếm:
 sinh dữ liệu `AS.graphGen`, tham chiếu/chứng nhận `AS.graphRef`, msg `AS.graphMsg`, luật cây khung `graph-mst.js`, ca test `AS.graphCases`,
 móc test `AS.graphTest`.
 
+**Nhóm Tìm đường** (quy ước: `docs/specs/_quy-uoc-tim-duong.md`): dữ liệu `{ rows, cols, cost, start, goal }`, ô định danh bằng
+`k = r·cols + c`; `cost[k] = 0` là tường, `1..9` là chi phí đi vào ô. Số cột lẻ 9–41 (`sizeOf`), số hàng `2·⌊7·cols/25⌋ + 1`; 5 kiểu
+(Trống, Tường ngẫu nhiên, Mê cung có vòng, Địa hình có chi phí 5, Không có đường), S/E cố định, sinh tất định theo `rng`; nhập tay một
+dòng, hàng cách nhau bởi `/` (`S # . E`, chữ số 1–9), tối đa 25×41. Không dùng `target`/`options`. Đi 4 hướng, thứ tự trên → phải →
+dưới → trái; heuristic Manhattan. Hàng đợi ưu tiên **lazy**, thứ tự lấy ra chung `(f tăng, g giảm, seq tăng)` (FIFO của BFS khớp thứ tự
+này); dừng khi lấy E ra rồi truy vết. `type ∈ open | close | skip | check | found | notFound | path | done` (`skip` = bỏ bản ghi cũ khi
+lấy ra; trên mô hình chi phí-theo-ô chỉ A* có thể sinh `skip`). Thuật toán khai báo `priority ∈ 'g' | 'g+h'`. State có `status, g, f,
+parent, open, seq, order, current, active, outcome, path, pathCost, bestCost, fault`. Bộ đếm: `close` → Ô đã duyệt, `check` → Ô kề đã
+xét, `open` → Lượt vào tập mở. Cột kết quả: Chi phí đường đi, Số ô trên đường, Kết luận (Tối ưu / Không tối ưu (nhỏ nhất X) / Không có
+đường). Renderer `grid-cells` (+ `grid-style`), token `--grid-*`, legend key `cell-*`. Hàm dùng chung `AS.gridData`, sinh dữ liệu
+`AS.gridGen`, tham chiếu `AS.gridRef`, msg `AS.gridMsg`, state `AS.gridState`, móc test `AS.gridTest`.
+
 **selfTest:** `AlgoSim.selfTest({ verbose })` chạy mọi thuật toán qua móc `test` của nhóm.
 Không tự chạy khi tải trang, trừ khi URL có `?selftest`.
 
@@ -121,14 +133,16 @@ css/controls.css  thanh điều khiển, tooltip phím tắt
 css/step-panel.css  panel "Tất cả các bước" (trượt phải, thanh lọc, danh sách cuộn ảo)
 js/core/        namespace.js (VERSION), utils.js, stats.js, registry.js, player.js (Player + Clock), selftest.js
 js/categories/  sorting.js, searching.js, graph-gen.js, graph-data.js, graph-ref.js, graph-msg.js, graph-mst.js, graph-cases.js,
-                graph-test.js, graph.js, upcoming.js (nhóm "Sắp ra mắt")
+                graph-test.js, graph.js, grid-data.js, grid-gen.js, grid-ref.js, grid-msg.js, grid-state.js, grid-test.js,
+                pathfinding.js, upcoming.js (nhóm "Sắp ra mắt", hiện rỗng)
 js/renderers/   array-bars.js (Sắp xếp), array-search.js (Tìm kiếm), graph-strip.js, graph-strip-mst.js, graph-layout.js,
-                graph-style.js, graph-weights.js, graph-nodes.js (Đồ thị)
+                graph-style.js, graph-weights.js, graph-nodes.js (Đồ thị), grid-style.js, grid-cells.js (Tìm đường)
 js/algorithms/sorting/  bubble.js, quick.js, cocktail.js, selection.js, insertion.js, shell.js,
                         merge.js, heap.js, counting.js, radix.js
 js/algorithms/searching/  linear.js, binary.js, jump.js, interpolation.js, exponential.js, ternary.js
 js/algorithms/graph/      bfs.js, dfs.js, connected-components.js, cycle-detection.js, bipartite-check.js,
                           topo-kahn.js, topo-dfs.js, prim.js, kruskal.js
+js/algorithms/pathfinding/  grid-bfs.js, dijkstra.js, astar.js
 js/ui/          view-utils.js, controls.js, input-extras.js, sidebar.js, step-model.js (không DOM), virtual-list.js,
                 step-panel.js, single-view.js, compare-view.js
 js/app.js
@@ -199,6 +213,11 @@ không bao giờ thêm nhánh `if (category.id === …)` hay logic riêng của 
   dừng khi đủ n − 1 cạnh. Cả hai chỉ vô hướng, không liên thông → rừng khung. Step `accept`/`reject`, infoField `weighted`.
   Chi tiết: `docs/specs/v0.11.0-do-thi-dot-2.md`, `docs/specs/v0.11.0-prim.md`, `docs/specs/v0.11.0-kruskal.md`,
   `docs/design/v0.11.0-do-thi-dot-2.md`.
+- **v0.12.0 — Nhóm Tìm đường (lưới ô vuông):** BFS (`grid-bfs`, bỏ qua chi phí, ít ô nhất), Dijkstra (lazy, không bao giờ `skip` trên
+  mô hình chi phí-theo-ô), A* (Manhattan, có thể `skip`). Trên lưới toàn chi phí 1, BFS và Dijkstra cùng chuỗi step (khác `msg`, `line`)
+  ⇒ hòa hạng. Không đổi `core/`/`ui/`; tab "Sắp ra mắt" biến mất. Chi tiết: `docs/specs/v0.12.0-nhom-tim-duong.md`,
+  `docs/specs/v0.12.0-grid-bfs.md`, `docs/specs/v0.12.0-dijkstra.md`, `docs/specs/v0.12.0-astar.md`,
+  `docs/design/v0.12.0-nhom-tim-duong.md`.
 
 ## Quy ước code
 - Mỗi file **JS và CSS** < 300 dòng; hàm ngắn, tên rõ nghĩa (tiếng Anh), comment tiếng Việt.
@@ -237,8 +256,8 @@ cho thấy thay đổi chạm tới mọi phần (ví dụ sửa `player.js`, `r
 | File thay đổi | Vùng bị ảnh hưởng cần kiểm |
 |---|---|
 | `js/algorithms/<nhóm>/<x>.js` | Chỉ thuật toán `<x>`: selfTest của nó, mã giả ↔ `line`, bộ đếm. Không kiểm thuật toán khác. |
-| `js/categories/<nhóm>.js` (kể cả file phụ như `graph-gen.js`, `graph-data.js`, `graph-ref.js`, `graph-mst.js`, `graph-cases.js`, `graph-test.js`) | Mọi thuật toán của nhóm đó (selfTest), bảng dữ liệu đầu vào, legend, bộ đếm, bộ lọc `stepFilters`. |
-| `js/renderers/<r>.js` (kể cả file phụ như `graph-layout.js`, `graph-style.js`, `graph-weights.js`, `graph-strip.js`, `graph-strip-mst.js`) | Canvas ở xem đơn và so sánh của nhóm dùng renderer đó; đổi theme; resize. |
+| `js/categories/<nhóm>.js` (kể cả file phụ như `graph-gen.js`, `graph-data.js`, `graph-ref.js`, `graph-mst.js`, `graph-cases.js`, `graph-test.js`, `grid-*.js`, `pathfinding.js`) | Mọi thuật toán của nhóm đó (selfTest), bảng dữ liệu đầu vào, legend, bộ đếm, bộ lọc `stepFilters`. |
+| `js/renderers/<r>.js` (kể cả file phụ như `graph-layout.js`, `graph-style.js`, `graph-weights.js`, `graph-strip.js`, `graph-strip-mst.js`, `grid-style.js`, `grid-cells.js`) | Canvas ở xem đơn và so sánh của nhóm dùng renderer đó; đổi theme; resize. |
 | `js/core/player.js` | Rộng: tua/lùi/phát, timeline, so sánh, panel tất cả các bước. |
 | `js/core/registry.js`, `stats.js`, `utils.js`, `selftest.js` | Rộng: đăng ký nhóm/thuật toán, selfTest mọi thuật toán. |
 | `js/core/namespace.js` (version) | Tiêu chí phiên bản: `#app-version`, console.info, README, CHANGELOG. |
@@ -296,7 +315,7 @@ Phần tốn thời gian của analyst là **suy nghĩ**, không phải đọc f
   một thuật toán mẫu). Không bảo analyst "đọc spec cũ" hay "tìm hiểu dự án".
 - Mức suy nghĩ mặc định của analyst là `medium` (frontmatter `.claude/agents/analyst.md`). Chỉ truyền
   `effort: "high"` khi giao việc khó thật sự: đánh giá kiến trúc, thêm nhóm mới, thuật toán có nhiều biến thể dễ sai.
-- `docs/specs/_quy-uoc-sap-xep.md`, `docs/specs/_quy-uoc-tim-kiem.md` và `docs/specs/_quy-uoc-do-thi.md` là file quy ước chung của từng nhóm (step, bộ đếm,
+- `docs/specs/_quy-uoc-sap-xep.md`, `docs/specs/_quy-uoc-tim-kiem.md`, `docs/specs/_quy-uoc-do-thi.md` và `docs/specs/_quy-uoc-tim-duong.md` là file quy ước chung của từng nhóm (step, bộ đếm,
   mẫu spec, tiêu chí nghiệm thu chung) do analyst duy trì. Khi quy ước của một nhóm thay đổi, giao analyst cập nhật file tương ứng.
 
 ## Cách giao việc cho agent con

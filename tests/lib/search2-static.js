@@ -28,7 +28,7 @@ function run() {
   });
   add('T12-new-files', bad.length === 0, bad.join(' | ') || '2 file mới: < 300 dòng, IIFE use strict, không import/export, không console.*, không chuỗi version, không biến toàn cục, không DOM/hẹn giờ, comment tiếng Việt');
   const cl = H.read('CHANGELOG.md'), rd = H.read('README.md');
-  const m = new RegExp('## \\[0\\.7\\.0\\] - ' + V.RELEASE_DATE + '\\n### Added\\n([\\s\\S]*?)\\n\\n## \\[0\\.6\\.0\\]').exec(cl);
+  const m = new RegExp('## \\[0\\.7\\.0\\] - ' + (V.HISTORY_DATES['0.7.0'] || V.RELEASE_DATE) + '\\n### Added\\n([\\s\\S]*?)\\n\\n## \\[0\\.6\\.0\\]').exec(cl);
   add('S15-0.7.0', !!m && /Jump Search/.test(m[1]) && /Interpolation Search/.test(m[1]) && !/^### (?!Added)/m.test(m[1]),
     'CHANGELOG [0.7.0] chỉ có Added nhắc Jump + Interpolation, ' + !!m);
   add('S15-readme-0.7.0', /jump\.js/.test(rd) && /interpolation\.js/.test(rd) && /Jump Search/.test(rd) && /Interpolation Search/.test(rd), 'README nhắc Jump/Interpolation và tên file');
