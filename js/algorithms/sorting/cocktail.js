@@ -61,6 +61,25 @@
     complexity: { best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)' },
     stable: true, inPlace: true,
     description: 'Biến thể hai chiều của Bubble Sort: mỗi vòng gồm một lượt đi từ trái sang phải đẩy phần tử lớn nhất về cuối, rồi một lượt về từ phải sang trái kéo phần tử nhỏ nhất về đầu; hai biên thu hẹp dần. Nhờ lượt về, phần tử nhỏ nằm gần cuối mảng được đưa về đầu nhanh hơn Bubble Sort. Thuật toán dừng sớm khi một lượt không có hoán đổi nào.',
+    explain: {
+      idea: 'Giống lắc bình pha cocktail qua lại: đi từ trái sang phải đẩy số lớn nhất về cuối, rồi quay đầu đi từ phải sang trái kéo số nhỏ nhất về đầu. Hai đầu mảng được chốt dần, phần cần xếp co lại từ cả hai phía.',
+      steps: [
+        'Lượt đi: so sánh từng cặp kề nhau từ trái sang phải, đổi chỗ nếu sai thứ tự.',
+        'Hết lượt đi, số lớn nhất của đoạn đã về cuối; biên phải lùi vào một ô.',
+        'Lượt về: làm tương tự từ phải sang trái, đưa số nhỏ nhất về đầu đoạn.',
+        'Hết lượt về, biên trái tiến vào một ô; tiếp tục vòng mới với đoạn ở giữa.',
+        'Lượt nào không có hoán đổi thì đoạn còn lại đã có thứ tự: dừng sớm.'
+      ],
+      pros: [
+        'Đưa số nhỏ nằm cuối mảng về đầu nhanh hơn Bubble Sort nhờ lượt về.',
+        'Ổn định (giữ thứ tự các giá trị bằng nhau), tại chỗ, dừng sớm: mảng đã xếp chỉ tốn O(n).'
+      ],
+      cons: [
+        'Vẫn O(n²) ở trường hợp trung bình và xấu nhất, chậm với mảng lớn.',
+        'Chỉ hơn Bubble Sort về số lượt, số phép hoán đổi thì như nhau.'
+      ],
+      whenToUse: 'Dùng khi muốn một thuật toán đơn giản như Bubble Sort cho mảng nhỏ, nhất là mảng gần có thứ tự nhưng có vài số nhỏ lạc ở cuối.'
+    },
     pseudocode: [
       'lo ← 0; hi ← n − 1',
       'trong khi lo < hi:',

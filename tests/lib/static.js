@@ -27,7 +27,7 @@ function grep(files, re) {
 }
 
 const EXPECTED_ORDER = [
-  'js/core/namespace.js', 'js/core/utils.js', 'js/core/stats.js', 'js/core/registry.js', 'js/core/player.js',
+  'js/core/namespace.js', 'js/core/utils.js', 'js/core/stats.js', 'js/core/explain-check.js', 'js/core/registry.js', 'js/core/player.js',
   'js/core/selftest.js', 'js/categories/sorting.js', 'js/categories/searching.js',
   'js/categories/graph-gen.js', 'js/categories/graph-data.js', 'js/categories/graph-ref.js', 'js/categories/graph-msg.js',
   'js/categories/graph-mst.js', 'js/categories/graph-cases.js', 'js/categories/graph-test.js', 'js/categories/graph.js',
@@ -43,7 +43,7 @@ const EXPECTED_UI = [
   'js/ui/view-utils.js', 'js/ui/controls.js', 'js/ui/input-extras.js', 'js/ui/sidebar.js', 'js/ui/step-model.js', 'js/ui/virtual-list.js',
   'js/ui/step-panel.js', 'js/ui/single-view.js', 'js/ui/compare-view.js', 'js/app.js'
 ];
-const EXPECTED_CSS = ['css/tokens.css', 'css/base.css', 'css/layout.css', 'css/views.css', 'css/controls.css', 'css/step-panel.css'];
+const EXPECTED_CSS = ['css/tokens.css', 'css/base.css', 'css/layout.css', 'css/views.css', 'css/explain.css', 'css/controls.css', 'css/step-panel.css'];
 
 function run() {
   const res = [];

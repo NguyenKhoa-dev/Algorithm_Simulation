@@ -68,6 +68,26 @@
     complexity: { best: 'O(1)', avg: 'O(√n)', worst: 'O(√n)', space: 'O(1)' },
     requiresSorted: true,
     description: 'Chỉ dùng được trên mảng đã sắp xếp. Chia mảng thành các khối m = ⌊√n⌋ phần tử, nhảy từng khối và so x với phần tử cuối khối; gặp khối có phần tử cuối ≥ x thì tìm tuần tự trong khối đó. Cần tối đa ⌊n/m⌋ + m − 1 lần so sánh (27 lần với 200 phần tử), nằm giữa Linear Search và Binary Search.',
+    explain: {
+      idea: 'Giống tìm một trang trong cuốn sách dày: lật nhanh mỗi lần vài chục trang, thấy đã vượt quá trang cần tìm thì quay lại lật từng trang trong đoạn vừa qua. Kết hợp nhảy xa với dò kỹ.',
+      steps: [
+        'Chọn bước nhảy m = ⌊√n⌋, ví dụ n = 200 thì m = 14. Mảng được chia thành các khối m ô.',
+        'Xét ô cuối mỗi khối: bằng x thì tìm thấy; nhỏ hơn x thì bỏ cả khối, nhảy sang khối sau.',
+        'Gặp khối có ô cuối lớn hơn x: x chỉ có thể nằm trong khối này, phía trước ô cuối.',
+        'Dò tuần tự từ đầu khối: gặp x thì trả về, gặp ô lớn hơn x thì dừng và kết luận không có.',
+        'Nhảy qua hết mọi khối mà ô cuối vẫn nhỏ hơn x: x lớn hơn cả mảng, trả về −1.'
+      ],
+      pros: [
+        'Nhanh hơn Linear Search nhiều: 200 phần tử tối đa 27 lần so sánh thay vì 200 (O(√n)).',
+        'Chỉ quay lại đúng một lần và tối đa một khối, hợp khi việc lùi lại trong dữ liệu tốn kém.',
+        'Dễ hiểu, dễ cài: chỉ cần phép cộng và một lần lấy căn bậc hai.'
+      ],
+      cons: [
+        'Chậm hơn Binary Search (27 so với 8 lần so sánh với 200 phần tử).',
+        'Cần mảng đã sắp xếp.'
+      ],
+      whenToUse: 'Mảng đã sắp xếp mà lùi lại tốn kém hơn đi tới, hoặc khi muốn một cách tìm đơn giản hơn Binary Search nhưng vẫn nhanh hơn hẳn Linear Search.'
+    },
     pseudocode: [
       'm ← ⌊√n⌋; lo ← 0',
       'trong khi lo < n:',

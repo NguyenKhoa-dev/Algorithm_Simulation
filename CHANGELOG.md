@@ -3,6 +3,14 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-24
+### Added
+- Mục "Tìm hiểu thêm" trong thẻ thông tin ở xem đơn cho cả 30 thuật toán: Ý tưởng kèm ví dụ đời thường, Cách chạy, Điểm mạnh / điểm yếu, Khi nào nên dùng. Mặc định thu gọn, giữ trạng thái mở/đóng khi đổi thuật toán trong phiên.
+- Trường `explain` tùy chọn trong `AS.register`, được kiểm bởi `AS.checkExplain` (`js/core/explain-check.js`); thêm `css/explain.css`.
+
+### Changed
+- Sửa comment khởi tạo h trong Shell Sort cho đúng hành vi (không đổi code).
+
 ## [0.13.1] - 2026-12-24
 ### Fixed
 - Lỗi console `Cannot read properties of null (reading 'steps')` khi panel "Tất cả các bước" đã mở rồi đóng (cuộn > 0), chuyển sang so sánh hoặc bỏ chọn hết rồi đổi kích thước cửa sổ: `fillRow` bỏ qua khi không còn nguồn, `detach` đưa danh sách về rỗng.

@@ -88,6 +88,25 @@
     complexity: { best: 'O(1)', avg: 'O(V log V)', worst: 'O(V log V)', space: 'O(V)' },
     weighted: true, optimal: true, heuristic: false, priority: 'g', legendTags: ['label-g'],
     description: 'Dùng hàng đợi ưu tiên PQ, luôn lấy ra ô có chi phí g (tính từ S) nhỏ nhất rồi mới xét ô kề. Vì mọi chi phí ô đều dương, ô được lấy ra đã có g nhỏ nhất, nên đường tới E bảo đảm chi phí nhỏ nhất. Không dùng heuristic nên loang đều theo chi phí về mọi hướng.',
+    explain: {
+      idea: 'Hình dung nước chảy từ S trên địa hình chỗ dễ đi, chỗ lầy lội: nước luôn tràn tới chỗ có tổng chi phí từ S nhỏ nhất trước. Vì vậy khi nước chạm E, đường nước đã đi chính là đường rẻ nhất.',
+      steps: [
+        'Gán g[S] = 0 (g: chi phí đã đi từ S), đưa S vào PQ (hàng đợi ưu tiên, luôn trả ra ô có g nhỏ nhất).',
+        'Lấy khỏi PQ ô có g nhỏ nhất và đánh dấu đã duyệt; nếu đó là E thì dừng.',
+        'Với mỗi ô kề chưa duyệt: g mới = g của ô hiện tại + chi phí đi vào ô kề (1 đến 9).',
+        'Nếu ô kề chưa có g hoặc g mới nhỏ hơn: ghi g mới, nhớ ô cha rồi đưa ô kề vào PQ.',
+        'Lần theo ô cha từ E về S để có đường; PQ rỗng mà chưa tới E là không có đường.'
+      ],
+      pros: [
+        'Luôn tìm được đường có tổng chi phí nhỏ nhất, vì mọi chi phí ô đều dương (1 đến 9).',
+        'Trên lưới toàn chi phí 1, thứ tự duyệt và đường đi giống hệt BFS.'
+      ],
+      cons: [
+        'Không biết E nằm hướng nào nên loang đều mọi phía, thường duyệt nhiều ô hơn A*.',
+        'Cần hàng đợi ưu tiên, mỗi lần lấy hay đưa ô tốn thêm công: tổng O(V log V).'
+      ],
+      whenToUse: 'Dùng khi các ô có chi phí khác nhau và cần chắc chắn có đường rẻ nhất. Ngoài lưới, đây là cách kinh điển tìm đường ngắn nhất trên bản đồ đường phố.'
+    },
     pseudocode: [
       'g[S] ← 0; đưa S vào PQ với g = 0',
       'trong khi PQ khác rỗng:',

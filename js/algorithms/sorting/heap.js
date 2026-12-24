@@ -57,6 +57,26 @@
     complexity: { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)', space: 'O(1)' },
     stable: false, inPlace: true,
     description: 'Sắp lại mảng thành max-heap (cây nhị phân trong mảng, mỗi cha lớn hơn hoặc bằng các con) để phần tử lớn nhất nằm ở gốc a[0]. Sau đó lặp lại: hoán đổi gốc với phần tử cuối vùng heap, phần tử này đã đúng vị trí, rồi vun đống lại phần còn lại. Luôn O(n log n), tại chỗ, nhưng không ổn định vì các phép hoán đổi xa.',
+    explain: {
+      idea: 'Giống một giải đấu loại: mỗi nhóm nhỏ chọn ra người mạnh nhất đứng trên, và người mạnh nhất cả giải đứng ở đỉnh. Lấy nhà vô địch ra xếp cuối hàng, cho người khác lên đỉnh rồi đấu lại để tìm vô địch mới, cứ thế tới hết.',
+      steps: [
+        'Coi mảng là cây nhị phân: con của a[k] là a[2k + 1] và a[2k + 2].',
+        'Xây max-heap (cây mà cha luôn ≥ con) từ dưới lên: vun đống từ nút ⌊n/2⌋ − 1 lùi về gốc.',
+        'Vun đống: so cha với con lớn hơn, nếu con lớn hơn thì đổi chỗ và đi tiếp xuống dưới.',
+        'Đổi gốc a[0] (số lớn nhất) với ô cuối vùng heap; ô cuối đã đúng vị trí.',
+        'Thu vùng heap lại một ô, vun đống lại từ gốc và lặp tới khi còn a[0].'
+      ],
+      pros: [
+        'Luôn O(n log n) kể cả trường hợp xấu nhất, không phụ thuộc pivot như Quick Sort.',
+        'Tại chỗ, chỉ cần O(1) bộ nhớ thêm, không đệ quy.'
+      ],
+      cons: [
+        'Không ổn định (hai giá trị bằng nhau có thể bị đảo thứ tự) vì hoán đổi xa.',
+        'Trong thực tế thường chậm hơn Quick Sort do nhảy lung tung trong mảng.',
+        'Mảng đã sắp xếp vẫn tốn trọn O(n log n), không được lợi gì.'
+      ],
+      whenToUse: 'Dùng khi cần đảm bảo O(n log n) mà không được tốn thêm bộ nhớ. Ý tưởng heap cũng là nền tảng của hàng đợi ưu tiên, ví dụ luôn lấy việc gấp nhất ra trước.'
+    },
     pseudocode: [
       'với i từ ⌊n/2⌋ − 1 lùi về 0:',
       '  vun đống(i, n − 1)',

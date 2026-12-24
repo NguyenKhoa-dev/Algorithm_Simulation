@@ -88,6 +88,25 @@
     complexity: { best: 'O(1)', avg: 'O(V log V)', worst: 'O(V log V)', space: 'O(V)' },
     weighted: true, optimal: true, heuristic: true, priority: 'g+h', legendTags: ['label-f'],
     description: 'Giống Dijkstra nhưng lấy ra ô có f = g + h nhỏ nhất, với h là khoảng cách Manhattan tới E, nên tìm kiếm nghiêng về phía đích và thường duyệt ít ô hơn. Mỗi bước tốn ít nhất 1 nên h không bao giờ vượt chi phí thật, A* vẫn bảo đảm chi phí nhỏ nhất. Ô trong hàng đợi ưu tiên có thể được cập nhật g nhỏ hơn; bản ghi cũ bị bỏ qua khi lấy ra.',
+    explain: {
+      idea: 'Như người đi tìm đường trong thành phố: chọn ngã rẽ vừa tốn ít công đã đi, vừa có vẻ gần đích. A* ưu tiên ô có f = g + h nhỏ nhất (g: chi phí đã đi từ S, h: số ô ngang + dọc còn lại tới E), nên lao về phía E mà vẫn ra đường rẻ nhất.',
+      steps: [
+        'Gán g[S] = 0, tính h(S) là khoảng cách Manhattan (chênh hàng + chênh cột) tới E, đưa S vào PQ.',
+        'Lấy khỏi PQ ô có f nhỏ nhất; nếu ô đó đã duyệt thì bỏ qua (bản ghi cũ), nếu là E thì dừng.',
+        'Với mỗi ô kề chưa duyệt: g mới = g hiện tại + chi phí ô kề, f = g mới + h của ô kề.',
+        'Nếu g mới tốt hơn g đang có: cập nhật g, ô cha và đưa ô kề vào PQ với f mới.',
+        'Lần theo ô cha từ E về S để có đường; PQ rỗng mà chưa tới E là không có đường.'
+      ],
+      pros: [
+        'Vẫn bảo đảm đường rẻ nhất: mỗi bước tốn ít nhất 1 nên h không bao giờ đoán quá chi phí thật.',
+        'Nhờ h dẫn hướng về E, thường duyệt ít ô hơn Dijkstra rất nhiều.'
+      ],
+      cons: [
+        'Khi tường chắn ngay hướng tới E, h bị “đánh lừa” và A* vẫn phải duyệt nhiều ô.',
+        'Một ô có thể vào PQ nhiều lần khi tìm được g nhỏ hơn, tốn thêm bộ nhớ và công bỏ bản ghi cũ.'
+      ],
+      whenToUse: 'Lựa chọn mặc định khi biết vị trí E và cần đường rẻ nhất, như tìm đường trong game hay bản đồ; với lưới đi 4 hướng, khoảng cách Manhattan là h phù hợp.'
+    },
     pseudocode: [
       'g[S] ← 0; cha[S] ← null; đưa S vào PQ với f = h(S)',
       'trong khi PQ khác rỗng:',

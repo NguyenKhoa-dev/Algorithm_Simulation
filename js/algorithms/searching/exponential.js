@@ -99,6 +99,25 @@
     complexity: { best: 'O(1)', avg: 'O(log n)', worst: 'O(log n)', space: 'O(1)' },
     requiresSorted: true,
     description: 'Chỉ dùng được trên mảng đã sắp xếp. Xét lần lượt a[1], a[2], a[4], a[8], … (nhân đôi vị trí) cho tới khi gặp phần tử không nhỏ hơn x hoặc vượt cuối mảng, rồi tìm nhị phân trong đoạn giữa hai lần nhảy cuối. Số lần so sánh cỡ O(log i) với i là vị trí của x, nên rất nhanh khi x nằm gần đầu mảng.',
+    explain: {
+      idea: 'Giống tìm một số nhà trên con phố rất dài: bạn nhìn nhà thứ 1, 2, 4, 8, 16… (mỗi lần gấp đôi), thấy số nhà vượt quá thì biết nhà cần tìm nằm trong quãng vừa nhảy, rồi chia đôi quãng đó để tìm.',
+      steps: [
+        'So a[0] với x: bằng thì tìm thấy; lớn hơn thì x nhỏ hơn cả mảng, trả về −1.',
+        'Bắt đầu bound = 1, gấp đôi bound (1, 2, 4, 8, …) chừng nào a[bound] còn nhỏ hơn x.',
+        'Dừng khi a[bound] ≥ x hoặc bound vượt cuối mảng; nếu a[bound] = x thì tìm thấy luôn.',
+        'Tìm nhị phân (như Binary Search) trong đoạn ⌊bound/2⌋ + 1 tới min(bound, n) − 1, bỏ hai đầu đã so.'
+      ],
+      pros: [
+        'Rất nhanh khi x nằm gần đầu mảng: số lần so sánh cỡ O(log i), với i là vị trí của x.',
+        'Dùng được cả khi không biết trước độ dài dữ liệu (danh sách rất dài, đọc dần).',
+        'Xấu nhất vẫn O(log n), cùng bậc với Binary Search.'
+      ],
+      cons: [
+        'Khi x nằm gần cuối, tốn thêm vài lần so ở pha gấp đôi nên thường chậm hơn Binary Search một chút.',
+        'Cần mảng đã sắp xếp; mã dài hơn Binary Search vì có hai pha.'
+      ],
+      whenToUse: 'Mảng đã sắp xếp rất dài hoặc không biết trước độ dài, và x thường nằm gần đầu mảng. Nếu x có thể ở bất kỳ đâu thì dùng Binary Search là đủ.'
+    },
     pseudocode: [
       'bound ← 1',
       'nếu a[0] = x: trả về 0',

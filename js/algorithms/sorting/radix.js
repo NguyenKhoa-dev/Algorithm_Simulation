@@ -54,6 +54,27 @@
     complexity: { best: 'O(d·(n + k))', avg: 'O(d·(n + k))', worst: 'O(d·(n + k))', space: 'O(n + k)' },
     stable: true, inPlace: false,
     description: 'Sắp xếp không so sánh: lần lượt xét từng chữ số từ hàng đơn vị lên hàng cao nhất, chia các số vào 10 nhóm 0–9 theo chữ số đó (giữ thứ tự xuất hiện) rồi ghi lại mảng theo thứ tự nhóm. Bản này dùng cơ số 10, kiểu LSD; các nhóm là mảng phụ không hiển thị. Số lượt bằng số chữ số của phần tử lớn nhất, mỗi lượt O(n + 10), ổn định nhưng cần thêm bộ nhớ O(n).',
+    explain: {
+      idea: 'Giống bưu điện chia thư theo mã bưu chính: đầu tiên chia vào 10 ngăn theo chữ số cuối, gom lại theo thứ tự ngăn, rồi chia tiếp theo chữ số hàng chục, hàng trăm. Sau lượt chữ số cao nhất, mọi số đã đúng thứ tự.',
+      steps: [
+        'Đọc cả mảng tìm số lớn nhất để biết cần bao nhiêu lượt (bằng số chữ số của nó).',
+        'Xét chữ số hàng đơn vị: đọc từng số từ trái sang phải, bỏ vào nhóm 0–9 theo chữ số đó.',
+        'Gom lại mảng theo thứ tự nhóm 0 đến 9, trong mỗi nhóm giữ nguyên thứ tự đã bỏ vào.',
+        'Lặp lại với hàng chục, hàng trăm; nhờ giữ thứ tự trong nhóm, kết quả lượt trước không bị phá.',
+        'Xong lượt hàng cao nhất thì mảng đã có thứ tự.'
+      ],
+      pros: [
+        'Không so sánh phần tử nào; với số có ít chữ số thì gần như tuyến tính (thời gian tăng tỉ lệ với n).',
+        'Ổn định (hai giá trị bằng nhau giữ nguyên thứ tự ban đầu).',
+        'Không cần mảng đếm khổng lồ như Counting Sort khi giá trị lớn, chỉ 10 nhóm.'
+      ],
+      cons: [
+        'Cần thêm bộ nhớ cho 10 nhóm chứa đủ n phần tử.',
+        'Chỉ hợp với dữ liệu chia được thành chữ số như số nguyên không âm hay chuỗi cùng độ dài.',
+        'Chỉ một số có nhiều chữ số cũng làm mọi phần tử phải đi thêm lượt.'
+      ],
+      whenToUse: 'Dùng khi sắp nhiều số nguyên không âm có ít chữ số, ví dụ mã sinh viên, số điện thoại, mã bưu chính, nhất là khi giá trị quá rộng để dùng Counting Sort.'
+    },
     pseudocode: [
       'radixSort(a):',
       '  max ← max(a[0..n − 1]) (bỏ qua nếu n ≤ 1)',

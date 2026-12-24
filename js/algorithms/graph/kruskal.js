@@ -112,6 +112,27 @@
     shortestPath: false, wholeGraph: true, weighted: true, task: 'mst-kruskal',
     requires: { directed: false }, legendTags: ['components', 'mst'],
     description: 'Tìm cây khung nhỏ nhất (rừng khung nếu đồ thị không liên thông) của đồ thị vô hướng có trọng số: sắp mọi cạnh tăng theo trọng số rồi xét lần lượt, nhận cạnh nếu hai đầu thuộc hai tập khác nhau và bỏ cạnh nếu hai đầu đã cùng tập (vì sẽ tạo chu trình). Các tập đỉnh được quản lý bằng union-find, mỗi tập một màu, đại diện là đỉnh nhỏ nhất. Dừng khi đã đủ n − 1 cạnh hoặc hết cạnh; kết quả cho biết các cạnh được chọn và tổng trọng số.',
+    explain: {
+      idea: 'Như làm đường nối các làng với ít tiền nhất: xếp mọi đoạn đường theo giá từ rẻ đến đắt, xét từng đoạn và chỉ làm đoạn nối hai nhóm làng chưa thông nhau; đoạn nối hai làng vốn đã thông thì bỏ vì chỉ tạo đường vòng.',
+      steps: [
+        'Sắp mọi cạnh tăng dần theo trọng số (bằng nhau thì theo số hiệu đỉnh).',
+        'Ban đầu mỗi đỉnh là một nhóm riêng.',
+        'Xét lần lượt từng cạnh: dùng union-find (bảng tra nhanh đỉnh thuộc nhóm nào) tìm nhóm của hai đầu.',
+        'Hai đầu khác nhóm: nhận cạnh và gộp hai nhóm làm một. Cùng nhóm: bỏ cạnh vì sẽ tạo vòng.',
+        'Dừng khi đã nhận đủ n − 1 cạnh hoặc hết cạnh; thiếu cạnh nghĩa là đồ thị không liên thông, kết quả là rừng khung.'
+      ],
+      pros: [
+        'Luôn cho tổng trọng số nhỏ nhất; ý tưởng “chọn cạnh rẻ nhất còn hợp lệ” rất dễ nhớ.',
+        'Tự xử lý đồ thị không liên thông, cho rừng khung mà không cần chọn gốc.',
+        'Dừng sớm khi đủ n − 1 cạnh, không cần xét các cạnh đắt còn lại.'
+      ],
+      cons: [
+        'Chỉ dùng cho đồ thị vô hướng có trọng số.',
+        'Phải sắp xếp toàn bộ cạnh trước, tốn O(E log E); cần thêm bộ nhớ O(V + E).',
+        'Các cạnh được chọn rải rác khắp nơi, cây không lớn dần từ một điểm như Prim.'
+      ],
+      whenToUse: 'Khi cần mạng nối với tổng chi phí nhỏ nhất và đã có sẵn danh sách cạnh, nhất là đồ thị thưa (ít cạnh), ví dụ nối các trạm phát sóng. Chỉ cho đồ thị vô hướng.'
+    },
     pseudocode: [
       "E' ← mọi cạnh sắp tăng theo (w, u, v)",
       'mỗi đỉnh v là một tập riêng: gốc[v] ← v; T ← {}',

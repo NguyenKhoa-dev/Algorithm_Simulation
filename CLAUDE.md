@@ -4,7 +4,7 @@ Web app mô phỏng từng bước hoạt động của các thuật toán, có 
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Dự án có nhiều nhóm thuật toán;
 **đã làm: Sắp xếp, Tìm kiếm, Đồ thị, Tìm đường** (không còn nhóm "Sắp ra mắt").
 
-**Phiên bản hiện tại: 0.13.1** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
+**Phiên bản hiện tại: 0.14.0** — Sắp xếp: Bubble, Quick, Cocktail Shaker, Selection, Insertion, Shell, Merge, Heap, Counting,
 Radix Sort (có step "Đọc"); Tìm kiếm: Linear, Binary, Jump, Interpolation, Exponential, Ternary Search; Đồ thị: BFS, DFS,
 Connected Components, Cycle Detection, Bipartite Check, Topological Sort (Kahn, DFS), Minimum Spanning Tree (Prim, Kruskal);
 Tìm đường (lưới ô vuông): BFS, Dijkstra, A* (Manhattan), Greedy Best-First, DFS; xem tất cả các bước. Đặc tả chi tiết của từng phiên bản nằm ở
@@ -69,7 +69,10 @@ Nhóm chưa làm chỉ khai báo `{ id, name, icon, enabled: false }` trong mả
 
 **Khai báo renderer:** `AlgoSim.registerRenderer(id, { create(canvas) → { draw(state), resize(), destroy() } })`
 
-**Khai báo thuật toán:** `AlgoSim.register({ id, category, name, complexity:{best,avg,worst,space}, description, pseudocode:[1–15 dòng], run: function*(input){}, verify?(input, finalState), requires?, legendTags?, …trường theo infoFields của nhóm })`
+**Khai báo thuật toán:** `AlgoSim.register({ id, category, name, complexity:{best,avg,worst,space}, description, pseudocode:[1–15 dòng], run: function*(input){}, verify?(input, finalState), requires?, legendTags?, explain?, …trường theo infoFields của nhóm })`
+`explain` (tùy chọn, kiểm bởi `AS.checkExplain` trong `core/explain-check.js`) = `{ idea, steps[3–5], pros[1–3], cons[1–3], whenToUse }`,
+văn bản thuần (idea ≤ 280, mỗi step ≤ 140, pros/cons ≤ 120, whenToUse ≤ 220 ký tự), đặt ngay sau `description`; xem đơn hiện ở khối
+"Tìm hiểu thêm" (`#info-more`) trong thẻ thông tin, không có thì ẩn. Mọi thuật toán hiện có đều phải có `explain`.
 (Sắp xếp: `stable`, `inPlace`; Tìm kiếm: `requiresSorted`; Đồ thị: `shortestPath`, `wholeGraph`, `weighted`; Tìm đường: `weighted`, `optimal`, `heuristic`, kèm `priority`). `verify` riêng của thuật toán
 (tùy chọn) được selfTest gọi sau `verify` của nhóm. `requires: { <optionId>: boolean }` (tùy chọn) = điều kiện áp dụng theo
 `inputSchema.options`: `AS.unmetRequirement(algo, options)` trả `null` hoặc câu gợi ý; UI làm mờ thuật toán không hợp (checkbox khóa,
@@ -131,9 +134,10 @@ css/tokens.css    design tokens dark/light (gồm --bar-* cho renderer)
 css/base.css      nền tảng, focus, nút, ô nhập, slider, nhóm nút
 css/layout.css    header, tab nhóm, sidebar + drawer, danh sách thuật toán
 css/views.css     canvas, legend, mã giả, giải thích, bộ đếm, so sánh, trạng thái rỗng
+css/explain.css   khối "Tìm hiểu thêm" trong thẻ thông tin
 css/controls.css  thanh điều khiển, tooltip phím tắt
 css/step-panel.css  panel "Tất cả các bước" (trượt phải, thanh lọc, danh sách cuộn ảo)
-js/core/        namespace.js (VERSION), utils.js, stats.js, registry.js, player.js (Player + Clock), selftest.js
+js/core/        namespace.js (VERSION), utils.js, stats.js, explain-check.js, registry.js, player.js (Player + Clock), selftest.js
 js/categories/  sorting.js, searching.js, graph-gen.js, graph-data.js, graph-ref.js, graph-msg.js, graph-mst.js, graph-cases.js,
                 graph-test.js, graph.js, grid-data.js, grid-gen.js, grid-ref.js, grid-msg.js, grid-state.js, grid-test.js,
                 pathfinding.js, upcoming.js (nhóm "Sắp ra mắt", hiện rỗng)
@@ -154,9 +158,9 @@ docs/design/    đặc tả giao diện từ Designer
 docs/qa/        báo cáo kiểm thử từ QA
 ```
 **Thứ tự nạp** (phải giữ đúng):
-- CSS, sau Tailwind CDN: tokens → base → layout → views → controls → step-panel
+- CSS, sau Tailwind CDN: tokens → base → layout → views → explain → controls → step-panel
   (controls ghi đè `.btn` ở mobile nên phải sau base; step-panel nạp cuối).
-- `<script>`: core (namespace → utils → stats → registry → player → selftest) → categories → renderers
+- `<script>`: core (namespace → utils → stats → explain-check → registry → player → selftest) → categories → renderers
   → algorithms → ui (view-utils → controls → input-extras → sidebar → step-model → virtual-list → step-panel
   → single-view → compare-view) → app.
 
@@ -179,7 +183,7 @@ không bao giờ thêm nhánh `if (category.id === …)` hay logic riêng của 
   mặc định chỉ hiện bước đã chạy (tùy chọn hiện bước tương lai), tự theo bước hiện tại khi phát,
   bấm/Enter để tua (pause + seek qua Clock), `Esc` đóng. Chi tiết: `docs/specs/v0.2.0-xem-tat-ca-buoc.md`.
 - **v0.3.0 — Sắp xếp đợt 1:** Cocktail Shaker (hai chiều, dừng sớm), Selection (chọn min, chỉ swap khi m ≠ i),
-  Insertion (giữ khóa, dịch bằng step `set`), Shell (dãy Knuth, khởi tạo h < ⌊n/3⌋).
+  Insertion (giữ khóa, dịch bằng step `set`), Shell (dãy Knuth, khởi tạo `h = 1; while (h < ⌊n/3⌋) h = 3h + 1` → số Knuth đầu tiên ≥ ⌊n/3⌋).
   Chi tiết: `docs/specs/v0.3.0-sap-xep-dot-1.md`.
 - **v0.4.0 — Sắp xếp đợt 2:** Merge (top-down, chỉ chép nửa trái ra mảng tạm; mảng tạm không hiển thị, ghi ngược bằng
   `set`, bỏ `set` khi ô đích đã đúng giá trị), Heap (max-heap, xây kiểu Floyd, vun đống bằng vòng lặp).
@@ -224,6 +228,10 @@ không bao giờ thêm nhánh `if (category.id === …)` hay logic riêng của 
   ngăn xếp `'lifo'`, đánh dấu khi lấy ra, đẩy lại ô đang trong ngăn xếp → có `skip`). Legend thêm `cell-num-h`, nhãn g thành "g (từ S)";
   ca nhóm thêm P14, P15. Chi tiết: `docs/specs/v0.13.0-greedy-best-first.md`, `docs/specs/v0.13.0-grid-dfs.md`,
   `docs/specs/_quy-uoc-tim-duong.md` §0.1.
+- **v0.14.0 — Tìm hiểu thêm:** mọi thuật toán có trường `explain` (Ý tưởng kèm ví dụ đời thường, Cách chạy, Điểm mạnh / điểm yếu,
+  Khi nào nên dùng); nút "Tìm hiểu thêm" xổ ra trong thẻ thông tin ở xem đơn, mặc định thu gọn, giữ trạng thái khi đổi thuật toán
+  trong phiên; Space vẫn là Phát/Tạm dừng. Chi tiết: `docs/specs/v0.14.0-tim-hieu-them.md`, `docs/specs/v0.14.0-noi-dung-<nhóm>.md`,
+  `docs/design/v0.14.0-tim-hieu-them.md`.
 
 ## Quy ước code
 - Mỗi file **JS và CSS** < 300 dòng; hàm ngắn, tên rõ nghĩa (tiếng Anh), comment tiếng Việt.
@@ -265,7 +273,7 @@ cho thấy thay đổi chạm tới mọi phần (ví dụ sửa `player.js`, `r
 | `js/categories/<nhóm>.js` (kể cả file phụ như `graph-gen.js`, `graph-data.js`, `graph-ref.js`, `graph-mst.js`, `graph-cases.js`, `graph-test.js`, `grid-*.js`, `pathfinding.js`) | Mọi thuật toán của nhóm đó (selfTest), bảng dữ liệu đầu vào, legend, bộ đếm, bộ lọc `stepFilters`. |
 | `js/renderers/<r>.js` (kể cả file phụ như `graph-layout.js`, `graph-style.js`, `graph-weights.js`, `graph-strip.js`, `graph-strip-mst.js`, `grid-style.js`, `grid-cells.js`) | Canvas ở xem đơn và so sánh của nhóm dùng renderer đó; đổi theme; resize. |
 | `js/core/player.js` | Rộng: tua/lùi/phát, timeline, so sánh, panel tất cả các bước. |
-| `js/core/registry.js`, `stats.js`, `utils.js`, `selftest.js` | Rộng: đăng ký nhóm/thuật toán, selfTest mọi thuật toán. |
+| `js/core/registry.js`, `explain-check.js`, `stats.js`, `utils.js`, `selftest.js` | Rộng: đăng ký nhóm/thuật toán, selfTest mọi thuật toán. |
 | `js/core/namespace.js` (version) | Tiêu chí phiên bản: `#app-version`, console.info, README, CHANGELOG. |
 | `js/ui/step-model.js`, `virtual-list.js`, `step-panel.js` | Panel "Tất cả các bước"; lịch sử 10 bước nếu dùng chung dữ liệu. |
 | `js/ui/single-view.js` | Xem đơn: mã giả, giải thích, lịch sử, thẻ thông tin, bộ đếm, nút mở panel. |

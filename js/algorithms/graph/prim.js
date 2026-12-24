@@ -96,6 +96,25 @@
     shortestPath: false, wholeGraph: true, weighted: true, task: 'mst-prim',
     requires: { directed: false }, legendTags: ['finished', 'mst', 'pq'],
     description: 'Dựng cây khung nhỏ nhất của đồ thị vô hướng có trọng số: nuôi một cây từ đỉnh gốc, đưa mọi cạnh từ cây ra ngoài vào hàng đợi ưu tiên và mỗi lần lấy cạnh nhẹ nhất. Cạnh dẫn tới đỉnh mới thì được nhận vào cây, cạnh mà hai đầu đã trong cây thì bị loại vì tạo chu trình. Đồ thị không liên thông thì mở cây mới từ đỉnh nhỏ nhất còn lại và kết quả là rừng khung nhỏ nhất.',
+    explain: {
+      idea: 'Như kéo dây điện cho một làng: bắt đầu từ một nhà, mỗi lần chọn đoạn dây rẻ nhất nối một nhà đã có điện với một nhà chưa có. Lặp lại tới khi mọi nhà đều có điện, ta được cây khung nhỏ nhất (nối hết các đỉnh, không vòng, tổng trọng số nhỏ nhất).',
+      steps: [
+        'Bắt đầu từ đỉnh nhỏ nhất chưa trong cây làm gốc và đưa nó vào cây.',
+        'Đưa mọi cạnh từ đỉnh vừa vào cây tới đỉnh ngoài cây vào hàng đợi ưu tiên (luôn lấy ra cạnh nhẹ nhất trước).',
+        'Lấy cạnh nhẹ nhất ra: nếu đầu kia đã trong cây thì loại (sẽ tạo vòng); nếu chưa thì nhận cạnh, đưa đỉnh đó vào cây.',
+        'Lặp lại bước 2–3 tới khi hàng đợi ưu tiên rỗng.',
+        'Còn đỉnh chưa trong cây (đồ thị không liên thông) thì mở cây mới từ đỉnh nhỏ nhất còn lại; kết quả là rừng khung.'
+      ],
+      pros: [
+        'Luôn cho tổng trọng số nhỏ nhất; cây lớn dần liền một khối nên dễ theo dõi.',
+        'Không cần sắp xếp trước toàn bộ cạnh; chỉ xét các cạnh quanh phần cây đã có.'
+      ],
+      cons: [
+        'Chỉ dùng cho đồ thị vô hướng có trọng số.',
+        'Bản lazy giữ cả cạnh cũ trong hàng đợi nên có lượt lấy ra rồi loại; tốn O(E log E) thời gian, O(E) bộ nhớ.'
+      ],
+      whenToUse: 'Khi cần nối mọi điểm với tổng chi phí nhỏ nhất, như đi dây điện, cáp mạng hay đường ống, nhất là khi muốn mạng lớn dần từ một điểm xuất phát. Chỉ cho đồ thị vô hướng.'
+    },
     pseudocode: [
       'T ← {}; PQ ← rỗng; tổng ← 0',
       'với mỗi x = 0..n−1:',

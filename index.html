@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/views.css">
+  <link rel="stylesheet" href="css/explain.css">
   <link rel="stylesheet" href="css/controls.css">
   <link rel="stylesheet" href="css/step-panel.css">
 </head>
@@ -224,6 +225,19 @@
           <!-- JS nối thêm theo infoFields, mỗi ô: <div><dt>{label}</dt><dd id="info-{key viết thường}">Có|Không</dd></div> -->
         </dl>
         <p id="info-description" class="text-sm muted mt-3"></p>
+        <!-- Tìm hiểu thêm: JS chỉ đổi aria-expanded, hidden và chữ #info-more-label; ẩn nút + vùng khi không có dữ liệu -->
+        <button type="button" id="info-more-toggle" class="more-toggle" aria-expanded="false" aria-controls="info-more">
+          <span id="info-more-label">Tìm hiểu thêm</span><span class="more-chevron" aria-hidden="true"></span>
+        </button>
+        <div id="info-more" class="info-more" hidden>
+          <section><h4>Ý tưởng</h4><p id="info-explain-idea"></p></section>
+          <section><h4>Cách chạy</h4><ol id="info-explain-steps" class="explain-steps"></ol></section>
+          <div class="explain-pc">
+            <section><h4>Điểm mạnh</h4><ul id="info-explain-pros" class="explain-pros"></ul></section>
+            <section><h4>Điểm yếu</h4><ul id="info-explain-cons" class="explain-cons"></ul></section>
+          </div>
+          <section><h4>Khi nào nên dùng</h4><p id="info-explain-when"></p></section>
+        </div>
       </div>
     </section>
 
@@ -405,6 +419,7 @@
 <script src="js/core/namespace.js"></script>
 <script src="js/core/utils.js"></script>
 <script src="js/core/stats.js"></script>
+<script src="js/core/explain-check.js"></script>
 <script src="js/core/registry.js"></script>
 <script src="js/core/player.js"></script>
 <script src="js/core/selftest.js"></script>

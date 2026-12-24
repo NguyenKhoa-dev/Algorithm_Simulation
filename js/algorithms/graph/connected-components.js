@@ -81,6 +81,25 @@
     shortestPath: false, wholeGraph: true, weighted: false, task: 'components',
     requires: { directed: false }, legendTags: ['components', 'tree'],
     description: 'Tìm các thành phần liên thông của đồ thị vô hướng: lần lượt xét các đỉnh 0..n−1, gặp đỉnh chưa thăm thì mở thành phần mới và chạy BFS bằng hàng đợi để gom mọi đỉnh tới được từ nó. Mỗi thành phần mang một nhãn (một màu). Kết quả cho biết đồ thị có bao nhiêu thành phần và mỗi thành phần gồm những đỉnh nào.',
+    explain: {
+      idea: 'Như chia một lớp thành các nhóm bạn chơi với nhau: chọn một bạn chưa có nhóm, gom bạn ấy cùng mọi người quen được qua bạn bè thành một nhóm, rồi chọn tiếp bạn chưa có nhóm. Mỗi nhóm là một thành phần liên thông (các đỉnh đi qua lại được với nhau).',
+      steps: [
+        'Xét lần lượt các đỉnh 0, 1, …, n−1; đỉnh đã có nhãn thì bỏ qua.',
+        'Gặp đỉnh chưa thăm: tăng số thành phần c thêm 1, gán nhãn c cho nó và đưa vào hàng đợi (vào trước ra trước).',
+        'Chạy BFS từ đỉnh đó: mỗi đỉnh kề chưa thăm được gán cùng nhãn c và thêm vào cuối hàng đợi.',
+        'Hàng đợi rỗng là đã gom xong một thành phần; quay lại tìm đỉnh chưa thăm kế tiếp.',
+        'Hết vòng ngoài: c là số thành phần, các đỉnh cùng nhãn thuộc cùng một thành phần.'
+      ],
+      pros: [
+        'Một lần duyệt O(V + E) (V số đỉnh, E số cạnh) là biết số thành phần và mỗi đỉnh thuộc nhóm nào.',
+        'Tìm ra cả đỉnh cô lập (không có cạnh): mỗi đỉnh như vậy là một thành phần riêng.'
+      ],
+      cons: [
+        'Chỉ dùng cho đồ thị vô hướng; đồ thị có hướng cần khái niệm khác (thành phần liên thông mạnh).',
+        'Đồ thị thay đổi (thêm hoặc bớt cạnh) thì phải chạy lại từ đầu.'
+      ],
+      whenToUse: 'Khi cần biết mạng có bị chia cắt không và chia thành mấy phần, ví dụ các khu vực mất kết nối trong lưới điện hay các nhóm bạn tách biệt. Chỉ cho đồ thị vô hướng.'
+    },
     pseudocode: [
       'c ← 0',
       'với mỗi x = 0..n−1:',

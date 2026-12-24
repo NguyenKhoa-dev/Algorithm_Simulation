@@ -96,6 +96,26 @@
     shortestPath: false, wholeGraph: true, weighted: false, task: 'topo-dfs',
     requires: { directed: true }, legendTags: ['finished', 'tree', 'cycle'],
     description: 'Sắp xếp tô-pô bằng DFS: duyệt theo chiều sâu toàn đồ thị có hướng; khi một đỉnh đã xét hết đỉnh kề (quay lui) thì đưa nó vào đầu danh sách L, nên L cuối cùng là thứ tự tô-pô (đảo ngược thứ tự xong). Dùng ngăn xếp lời gọi đệ quy với ba màu trắng/xám/đen; gặp cạnh tới đỉnh xám (đang trong ngăn xếp) nghĩa là có chu trình, không tồn tại thứ tự tô-pô.',
+    explain: {
+      idea: 'Như mặc đồ buổi sáng với các mũi tên “mặc tất → đi giày”. DFS đi theo mũi tên tới tận việc cuối cùng; việc nào xét xong mọi mũi tên đi ra thì được chèn vào đầu danh sách, nên việc phải làm trước luôn đứng trước.',
+      steps: [
+        'Lấy lần lượt từng đỉnh chưa thăm (0..n−1) làm gốc và chạy DFS từ nó.',
+        'Vào đỉnh u: đẩy u lên ngăn xếp (chồng các đỉnh đang xét dở, u thành “xám”) rồi xét đỉnh kề theo số tăng dần.',
+        'Đỉnh kề chưa thăm: đi sâu vào nó. Đỉnh kề đã “đen” (đã xong, đã vào L): bỏ qua.',
+        'Đỉnh kề đang “xám”: có chu trình, không tồn tại thứ tự tô-pô → báo chu trình và dừng.',
+        'u xét hết đỉnh kề: lấy khỏi ngăn xếp (thành “đen”) và chèn vào đầu L. Xong hết thì L là thứ tự tô-pô.'
+      ],
+      pros: [
+        'Khi có chu trình, chỉ ra một chu trình cụ thể chứ không chỉ báo “có vòng”.',
+        'Tốn O(V + E) (V số đỉnh, E số cạnh); vừa sắp xếp vừa kiểm tra chu trình trong một lần duyệt.'
+      ],
+      cons: [
+        'Chỉ dùng cho đồ thị có hướng.',
+        'Khó hình dung hơn Kahn vì L được dựng ngược, từ việc làm sau cùng lên đầu.',
+        'Bản đệ quy có thể sâu tới V tầng lời gọi.'
+      ],
+      whenToUse: 'Khi cần thứ tự tô-pô và muốn biết rõ chu trình nào gây lỗi nếu có, ví dụ tìm vòng phụ thuộc giữa các môn học hay các gói phần mềm. Chỉ cho đồ thị có hướng.'
+    },
     pseudocode: [
       'hàm DFS(u):',
       '  đẩy u lên S (u thành xám)',

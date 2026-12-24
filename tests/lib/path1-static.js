@@ -47,8 +47,8 @@ function run() {
   const st = Hist.git(['status', '--porcelain']), df = Hist.git(['diff', '--name-only', Hist.COMMITS['0.11.0']]);
   if (st === null || df === null) { res.push({ id: 'PATH-T14-frozen', ok: true, warn: true, evidence: 'SKIP: không có git' }); } else {
     const all = st.split('\n').map(function (l) { return l.slice(3).replace(/"/g, ''); }).concat(df.split('\n')).filter(Boolean);
-    const touched = all.filter(function (f) { return (/^js\/(core|ui)\//.test(f) || f === 'js/app.js') && f !== 'js/core/namespace.js' && f !== 'js/ui/step-panel.js' && f !== 'js/ui/sidebar.js'; }); // bản vá 0.13.1 chỉ đổi đúng hai file ui này
-    const others = all.filter(function (f) { return /^js\/(categories|renderers|algorithms)\//.test(f) && !/grid-|pathfinding|upcoming/.test(f); });
+    const touched = all.filter(function (f) { return (/^js\/(core|ui)\//.test(f) || f === 'js/app.js') && f !== 'js/core/namespace.js' && f !== 'js/ui/step-panel.js' && f !== 'js/ui/sidebar.js' && Hist.V0140_FILES.indexOf(f) < 0; }); // bản vá 0.13.1 chỉ đổi đúng hai file ui này
+    const others = all.filter(function (f) { return /^js\/(categories|renderers|algorithms)\//.test(f) && !/grid-|pathfinding|upcoming/.test(f) && Hist.explainOnly(f) !== true; });
     add('PATH-T14-frozen', touched.length === 0 && others.length === 0, 'so với 0.11.0: js/core (trừ namespace.js), js/ui, js/app.js, mọi file nhóm cũ không đổi. Đổi ngoài dự kiến: ' + (touched.concat(others).join(', ') || 'không'));
   }
   const gen2 = [];
@@ -64,7 +64,7 @@ function run() {
   const tags = (html.match(/<script\b/g) || []).length;
   add('PATH-scripts', seq.every(function (f, i) { return i === 0 || at(seq[i - 1]) + 1 === at(f); }) && at('js/renderers/graph-nodes.js') + 1 === at('js/renderers/grid-style.js') && at('js/renderers/grid-style.js') + 1 === at('js/renderers/grid-cells.js') &&
     at('js/algorithms/graph/kruskal.js') + 1 === at('js/algorithms/pathfinding/grid-bfs.js') && at('js/algorithms/pathfinding/grid-bfs.js') + 1 === at('js/algorithms/pathfinding/dijkstra.js') && at('js/algorithms/pathfinding/dijkstra.js') + 1 === at('js/algorithms/pathfinding/astar.js') &&
-    at('js/algorithms/pathfinding/astar.js') + 1 === at('js/algorithms/pathfinding/greedy-best-first.js') && at('js/algorithms/pathfinding/greedy-best-first.js') + 1 === at('js/algorithms/pathfinding/grid-dfs.js') && at('js/algorithms/pathfinding/grid-dfs.js') + 1 === at('js/ui/view-utils.js') && once && css === 'css/tokens.css,css/base.css,css/layout.css,css/views.css,css/controls.css,css/step-panel.css' && tags === order.length + 3,
+    at('js/algorithms/pathfinding/astar.js') + 1 === at('js/algorithms/pathfinding/greedy-best-first.js') && at('js/algorithms/pathfinding/greedy-best-first.js') + 1 === at('js/algorithms/pathfinding/grid-dfs.js') && at('js/algorithms/pathfinding/grid-dfs.js') + 1 === at('js/ui/view-utils.js') && once && css === 'css/tokens.css,css/base.css,css/layout.css,css/views.css,css/explain.css,css/controls.css,css/step-panel.css' && tags === order.length + 3,
   'thứ tự <script> đúng spec §10 (graph → grid-data/gen/ref/msg/state/test → pathfinding → upcoming; graph-nodes → grid-style → grid-cells; kruskal → grid-bfs → dijkstra → astar → greedy → dfs → ui); mỗi file một thẻ (' + order.length + ' thẻ nội bộ); thứ tự CSS không đổi');
   // Token dark + light, swatch legend, chấm panel
   const tcss = H.read('css/tokens.css'), li = tcss.indexOf('html.light {'), miss = [];

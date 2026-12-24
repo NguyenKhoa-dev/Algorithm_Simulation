@@ -8,7 +8,7 @@
   const renderers = {};
 
   // Khóa dành riêng của thuật toán, không được dùng làm key infoFields
-  const RESERVED = ['id', 'category', 'name', 'complexity', 'description', 'pseudocode', 'run', 'verify', 'requires', 'legendTags'];
+  const RESERVED = ['id', 'category', 'name', 'complexity', 'description', 'explain', 'pseudocode', 'run', 'verify', 'requires', 'legendTags'];
 const TAG_RE = /^[a-z][a-z0-9-]*$/;
 
   function fail(msg) { throw new Error('[AlgoSim] ' + msg); }
@@ -203,6 +203,7 @@ const TAG_RE = /^[a-z][a-z0-9-]*$/;
     }
     checkRequires(algo);
     checkAlgoTags(algo);
+    AS.checkExplain(algo);
     algorithms.push(Object.freeze(algo));
     return algo;
   }

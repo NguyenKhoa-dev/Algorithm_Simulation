@@ -56,6 +56,27 @@
     shortestPath: false, wholeGraph: false, weighted: false,
     legendTags: ['finished', 'reach', 'tree'],
     description: 'Duyệt theo chiều sâu: từ đỉnh đang xét, đi ngay sang đỉnh kề chưa thăm đầu tiên và tiếp tục đi sâu; khi hết đường thì quay lui. Dùng ngăn xếp (chính là ngăn xếp lời gọi đệ quy), nên ngăn xếp luôn là đường đi từ đỉnh bắt đầu tới đỉnh hiện tại. Cây DFS không bảo đảm đường đi ít cạnh nhất.',
+    explain: {
+      idea: 'Như đi mê cung bằng cách luôn rẽ vào lối chưa đi đầu tiên: cứ đi sâu mãi, tới ngõ cụt thì lùi lại ngã rẽ gần nhất để thử lối khác. DFS nhớ đường đã đi bằng ngăn xếp (chồng đĩa: đĩa đặt sau lấy ra trước).',
+      steps: [
+        'Gọi DFS(s): đẩy s lên ngăn xếp và đánh dấu s đã thăm.',
+        'Xét đỉnh kề của đỉnh trên cùng theo số tăng dần; gặp đỉnh chưa thăm thì gọi DFS cho nó ngay (đi sâu thêm một bước).',
+        'Đỉnh kề đã thăm thì bỏ qua, xét đỉnh kề kế tiếp.',
+        'Đỉnh trên cùng đã xét hết đỉnh kề: lấy nó khỏi ngăn xếp (quay lui) và tiếp tục với đỉnh bên dưới.',
+        'Ngăn xếp rỗng là xong: mọi đỉnh tới được từ s đã được thăm.'
+      ],
+      pros: [
+        'Nhanh như BFS: O(V + E) (V số đỉnh, E số cạnh).',
+        'Ngăn xếp luôn là đường đi từ s tới đỉnh đang xét, rất dễ theo dõi.',
+        'Là nền cho nhiều bài khác: tìm chu trình, sắp xếp tô-pô.'
+      ],
+      cons: [
+        'Đường đi tìm được thường không phải đường ít cạnh nhất.',
+        'Đồ thị dạng chuỗi dài làm ngăn xếp (lời gọi đệ quy) sâu tới V tầng.',
+        'Chỉ thăm phần tới được từ s và bỏ qua trọng số.'
+      ],
+      whenToUse: 'Khi cần duyệt hết các đỉnh tới được, kiểm tra hai đỉnh có nối với nhau không, hoặc làm bước nền cho tìm chu trình và sắp xếp tô-pô. Dùng cho cả đồ thị vô hướng và có hướng.'
+    },
     pseudocode: [
       'hàm DFS(u):',
       '  đẩy u lên S',

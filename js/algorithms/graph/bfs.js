@@ -52,6 +52,26 @@
     shortestPath: true, wholeGraph: false, weighted: false,
     legendTags: ['finished', 'reach', 'tree'],
     description: 'Duyệt đồ thị theo từng lớp bằng hàng đợi (vào trước ra trước): thăm mọi đỉnh kề của s, rồi các đỉnh cách s hai cạnh, cứ thế lan rộng dần. Mỗi đỉnh được đánh dấu ngay khi đưa vào hàng đợi nên chỉ vào hàng đợi một lần. Cây cha thu được cho đường đi ít cạnh nhất từ s tới mọi đỉnh tới được.',
+    explain: {
+      idea: 'Giống tin đồn lan trong lớp: bạn s kể cho những người ngồi cạnh, những người này lại kể tiếp cho người cạnh họ. Ai cách s một bước biết trước, ai cách hai bước biết sau, nên BFS thăm đỉnh theo từng “vòng” khoảng cách.',
+      steps: [
+        'Đánh dấu s đã thăm và đưa s vào hàng đợi (danh sách xếp hàng: ai vào trước được lấy ra trước).',
+        'Lấy đỉnh u ở đầu hàng đợi ra, xét lần lượt các đỉnh kề của u theo số tăng dần.',
+        'Gặp đỉnh kề chưa thăm: đánh dấu ngay, ghi cha của nó là u, rồi thêm vào cuối hàng đợi.',
+        'Đỉnh kề đã thăm thì bỏ qua. Lặp lại tới khi hàng đợi rỗng.',
+        'Lần theo “cha” ngược từ một đỉnh về s là được đường đi ít cạnh nhất.'
+      ],
+      pros: [
+        'Cho đường đi qua ít cạnh nhất từ s tới mọi đỉnh tới được.',
+        'Nhanh: O(V + E) (V số đỉnh, E số cạnh), vì mỗi đỉnh vào hàng đợi đúng một lần.'
+      ],
+      cons: [
+        'Bỏ qua trọng số: đường ít cạnh nhất chưa chắc có tổng trọng số nhỏ nhất.',
+        'Chỉ thăm phần đồ thị đi tới được từ s; đỉnh ở thành phần khác không được thăm.',
+        'Hàng đợi có thể phình to khi một vòng có rất nhiều đỉnh.'
+      ],
+      whenToUse: 'Khi cần đường đi ít bước nhất trên đồ thị không trọng số (hoặc mọi cạnh như nhau), ví dụ số lần chuyển tiếp ít nhất giữa hai người trên mạng xã hội. Dùng được cho cả đồ thị vô hướng lẫn có hướng.'
+    },
     pseudocode: [
       'đánh dấu s đã thăm; cha[s] ← −1',
       'Q ← [s]',

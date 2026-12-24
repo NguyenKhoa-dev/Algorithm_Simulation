@@ -55,6 +55,26 @@
     complexity: { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)', space: 'O(n)' },
     stable: true, inPlace: false,
     description: 'Chia đôi mảng, sắp xếp đệ quy từng nửa rồi trộn hai nửa đã có thứ tự thành một bằng cách liên tục lấy phần tử nhỏ hơn ở đầu hai nửa. Bản này chép nửa trái ra mảng tạm (không hiển thị) rồi ghi ngược từng giá trị vào mảng chính; phần còn lại của nửa phải đã nằm đúng chỗ nên không cần ghi. Luôn O(n log n) và ổn định, đổi lại cần thêm bộ nhớ O(n).',
+    explain: {
+      idea: 'Giống gộp hai chồng bài kiểm tra đã xếp sẵn theo điểm: so tờ trên cùng của hai chồng, lấy tờ điểm thấp hơn đặt ra trước, lặp lại tới hết. Muốn có chồng đã xếp thì cứ chia đôi tới khi mỗi chồng chỉ còn một tờ, rồi gộp dần lên.',
+      steps: [
+        'Chia đoạn làm đôi tại điểm giữa, cho tới khi mỗi đoạn chỉ còn 1 phần tử.',
+        'Sắp xếp xong nửa trái và nửa phải (bằng chính cách này), rồi mới trộn.',
+        'Chép nửa trái ra mảng tạm L; nửa phải vẫn nằm yên trong mảng chính.',
+        'So đầu L với đầu nửa phải, lấy số nhỏ hơn ghi vào ô tiếp theo; bằng nhau thì lấy bên trái.',
+        'Nửa phải hết thì chép nốt phần còn lại của L; nửa trái hết thì phần phải đã đúng chỗ.'
+      ],
+      pros: [
+        'Luôn O(n log n) dù dữ liệu thế nào, không có trường hợp xấu bất ngờ.',
+        'Ổn định (hai giá trị bằng nhau giữ nguyên thứ tự ban đầu) nhờ ưu tiên lấy bên trái.',
+        'Hợp với dữ liệu quá lớn phải đọc theo từng phần, như sắp xếp tệp trên đĩa.'
+      ],
+      cons: [
+        'Cần thêm bộ nhớ O(n) cho mảng tạm, không sắp xếp tại chỗ.',
+        'Với mảng nhỏ hoặc đã có thứ tự vẫn chia và trộn đầy đủ, chậm hơn Insertion Sort.'
+      ],
+      whenToUse: 'Dùng khi cần thời gian chắc chắn O(n log n) và phải giữ thứ tự các phần tử bằng nhau, ví dụ sắp danh sách sinh viên theo điểm mà vẫn giữ thứ tự theo tên đã có.'
+    },
     pseudocode: [
       'mergeSort(a, lo, hi):',
       '  nếu lo ≥ hi: trả về',

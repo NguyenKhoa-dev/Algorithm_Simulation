@@ -77,6 +77,26 @@
     shortestPath: false, wholeGraph: true, weighted: false, task: 'topo-kahn',
     requires: { directed: true }, legendTags: ['finished', 'stuck'],
     description: 'Sắp xếp tô-pô bằng hàng đợi (vào trước ra trước) các đỉnh có bậc vào 0: lấy một đỉnh ra, ghi vào kết quả L rồi giảm bậc vào của các đỉnh nó trỏ tới; đỉnh nào về bậc vào 0 thì vào hàng đợi. Nếu hết hàng đợi mà L chưa đủ n đỉnh thì đồ thị có chu trình và các đỉnh còn lại bị kẹt. Chỉ dùng cho đồ thị có hướng.',
+    explain: {
+      idea: 'Như xếp lịch học các môn có môn tiên quyết: trước hết học những môn không cần môn nào khác; học xong môn nào thì gạch nó khỏi điều kiện của các môn sau, môn nào hết điều kiện thì được xếp học tiếp. Số điều kiện còn lại của một môn gọi là bậc vào.',
+      steps: [
+        'Đếm bậc vào của mọi đỉnh (số cạnh trỏ tới nó).',
+        'Đưa mọi đỉnh có bậc vào 0 vào hàng đợi (vào trước ra trước), theo số tăng dần.',
+        'Lấy đỉnh u ở đầu hàng đợi, ghi vào cuối kết quả L.',
+        'Với mỗi cạnh u → v: giảm bậc vào của v đi 1; nếu về 0 thì thêm v vào cuối hàng đợi.',
+        'Hàng đợi rỗng: L đủ n đỉnh là thứ tự tô-pô; thiếu thì đồ thị có chu trình, các đỉnh còn lại bị kẹt.'
+      ],
+      pros: [
+        'Dễ hiểu, không cần đệ quy; chỉ tốn O(V + E) (V số đỉnh, E số cạnh).',
+        'Phát hiện chu trình tự nhiên: các đỉnh bị kẹt khoanh vùng nơi có vòng lặp.'
+      ],
+      cons: [
+        'Chỉ dùng cho đồ thị có hướng.',
+        'Có chu trình thì chỉ biết các đỉnh bị kẹt, không chỉ ra một chu trình cụ thể.',
+        'Một đồ thị thường có nhiều thứ tự tô-pô; thuật toán chỉ đưa ra một.'
+      ],
+      whenToUse: 'Khi cần xếp thứ tự công việc có ràng buộc “A phải trước B”, như lịch môn học, thứ tự cài gói phần mềm hay biên dịch tệp. Chỉ cho đồ thị có hướng.'
+    },
     pseudocode: [
       'indeg[v] ← số cạnh đi vào v, với mọi v; L ← []',
       'với mỗi x = 0..n−1:',

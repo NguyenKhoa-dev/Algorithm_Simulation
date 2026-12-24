@@ -31,6 +31,26 @@
     complexity: { best: 'O(1)', avg: 'O(n)', worst: 'O(n)', space: 'O(1)' },
     requiresSorted: false,
     description: 'Duyệt lần lượt từng phần tử từ đầu mảng và so sánh với x cho tới khi gặp phần tử bằng x hoặc đi hết mảng. Không cần mảng đã sắp xếp: ở đây mảng tình cờ đã sắp nhưng thuật toán không tận dụng điều đó. Nếu x xuất hiện nhiều lần, trả về vị trí đầu tiên.',
+    explain: {
+      idea: 'Giống tìm một người quen trong hàng xếp: nhìn từng người từ đầu hàng cho tới khi thấy đúng người. Không cần đoán, không cần dữ liệu có thứ tự, chỉ cần kiên nhẫn đi từng bước.',
+      steps: [
+        'Bắt đầu ở ô đầu tiên, i = 0.',
+        'So sánh a[i] với x.',
+        'Nếu bằng nhau: dừng ngay và trả về i, đây là lần xuất hiện đầu tiên của x.',
+        'Nếu khác: sang ô kế tiếp, kể cả khi a[i] đã lớn hơn x (bản này không tận dụng thứ tự của mảng).',
+        'Đi hết mảng mà không thấy: trả về −1 (nghĩa là “không có”).'
+      ],
+      pros: [
+        'Đơn giản nhất, dễ cài đặt và khó viết sai.',
+        'Chạy trên mọi mảng, kể cả mảng chưa sắp xếp.',
+        'Không tốn thêm bộ nhớ (O(1)).'
+      ],
+      cons: [
+        'Chậm khi mảng lớn: trung bình phải xét khoảng nửa mảng, xấu nhất xét hết n ô (O(n)).',
+        'Không tận dụng việc mảng đã sắp xếp, nên x không có thì vẫn phải đi tới cuối.'
+      ],
+      whenToUse: 'Mảng nhỏ (vài chục phần tử), mảng chưa sắp xếp, hoặc chỉ cần tìm một vài lần nên không đáng công sắp xếp trước.'
+    },
     pseudocode: [
       'với i từ 0 đến n − 1:',
       '  nếu a[i] = x:',

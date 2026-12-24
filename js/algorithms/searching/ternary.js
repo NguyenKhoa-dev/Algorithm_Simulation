@@ -73,6 +73,25 @@
     complexity: { best: 'O(1)', avg: 'O(log n)', worst: 'O(log n)', space: 'O(1)' },
     requiresSorted: true,
     description: 'Chỉ dùng được trên mảng đã sắp xếp. Hai điểm mid1, mid2 chia vùng đang xét thành ba đoạn: so x với a[mid1] trước, rồi nếu cần với a[mid2], để giữ lại đúng một đoạn. Mỗi vòng loại khoảng 2/3 vùng nhưng tốn tới 2 lần so sánh, nên số lần so sánh xấu nhất (khoảng 2·log₃ n ≈ 1,26·log₂ n, tức 10 lần với 200 phần tử) nhiều hơn Binary Search (8 lần).',
+    explain: {
+      idea: 'Giống chia một xấp bài đã xếp theo số thành ba chồng, nhìn lá ở hai chỗ chia để biết lá cần tìm nằm ở chồng nào, rồi chỉ giữ chồng đó. Cắt làm ba nghe nhanh hơn cắt đôi, nhưng mỗi vòng có thể tốn hai lần so.',
+      steps: [
+        'Tính d = ⌊(hi − lo) / 3⌋, đặt mid1 = lo + d và mid2 = hi − d để chia vùng thành ba đoạn.',
+        'So x với a[mid1] trước: bằng thì tìm thấy; a[mid1] > x thì chỉ giữ đoạn đầu (hi = mid1 − 1).',
+        'Nếu a[mid1] < x mới so tiếp với a[mid2] (khi mid1 = mid2 thì bỏ qua vì ô đó vừa so xong).',
+        'a[mid2] = x thì tìm thấy; a[mid2] < x giữ đoạn cuối; a[mid2] > x giữ đoạn giữa.',
+        'Lặp tới khi vùng rỗng (lo > hi) thì trả về −1.'
+      ],
+      pros: [
+        'Mỗi vòng loại được khoảng 2/3 vùng, nên số vòng lặp ít hơn Binary Search.',
+        'Không tốn thêm bộ nhớ (O(1)); ý tưởng chia ba còn dùng để tìm đỉnh của dãy tăng rồi giảm.'
+      ],
+      cons: [
+        'Tổng số lần so sánh xấu nhất lại nhiều hơn Binary Search (10 so với 8 lần với 200 phần tử).',
+        'Cần mảng đã sắp xếp; mã phức tạp hơn Binary Search mà không nhanh hơn.'
+      ],
+      whenToUse: 'Trên mảng đã sắp xếp nên dùng Binary Search; Ternary chủ yếu để học và so sánh. Chia ba thật sự hữu ích khi tìm điểm cao nhất của một dãy tăng rồi giảm.'
+    },
     pseudocode: [
       'lo ← 0; hi ← n − 1',
       'trong khi lo ≤ hi:',

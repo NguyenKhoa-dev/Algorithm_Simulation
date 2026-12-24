@@ -50,6 +50,7 @@ const P2F = require('./lib/path2-frozen');
 const P2R = require('./lib/path2-render');
 const P2X = require('./lib/path2-static');
 const P2U = require('./lib/path2-mutation');
+const EX = require('./lib/explain-tests');
 const V = require('./lib/version');
 
 // Lọc nhóm: node tests/run-selftest.js --only=batch1,static (mặc định chạy tất cả)
@@ -158,6 +159,7 @@ guard('path2', function () {
 }, 'path2');
 guard('static-path2', function () { P2X.run().forEach(function (r) { results.push(r); }); }, 'path2');
 guard('path2-mutation', function () { P2U.run(T); }, 'path2-mutation');
+guard('explain', function () { EX.run(T); }, 'explain');
 guard('mutation', function () { S3M.run(T); }, 'mutation');
 guard('static', function () { Static.run().forEach(function (r) { results.push(r); }); });
 guard('static-batch1', function () { B1S.run().forEach(function (r) { results.push(r); }); });

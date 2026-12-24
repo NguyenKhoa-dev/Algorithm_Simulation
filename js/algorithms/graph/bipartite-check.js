@@ -76,6 +76,25 @@
     shortestPath: false, wholeGraph: true, weighted: false, task: 'bipartite',
     requires: { directed: false }, legendTags: ['sides', 'tree', 'cycle'],
     description: 'Kiểm tra có chia được các đỉnh thành hai phía A, B sao cho mọi cạnh nối hai phía khác nhau hay không. Duyệt theo chiều rộng bằng hàng đợi từ từng đỉnh chưa thăm: gốc ở phía A, mỗi đỉnh mới ở phía đối diện với cha. Gặp cạnh nối hai đỉnh cùng phía thì đồ thị có chu trình lẻ, không hai phía. Chỉ dùng cho đồ thị vô hướng.',
+    explain: {
+      idea: 'Như chia lớp thành hai đội sao cho hai bạn hay cãi nhau (nối bằng một cạnh) luôn ở hai đội khác nhau. Xếp bạn đầu tiên vào đội A, người cãi với bạn ấy vào đội B, cứ thế đổi đội qua từng tầng; nếu hai người cùng đội lại cãi nhau thì không chia được.',
+      steps: [
+        'Xét lần lượt các đỉnh 0..n−1; gặp đỉnh chưa thăm thì xếp nó vào phía A và đưa vào hàng đợi (vào trước ra trước).',
+        'Lấy đỉnh u ở đầu hàng đợi, xét các đỉnh kề theo số tăng dần.',
+        'Đỉnh kề chưa thăm: xếp vào phía đối diện với u, rồi thêm vào cuối hàng đợi.',
+        'Đỉnh kề đã thăm ở phía khác u: hợp lệ, bỏ qua. Cùng phía với u: có chu trình lẻ (vòng có số đỉnh lẻ) → dừng.',
+        'Không gặp xung đột nào: đồ thị hai phía, kết quả là hai nhóm A và B.'
+      ],
+      pros: [
+        'Một lần duyệt O(V + E) (V số đỉnh, E số cạnh) vừa kết luận vừa đưa ra cách chia A, B cụ thể.',
+        'Khi thất bại, chỉ ra luôn chu trình lẻ làm bằng chứng.'
+      ],
+      cons: [
+        'Chỉ dùng cho đồ thị vô hướng.',
+        'Chỉ trả lời chia hai được hay không; bài chia ba nhóm trở lên khó hơn nhiều và không giải được bằng cách này.'
+      ],
+      whenToUse: 'Khi cần chia đối tượng thành hai nhóm không xung đột, ví dụ xếp các môn vào hai ca thi sao cho hai môn có chung sinh viên không cùng ca. Chỉ cho đồ thị vô hướng.'
+    },
     pseudocode: [
       'với mỗi x = 0..n−1:',
       '  nếu x chưa thăm:',

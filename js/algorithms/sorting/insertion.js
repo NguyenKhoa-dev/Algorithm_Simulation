@@ -37,6 +37,26 @@
     complexity: { best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)' },
     stable: true, inPlace: true,
     description: 'Duyệt từ trái sang phải, lấy từng phần tử làm khóa rồi dịch các phần tử lớn hơn khóa trong đoạn bên trái sang phải một ô để chèn khóa vào đúng chỗ, giống cách xếp bài trên tay. Rất nhanh với dữ liệu đã hoặc gần sắp xếp (O(n) khi đã sắp xếp). Bản này dịch phần tử bằng phép ghi nên không có phép hoán đổi nào.',
+    explain: {
+      idea: 'Giống cách bạn xếp bài khi bốc từng lá: tay trái giữ các lá đã xếp, mỗi lá mới bốc lên được so với các lá trên tay từ phải sang trái rồi chèn vào đúng khe. Các lá lớn hơn chỉ cần nhích sang phải nhường chỗ.',
+      steps: [
+        'Lấy phần tử tiếp theo làm khóa (giá trị đang cần chèn) và cất tạm ra ngoài.',
+        'So khóa với các phần tử bên trái, đi dần từ phải sang trái.',
+        'Phần tử nào lớn hơn khóa thì dịch sang phải một ô để chừa chỗ trống.',
+        'Gặp phần tử nhỏ hơn hoặc bằng khóa (hoặc tới đầu mảng) thì đặt khóa vào ô trống.',
+        'Đoạn bên trái luôn có thứ tự và dài thêm một ô sau mỗi lượt.'
+      ],
+      pros: [
+        'Rất nhanh với mảng đã hoặc gần có thứ tự: tốt nhất chỉ O(n).',
+        'Ổn định (giữ thứ tự các giá trị bằng nhau), tại chỗ, xử lý được dữ liệu đến dần từng phần tử.',
+        'Với mảng nhỏ thường nhanh hơn cả các thuật toán O(n log n).'
+      ],
+      cons: [
+        'Trung bình và xấu nhất O(n²); mảng đảo ngược phải dịch rất nhiều lần.',
+        'Mỗi phần tử chỉ dịch được một ô mỗi bước nên số xa chỗ phải đi rất lâu.'
+      ],
+      whenToUse: 'Dùng cho mảng nhỏ (vài chục phần tử) hoặc dữ liệu gần như đã sắp xếp, ví dụ thêm vài phần tử mới vào danh sách đã có thứ tự. Nhiều thuật toán lai (ghép nhiều cách) dùng nó cho đoạn nhỏ.'
+    },
     pseudocode: [
       'với i từ 1 đến n − 1:',
       '  khóa ← a[i]; j ← i − 1',

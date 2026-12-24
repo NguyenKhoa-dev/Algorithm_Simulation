@@ -41,6 +41,26 @@
     complexity: { best: 'O(1)', avg: 'O(log n)', worst: 'O(log n)', space: 'O(1)' },
     requiresSorted: true,
     description: 'Chỉ dùng được trên mảng đã sắp xếp. Mỗi lần so sánh x với phần tử ở giữa vùng đang xét: bằng thì tìm thấy, nhỏ hơn x thì bỏ nửa trái, lớn hơn x thì bỏ nửa phải. Vì mỗi bước loại khoảng một nửa vùng nên chỉ cần tối đa ⌊log₂ n⌋ + 1 lần so sánh (khoảng 8 lần với 200 phần tử).',
+    explain: {
+      idea: 'Giống trò đoán số từ 1 đến 100 khi được nhắc “lớn hơn” hay “nhỏ hơn”: luôn đoán số ở giữa để mỗi lần đoán loại được một nửa khả năng. Cách này chỉ đúng vì các số có thứ tự, nên mảng phải sắp xếp sẵn.',
+      steps: [
+        'Đặt vùng tìm kiếm là cả mảng: lo = 0, hi = n − 1.',
+        'Lấy ô giữa mid = ⌊(lo + hi) / 2⌋ (làm tròn xuống, nên lệch về bên trái khi vùng có số ô chẵn).',
+        'Nếu a[mid] = x: tìm thấy, dừng ngay.',
+        'Nếu a[mid] < x: x chỉ có thể ở bên phải, đặt lo = mid + 1. Ngược lại đặt hi = mid − 1.',
+        'Lặp lại tới khi lo > hi (vùng rỗng) thì kết luận không có x, trả về −1.'
+      ],
+      pros: [
+        'Rất nhanh: 200 phần tử tối đa 8 lần so sánh, 1 triệu phần tử khoảng 20 lần (O(log n)).',
+        'Không tốn thêm bộ nhớ vì chỉ cần hai biến lo, hi (bản lặp, O(1)).'
+      ],
+      cons: [
+        'Bắt buộc mảng đã sắp xếp; nếu chưa thì phải sắp trước, tốn thêm thời gian.',
+        'Khi x xuất hiện nhiều lần, trả về một vị trí bất kỳ trong số đó, không chắc là vị trí đầu tiên.',
+        'Cần nhảy thẳng tới ô bất kỳ theo chỉ số, nên không hợp với danh sách liên kết.'
+      ],
+      whenToUse: 'Dữ liệu đã sắp xếp và cần tìm nhiều lần, như tra mã sản phẩm trong danh mục hay tìm từ trong từ điển. Đây là lựa chọn mặc định cho mảng đã sắp.'
+    },
     pseudocode: [
       'lo ← 0; hi ← n − 1',
       'trong khi lo ≤ hi:',

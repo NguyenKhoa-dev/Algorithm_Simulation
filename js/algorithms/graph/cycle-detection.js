@@ -93,6 +93,26 @@
     shortestPath: false, wholeGraph: true, weighted: false, task: 'cycle',
     legendTags: ['finished', 'tree', 'cycle'],
     description: 'Dùng DFS trên toàn đồ thị (thử lần lượt mọi đỉnh chưa thăm làm gốc) để kiểm tra đồ thị có chu trình không. Ngăn xếp lời gọi luôn là đường đi từ gốc tới đỉnh đang xét; gặp cạnh tới một đỉnh còn trong ngăn xếp là khép được chu trình (vô hướng: trừ cạnh vừa đi xuống từ cha). Kết quả: "Có chu trình" kèm một chu trình cụ thể, hoặc "Không có chu trình".',
+    explain: {
+      idea: 'Như đi dạo trong khu phố và nhớ con đường mình đang đi: nếu một ngã rẽ dẫn về đúng một nơi vẫn nằm trên con đường đó thì bạn vừa đi một vòng. DFS giữ con đường hiện tại trong ngăn xếp (các đỉnh đang đi dở) nên nhận ra ngay lúc khép vòng.',
+      steps: [
+        'Lấy lần lượt từng đỉnh chưa thăm (0..n−1) làm gốc và chạy DFS từ nó.',
+        'Vào một đỉnh: đẩy lên ngăn xếp, đánh dấu đã thăm, rồi xét các đỉnh kề theo số tăng dần.',
+        'Đỉnh kề chưa thăm: đi sâu vào nó. Đỉnh kề đã xong (đã rời ngăn xếp): bỏ qua.',
+        'Đồ thị vô hướng: cạnh quay về đúng cha vừa đi xuống không tính là chu trình, bỏ qua.',
+        'Đỉnh kề còn trong ngăn xếp: khép được chu trình → báo và dừng. Duyệt hết mà không gặp thì kết luận không có chu trình.'
+      ],
+      pros: [
+        'Dùng được cho cả đồ thị vô hướng và có hướng (công tắc “Có hướng”).',
+        'Dừng ngay ở chu trình đầu tiên và chỉ ra chu trình cụ thể, không chỉ trả lời có/không.',
+        'Nhanh: tối đa O(V + E) (V số đỉnh, E số cạnh).'
+      ],
+      cons: [
+        'Chỉ báo một chu trình (cái gặp đầu tiên), không liệt kê mọi chu trình.',
+        'Chu trình tìm được chưa chắc là chu trình ngắn nhất.'
+      ],
+      whenToUse: 'Khi cần kiểm tra có “vòng lặp” không, ví dụ các môn tiên quyết vòng vô lý (A cần B, B lại cần A), hoặc mạng dây điện có mạch vòng. Nên chạy trước khi sắp xếp tô-pô.'
+    },
     pseudocode: [
       'hàm DFS(u):',
       '  đẩy u lên S',

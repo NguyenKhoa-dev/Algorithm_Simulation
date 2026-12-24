@@ -52,6 +52,26 @@
     complexity: { best: 'O(n + k)', avg: 'O(n + k)', worst: 'O(n + k)', space: 'O(n + k)' },
     stable: true, inPlace: false,
     description: 'Không so sánh phần tử nào: đếm số lần xuất hiện của mỗi giá trị vào mảng đếm C, cộng dồn để biết vị trí cuối của từng giá trị, rồi duyệt mảng từ phải sang trái đặt mỗi phần tử vào đúng chỗ trong mảng tạm B và chép B về mảng chính. Mảng C và B không hiển thị; bạn sẽ thấy các lượt đọc rồi các lượt ghi. Chạy O(n + k) với k là giá trị lớn nhất, ổn định, đổi lại cần thêm bộ nhớ O(n + k).',
+    explain: {
+      idea: 'Giống kiểm phiếu bầu: thay vì so ai hơn ai, bạn đếm mỗi ứng viên được bao nhiêu phiếu. Biết có bao nhiêu số 0, bao nhiêu số 1, … thì biết ngay mỗi giá trị phải nằm từ ô nào tới ô nào trong mảng kết quả.',
+      steps: [
+        'Đọc cả mảng để tìm giá trị lớn nhất k, rồi tạo mảng đếm C gồm k + 1 ô số 0.',
+        'Đọc lại mảng, mỗi giá trị v gặp được thì tăng C[v] thêm 1.',
+        'Cộng dồn C: C[v] thành số phần tử ≤ v, tức vị trí kết thúc của giá trị v.',
+        'Duyệt mảng từ phải sang trái, giảm C[v] rồi đặt v vào ô C[v] của mảng tạm B.',
+        'Chép B về mảng chính; ô nào đã đúng giá trị thì giữ nguyên.'
+      ],
+      pros: [
+        'Không so sánh phần tử nào, chạy O(n + k): rất nhanh khi k nhỏ.',
+        'Ổn định (hai giá trị bằng nhau giữ nguyên thứ tự) nhờ duyệt từ phải sang trái.',
+        'Với mọi kiểu dữ liệu (ngẫu nhiên, đã xếp, đảo ngược) đều tốn cùng O(n + k).'
+      ],
+      cons: [
+        'Chỉ dùng được cho số nguyên không âm (hoặc khóa đổi được ra số nguyên nhỏ).',
+        'Tốn bộ nhớ O(n + k); k rất lớn (ví dụ có số 1 tỷ) thì mảng đếm khổng lồ.'
+      ],
+      whenToUse: 'Dùng khi giá trị cần sắp là số nguyên trong khoảng nhỏ, ví dụ điểm thi 0–10, tuổi, hay giá trị 0–999 như trong app. Radix Sort cũng dùng ý tưởng tương tự cho từng chữ số.'
+    },
     pseudocode: [
       'countingSort(a):',
       '  nếu n ≤ 1: a đã đúng vị trí; trả về',

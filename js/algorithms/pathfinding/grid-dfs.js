@@ -79,6 +79,25 @@
     complexity: { best: 'O(1)', avg: 'O(V)', worst: 'O(V)', space: 'O(V)' },
     weighted: false, optimal: false, heuristic: false, priority: 'lifo', legendTags: ['label-g'],
     description: 'Đi sâu theo một hướng bằng ngăn xếp (vào sau ra trước): luôn đi tiếp từ ô kề được đẩy vào sau cùng, chỉ quay lui khi bị kẹt. Ô được đánh dấu khi lấy ra nên có thể bị đẩy vào nhiều lần; bản ghi cũ bị bỏ qua. DFS không bảo đảm đường đi ngắn nhất hay chi phí nhỏ nhất: đường tìm được thường dài và vòng vèo.',
+    explain: {
+      idea: 'Như đi mê cung kiểu cứ đâm theo một lối tới khi cụt mới quay lại ngã rẽ gần nhất để thử lối khác. DFS dùng ngăn xếp (như chồng đĩa: đĩa đặt lên sau được lấy ra trước) để nhớ các ô đang chờ đi tiếp.',
+      steps: [
+        'Đẩy S lên ngăn xếp St.',
+        'Lấy ô trên đỉnh St; nếu ô đó đã duyệt thì bỏ qua (bản ghi cũ), ngược lại đánh dấu đã duyệt.',
+        'Nếu ô vừa lấy là E thì dừng và lần theo ô cha từ E về S để có đường đi.',
+        'Xét 4 ô kề trên, phải, dưới, trái; ô chưa duyệt (kể cả ô đang chờ) được ghi ô cha rồi đẩy lên đỉnh St.',
+        'Ô kề đẩy sau cùng (bên trái) được đi tiếp trước; St rỗng mà chưa tới E là không có đường.'
+      ],
+      pros: [
+        'Chỉ cần một ngăn xếp, cài đặt đơn giản, chạy O(V) với V là số ô.',
+        'Luôn trả lời đúng có hay không có đường từ S tới E.'
+      ],
+      cons: [
+        'Không bảo đảm đường ít bước nhất hay rẻ nhất; đường thường vòng vèo, có thể rất dài.',
+        'Bỏ qua chi phí ô, không biết hướng của E; kết quả phụ thuộc thứ tự xét ô kề.'
+      ],
+      whenToUse: 'Dùng khi chỉ cần biết có đường hay không, hoặc để khám phá và sinh mê cung; không nên dùng khi cần đường ngắn hay rẻ.'
+    },
     pseudocode: [
       'đẩy S vào ngăn xếp St; g[S] ← 0; cha[S] ← null',
       'trong khi St khác rỗng:',

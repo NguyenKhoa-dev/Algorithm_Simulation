@@ -95,6 +95,26 @@
     complexity: { best: 'O(1)', avg: 'O(log log n)', worst: 'O(n)', space: 'O(1)' },
     requiresSorted: true,
     description: 'Chỉ dùng được trên mảng đã sắp xếp. Thay vì luôn xét phần tử giữa, thuật toán đoán vị trí của x theo tỉ lệ giữa giá trị hai đầu vùng, giống như mở từ điển ở gần đúng trang cần tìm. Dữ liệu tăng đều thì thường chỉ cần vài lần đoán (trung bình O(log log n)); dữ liệu lệch có thể phải dò gần như từng phần tử (O(n)).',
+    explain: {
+      idea: 'Giống tìm nhà số 90 trên con phố đánh số từ 1 đến 100: bạn đi thẳng về gần cuối phố chứ không dừng ở giữa. Thuật toán đoán vị trí của x theo tỉ lệ khoảng cách giá trị giữa hai đầu vùng.',
+      steps: [
+        'Vùng tìm kiếm ban đầu là cả mảng: lo = 0, hi = n − 1.',
+        'Kiểm tra hai đầu: a[lo] > x hoặc a[hi] < x thì x nằm ngoài vùng, trả về −1; bằng x thì tìm thấy.',
+        'Đoán vị trí: pos = lo + ⌊(x − a[lo]) · (hi − lo) / (a[hi] − a[lo])⌋, tức x càng gần a[hi] thì pos càng gần hi.',
+        'So a[pos] với x như Binary Search: bằng thì dừng, nhỏ hơn thì lo = pos + 1, lớn hơn thì hi = pos − 1.',
+        'Ô nào đã so thì được ghi nhớ, không so lại lần hai.'
+      ],
+      pros: [
+        'Dữ liệu tăng đều (như 10, 20, 30, …) thường chỉ cần vài lần đoán: trung bình O(log log n), nhanh hơn Binary.',
+        'Không tốn thêm bộ nhớ (O(1)).'
+      ],
+      cons: [
+        'Dữ liệu lệch (ví dụ nhiều số nhỏ, vài số rất lớn) khiến đoán sai liên tục, xấu nhất dò gần từng ô (O(n)).',
+        'Mỗi lần đoán cần phép nhân, chia nên tốn công hơn một lần lấy ô giữa.',
+        'Chỉ dùng được khi khóa là số (để tính tỉ lệ) và mảng đã sắp xếp.'
+      ],
+      whenToUse: 'Mảng số đã sắp xếp, lớn và phân bố khá đều, như mã số nhân viên cấp liên tiếp hay dữ liệu đo theo thời gian. Phân bố lệch thì Binary Search an toàn hơn.'
+    },
     pseudocode: [
       'lo ← 0; hi ← n − 1',
       'trong khi lo ≤ hi:',

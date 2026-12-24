@@ -1,6 +1,6 @@
 # Mô phỏng thuật toán
 
-Phiên bản: 0.13.1 (xem [CHANGELOG.md](CHANGELOG.md))
+Phiên bản: 0.14.0 (xem [CHANGELOG.md](CHANGELOG.md))
 
 Web app mô phỏng từng bước hoạt động của các thuật toán, có giải thích tiếng Việt, tô sáng mã giả
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Hiện có bốn nhóm: **Sắp xếp**, **Tìm kiếm**, **Đồ thị** và **Tìm đường**.

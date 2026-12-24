@@ -4,6 +4,8 @@
   const ui = (AS.ui = AS.ui || {});
   const READY_MSG = 'Sẵn sàng. Nhấn Phát (Space) để bắt đầu.';
   const HISTORY_SIZE = 10;
+  let explainOpen = false;      // trạng thái mở/đóng "Tìm hiểu thêm", dùng chung cho mọi thuật toán
+  let explainBound = false;     // đã gắn click cho nút chưa (chỉ gắn một lần)
   let baseCanvasLabel = null; // nhãn aria gốc của canvas, lưu lần đầu để nhóm không khai báo canvasLabel dùng lại
 
   function yesNo(v) { return v ? 'Có' : 'Không'; }
@@ -41,6 +43,52 @@
     });
   }
 
+  // Điền danh sách <li> bằng textContent
+  function fillList(id, items) {
+    const ul = ui.$(id);
+    ul.textContent = '';
+    items.forEach(function (t) {
+      const li = document.createElement('li');
+      li.textContent = t;
+      ul.appendChild(li);
+    });
+  }
+
+  // Áp trạng thái mở/đóng lên nút và vùng mở rộng
+  function applyExplainOpen(hasExplain) {
+    const open = explainOpen && hasExplain;
+    ui.$('info-more').hidden = !open;
+    ui.$('info-more-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    ui.$('info-more-label').textContent = open ? 'Thu gọn' : 'Tìm hiểu thêm';
+  }
+
+  // Dựng khối "Tìm hiểu thêm"; thuật toán không có explain thì ẩn nút và vùng
+  function renderExplain(algo) {
+    const $ = ui.$;
+    const ex = algo.explain;
+    const toggle = $('info-more-toggle');
+    if (!explainBound) {
+      explainBound = true;
+      toggle.addEventListener('click', function () {
+        explainOpen = !explainOpen;
+        applyExplainOpen(true);
+      });
+    }
+    toggle.hidden = !ex;
+    if (!ex) {
+      ['info-explain-idea', 'info-explain-when', 'info-explain-steps', 'info-explain-pros', 'info-explain-cons']
+        .forEach(function (id) { $(id).textContent = ''; });
+      applyExplainOpen(false);
+      return;
+    }
+    $('info-explain-idea').textContent = ex.idea;
+    $('info-explain-when').textContent = ex.whenToUse;
+    fillList('info-explain-steps', ex.steps);
+    fillList('info-explain-pros', ex.pros);
+    fillList('info-explain-cons', ex.cons);
+    applyExplainOpen(true);
+  }
+
   function fillInfo(cat, algo) {
     const $ = ui.$;
     $('info-best').textContent = algo.complexity.best;
@@ -49,6 +97,7 @@
     $('info-space').textContent = algo.complexity.space;
     renderInfoFields(cat, algo);
     $('info-description').textContent = algo.description;
+    renderExplain(algo);
   }
 
   function mount(cat, entry, clock) {

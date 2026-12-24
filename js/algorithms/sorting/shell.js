@@ -4,7 +4,7 @@
 
   function* run(a) {
     const n = a.length;
-    // Khởi tạo h lớn nhất của dãy Knuth thỏa h < ⌊n/3⌋
+    // Khởi tạo h: số Knuth đầu tiên ≥ ⌊n/3⌋ (vòng lặp dừng khi h ≥ ⌊n/3⌋, vd n = 30 → h = 13)
     let h = 1;
     while (h < Math.floor(n / 3)) h = 3 * h + 1;
     while (h >= 1) {
@@ -47,6 +47,25 @@
     complexity: { best: 'O(n log n)', avg: 'O(n√n)', worst: 'O(n√n)', space: 'O(1)' },
     stable: false, inPlace: true,
     description: 'Cải tiến của Insertion Sort: sắp xếp chèn các dãy con gồm những phần tử cách nhau h vị trí, với h giảm dần theo dãy Knuth (…, 121, 40, 13, 4, 1). Khoảng cách lớn giúp phần tử đi xa chỉ bằng vài bước; lượt cuối h = 1 là sắp xếp chèn thông thường trên mảng đã gần có thứ tự nên rất nhanh. Không ổn định vì các phần tử bằng nhau có thể nằm ở những dãy con khác nhau.',
+    explain: {
+      idea: 'Giống sắp lại tủ sách lộn xộn: trước tiên chỉnh thô những cuốn cách xa nhau để chúng về gần đúng khu vực, rồi thu hẹp khoảng cách và chỉnh dần cho tới khi xếp từng cuốn kề nhau. Lượt cuối làm rất ít việc vì mảng đã gần có thứ tự.',
+      steps: [
+        'Tính h: bắt đầu từ 1, nhân 3 cộng 1 (1, 4, 13, 40, …) cho tới khi h không còn nhỏ hơn ⌊n/3⌋.',
+        'Sắp xếp chèn từng dãy con gồm các phần tử cách nhau đúng h vị trí.',
+        'Nhờ bước nhảy h, một phần tử có thể đi xa nhiều ô chỉ trong một lần dịch.',
+        'Giảm h ← ⌊h/3⌋ (…, 13, 4, 1) và lặp lại sắp xếp chèn với khoảng cách mới.',
+        'Lượt cuối h = 1 là sắp xếp chèn thường trên mảng gần có thứ tự nên rất nhanh.'
+      ],
+      pros: [
+        'Nhanh hơn hẳn Insertion Sort với mảng lớn, xấu nhất chỉ O(n√n).',
+        'Tại chỗ (không cần mảng phụ), không đệ quy, mã ngắn gọn.'
+      ],
+      cons: [
+        'Không ổn định (hai giá trị bằng nhau có thể bị đảo thứ tự) vì nằm ở các dãy con khác nhau.',
+        'Tốc độ phụ thuộc dãy khoảng cách và khó phân tích chính xác.'
+      ],
+      whenToUse: 'Dùng khi cần một thuật toán tại chỗ, đơn giản mà nhanh hơn nhiều so với O(n²) cho mảng cỡ vừa, ví dụ trên thiết bị ít bộ nhớ, không muốn dùng đệ quy.'
+    },
     pseudocode: [
       'h ← 1',
       'trong khi h < ⌊n / 3⌋: h ← 3h + 1',
