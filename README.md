@@ -1,6 +1,6 @@
 # Mô phỏng thuật toán
 
-Phiên bản: 0.14.0 (xem [CHANGELOG.md](CHANGELOG.md))
+Phiên bản: 0.14.1 (xem [CHANGELOG.md](CHANGELOG.md))
 
 Web app mô phỏng từng bước hoạt động của các thuật toán, có giải thích tiếng Việt, tô sáng mã giả
 và so sánh nhiều thuật toán trên cùng một bộ dữ liệu. Hiện có bốn nhóm: **Sắp xếp**, **Tìm kiếm**, **Đồ thị** và **Tìm đường**.
@@ -54,7 +54,7 @@ Nhấp đúp `index.html` để mở bằng trình duyệt (Chrome, Edge, Firefo
 | Bipartite Check (BFS, chỉ vô hướng, dừng ở xung đột đầu tiên) | O(V + E) | Không |
 | Topological Sort (Kahn, hàng đợi bậc vào 0, chỉ có hướng) | O(V + E) | Không |
 | Topological Sort (DFS, ba màu, chỉ có hướng) | O(V + E) | Không |
-| Minimum Spanning Tree (Prim, hàng đợi ưu tiên, rừng khung khi không liên thông, chỉ vô hướng) | O(E log E) | Không |
+| Minimum Spanning Tree (Prim, hàng đợi ưu tiên, rừng khung khi không liên thông, chỉ vô hướng) | O(E²) | Không |
 | Minimum Spanning Tree (Kruskal, sắp cạnh + union-find, dừng khi đủ n − 1 cạnh, chỉ vô hướng) | O(E log E) | Không |
 
 BFS và DFS chỉ duyệt thành phần liên thông chứa đỉnh bắt đầu; bảy thuật toán còn lại duyệt toàn đồ thị (không dùng đỉnh bắt đầu). Bảy thuật toán đầu bỏ qua trọng số; Prim và Kruskal dùng trọng số (cột "Dùng trọng số" trong thẻ thông tin). Danh sách kề luôn duyệt theo thứ tự tăng dần.

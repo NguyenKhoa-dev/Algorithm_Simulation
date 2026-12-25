@@ -39,7 +39,7 @@ function metaTests(T, env) {
   const AS = env.AS;
   const cs = AS.get('counting-sort'), rx = AS.get('radix-sort');
   const csD = specDesc('docs/specs/v0.5.0-counting-sort.md', /- `description` \(nguyên văn\): `([^`]+)`/);
-  const rxD = specDesc('docs/specs/v0.5.0-radix-sort.md', /- `description`: `'([^']+)'`/);
+  const rxD = specDesc('docs/specs/v0.14.1-sua-do-phuc-tap.md', /## 3\. Radix Sort[\s\S]*?description: '([^']+)'/);
   const csP = specPseudo('docs/specs/v0.5.0-counting-sort.md', '**`pseudocode`**');
   const rxP = specPseudo('docs/specs/v0.5.0-radix-sort.md', '**pseudocode**');
   const bad = [];

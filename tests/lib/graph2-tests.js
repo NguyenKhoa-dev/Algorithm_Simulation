@@ -46,23 +46,25 @@ const EXAMPLES = [
 
 function metaTests(T, env) {
   const AS = env.AS;
-  const spec = { prim: H.read('docs/specs/v0.11.0-prim.md'), kruskal: H.read('docs/specs/v0.11.0-kruskal.md') };
+  const spec = { prim: H.read('docs/specs/v0.11.0-prim.md'), prim141: H.read('docs/specs/v0.14.1-sua-do-phuc-tap.md'), kruskal: H.read('docs/specs/v0.11.0-kruskal.md') };
   const NAME = { prim: 'Minimum Spanning Tree (Prim)', kruskal: 'Minimum Spanning Tree (Kruskal)' };
   const TASK = { prim: 'mst-prim', kruskal: 'mst-kruskal' };
   const TAGS = { prim: ['finished', 'mst', 'pq'], kruskal: ['components', 'mst'] };
   const SPACE = { prim: 'O(E)', kruskal: 'O(V + E)' };
+  const TIME = { prim: 'O(E²)', kruskal: 'O(E log E)' };
   const PC = { prim: 14, kruskal: 8 };
   IDS.forEach(function (id) {
     const a = AS.get(id), bad = [];
     if (a.name !== NAME[id]) bad.push('name ' + a.name);
     if (a.category !== 'graph' || a.shortestPath !== false || a.wholeGraph !== true || a.weighted !== true || a.task !== TASK[id]) bad.push('cờ/task');
-    if (!eq(a.complexity, { best: 'O(E log E)', avg: 'O(E log E)', worst: 'O(E log E)', space: SPACE[id] })) bad.push('complexity');
+    if (!eq(a.complexity, { best: TIME[id], avg: TIME[id], worst: TIME[id], space: SPACE[id] })) bad.push('complexity');
     if (!eq(a.requires, { directed: false }) || !eq(a.legendTags, TAGS[id])) bad.push('requires/legendTags');
     if (a.pseudocode.length !== PC[id] || typeof a.verify !== 'function' || !a.description) bad.push('pseudocode ' + a.pseudocode.length);
     // Mã giả nguyên văn từ khối ``` của spec: dòng "n  nội dung" (n 1 hoặc 2 chữ số)
     const blk = spec[id].split('### 3.4')[1].split('```')[1].split('\n').filter(function (l) { return /^\s?\d+  /.test(l); }).map(function (l) { return l.replace(/^\s?\d+  /, ''); });
     if (!eq(blk, a.pseudocode)) bad.push('mã giả ≠ spec: ' + blk.length + ' dòng spec');
-    const desc = spec[id].match(/description: '([^']+)'/);
+    // Prim: mô tả theo spec 0.14.1 (thay spec 0.11.0); Kruskal giữ spec 0.11.0
+    const desc = (id === 'prim' ? spec.prim141.match(/## 1\. Minimum Spanning Tree \(Prim\)[\s\S]*?description: '([^']+)'/) : spec[id].match(/description: '([^']+)'/));
     if (!desc || desc[1] !== a.description) bad.push('description ≠ spec');
     T.check('G2-META-' + id, bad.length === 0, id + ': tên chốt, cờ, task, độ phức tạp, requires, legendTags, mã giả (' + a.pseudocode.length + ' dòng) và mô tả nguyên văn spec. Sai: ' + (bad.join(', ') || 'không'));
   });

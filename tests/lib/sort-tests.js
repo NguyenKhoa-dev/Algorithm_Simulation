@@ -187,7 +187,7 @@ function exampleAndEdgeTests(T, env) {
   const meta = [
     ba.name === 'Bubble Sort', H.eq(ba.complexity, { best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)' }), ba.stable === true, ba.inPlace === true,
     H.eq(Array.from(ba.pseudocode), X.BUBBLE_PSEUDO),
-    qa.name === 'Quick Sort', H.eq(qa.complexity, { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n²)', space: 'O(log n)' }), qa.stable === false, qa.inPlace === true,
+    qa.name === 'Quick Sort', H.eq(qa.complexity, { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n²)', space: 'O(log n) – O(n)' }), qa.stable === false, qa.inPlace === true,
     H.eq(Array.from(qa.pseudocode), X.QUICK_PSEUDO), ba.pseudocode.length <= 15 && qa.pseudocode.length <= 15
   ];
   T.check('33', meta.every(Boolean), 'meta: ' + meta.map(function (x) { return x ? 'T' : 'F'; }).join(''));

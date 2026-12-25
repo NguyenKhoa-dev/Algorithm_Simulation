@@ -49,9 +49,9 @@
 
   AS.register({
     id: 'quick-sort', category: 'sorting', name: 'Quick Sort',
-    complexity: { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n²)', space: 'O(log n)' },
+    complexity: { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n²)', space: 'O(log n) – O(n)' },
     stable: false, inPlace: true,
-    description: 'Chọn một phần tử làm pivot, phân hoạch đoạn sao cho các phần tử nhỏ hơn pivot nằm bên trái và phần còn lại nằm bên phải, khi đó pivot đã ở đúng vị trí. Lặp lại đệ quy cho hai nửa. Bản này dùng phân hoạch Lomuto với pivot là phần tử giữa đoạn.',
+    description: 'Chọn một phần tử làm pivot, phân hoạch đoạn sao cho các phần tử nhỏ hơn pivot nằm bên trái và phần còn lại nằm bên phải, khi đó pivot đã ở đúng vị trí. Lặp lại đệ quy cho hai nửa. Bản này dùng phân hoạch Lomuto với pivot là phần tử giữa đoạn. Trung bình tốn O(n log n) thời gian và O(log n) bộ nhớ cho đệ quy; xấu nhất O(n²) thời gian và O(n) bộ nhớ khi pivot liên tục chia đoạn quá lệch, ví dụ mảng có rất nhiều giá trị trùng (các phần tử bằng pivot đều dồn sang bên phải).',
     explain: {
       idea: 'Giống chia lớp theo chiều cao: chọn một bạn làm mốc (pivot), ai thấp hơn đứng sang trái, còn lại đứng sang phải. Bạn mốc đã đứng đúng chỗ; cứ làm tiếp như vậy với từng nhóm nhỏ cho tới khi mỗi nhóm chỉ còn một người.',
       steps: [
@@ -63,7 +63,7 @@
       ],
       pros: [
         'Trung bình O(n log n) và thường là thuật toán nhanh nhất trong thực tế.',
-        'Sắp xếp tại chỗ, chỉ tốn thêm bộ nhớ cho các lời gọi đệ quy.',
+        'Sắp xếp tại chỗ, chỉ tốn thêm bộ nhớ cho các lời gọi đệ quy (thường O(log n), xấu nhất O(n)).',
         'Chọn pivot ở giữa nên mảng đã sắp xếp hoặc đảo ngược vẫn chạy nhanh.'
       ],
       cons: [

@@ -4,7 +4,7 @@
 const cp = require('child_process');
 const H = require('./harness');
 
-const COMMITS = { '0.2.0': '64dae7e', '0.3.0': 'eac3324', '0.4.0': 'ad0b6ec', '0.5.0': '4403306', '0.5.1': '94b5b04', '0.6.0': '55416db', '0.7.0': '5d7f8e0', '0.8.0': 'bf59d30', '0.9.0': 'fd31161', '0.9.1': 'e582346', '0.10.0': '6af5a57', '0.11.0': '45003d0', '0.12.0': '2c23ac7', '0.13.0': '7a0e0c2', '0.13.1': 'a1aeb34' };
+const COMMITS = { '0.2.0': '64dae7e', '0.3.0': 'eac3324', '0.4.0': 'ad0b6ec', '0.5.0': '4403306', '0.5.1': '94b5b04', '0.6.0': '55416db', '0.7.0': '5d7f8e0', '0.8.0': 'bf59d30', '0.9.0': 'fd31161', '0.9.1': 'e582346', '0.10.0': '6af5a57', '0.11.0': '45003d0', '0.12.0': '2c23ac7', '0.13.0': '7a0e0c2', '0.13.1': 'a1aeb34', '0.14.0': '75378d1' };
 
 function git(args) {
   try { return cp.execFileSync('git', args, { cwd: H.ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; }
@@ -34,7 +34,9 @@ const forbiddenIn = function (files) { return files.filter(function (f) { return
 function explainOnly(file) {
   const old = git(['show', COMMITS['0.13.1'] + ':' + file]);
   if (old === null) return null;
-  const norm = function (s) { return s.replace(/\r\n/g, '\n').split('\n').filter(function (l) { return !/^\s*\/\//.test(l); }).join('\n'); };
+  // Bản vá 0.14.1: Prim, Quick, Radix được đổi thêm đúng hai dòng complexity/description (giá trị mới được kiểm riêng ở nhóm explain)
+  const loose = /\/(prim|quick|radix)\.js$/.test(file);
+  const norm = function (s) { return s.replace(/\r\n/g, '\n').split('\n').filter(function (l) { return !/^\s*\/\//.test(l) && !(loose && /^    (complexity|description): /.test(l)); }).join('\n'); };
   return norm(H.read(file).replace(/\n    explain: \{[\s\S]*?\n    \},(?=\n)/, '')) === norm(old);
 }
 // File lõi/UI đổi ở 0.14.0 (nội dung đổi được kiểm riêng bởi nhóm test explain)

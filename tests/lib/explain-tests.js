@@ -4,6 +4,7 @@
 const vm = require('vm');
 const H = require('./harness');
 const L = require('./explain-load');
+const P141 = require('./explain-0141');
 
 const CATS = ['sorting', 'searching', 'graph', 'pathfinding'];
 const DOC = { sorting: 'sap-xep', searching: 'tim-kiem', graph: 'do-thi', pathfinding: 'tim-duong' };
@@ -50,6 +51,8 @@ function contentCases(env) {
     });
   });
   r.push({ id: 'EXPL-AC2-AC3', ok: bad.length === 0, ev: bad.slice(0, 5).join(' | ') || '30/30 đúng giới hạn số phần tử/độ dài, không rỗng, không xuống dòng, không HTML/thực thể' });
+  const S141 = P141.load();
+  P141.IDS.forEach(function (id) { doc[id] = P141.patchedExplain(doc[id], id, S141); }); // bản vá 0.14.1 thay các mục nêu trong spec
   const diff = algos.filter(function (a) { return ordered(a.explain) !== ordered(doc[a.id]); }).map(function (a) { return a.id; });
   const extra = Object.keys(doc).filter(function (id) { return !AS.get(id); });
   r.push({ id: 'EXPL-AC5', ok: diff.length === 0 && extra.length === 0 && Object.keys(doc).length === 30, ev: Object.keys(doc).length + ' khối trong 4 file nội dung; khác nguyên văn: ' + (diff.join(',') || 'không') + '; id thừa: ' + (extra.join(',') || 'không') });
@@ -193,10 +196,21 @@ function frozenSteps(T) {
   const meta = [];
   cur.AS.listCategories().forEach(function (c) {
     cur.AS.listByCategory(c.id).forEach(function (a) {
-      const o = old.AS.get(a.id), strip = function (x) { const y = {}; Object.keys(x).forEach(function (k) { if (k !== 'explain' && typeof x[k] !== 'function') y[k] = x[k]; }); return j(y); };
+      const o = old.AS.get(a.id), strip = function (x) { const y = {}, lax = P141.IDS.indexOf(x.id) >= 0; Object.keys(x).forEach(function (k) { if (k !== 'explain' && typeof x[k] !== 'function' && !(lax && (k === 'complexity' || k === 'description'))) y[k] = x[k]; }); return j(y); };
       if (strip(a) !== strip(o)) meta.push(a.id);
     });
   });
+  // Giá trị mới của bản vá 0.14.1: complexity và description nguyên văn spec; mục khác của 3 thuật toán không đổi
+  const S = P141.load(), vbad = [];
+  P141.IDS.forEach(function (id) {
+    const a = cur.AS.get(id), o = old.AS.get(id);
+    if (j(a.complexity) !== j(P141.COMPLEXITY[id])) vbad.push(id + ': complexity');
+    if (a.description !== S.desc[id]) vbad.push(id + ': description');
+    if (id === 'radix-sort' && j(a.complexity) !== j(o.complexity)) vbad.push('radix complexity đổi');
+    if (id !== 'prim' && j(a.explain.cons) !== j(S.cons[id] || a.explain.cons) ) vbad.push(id + ': cons');
+    if (/O\(n \+ 10\)/.test(a.description) || (id === 'radix-sort' && /bộ nhớ O\(n\)/.test(a.description + j(a.explain)))) vbad.push(id + ': còn chuỗi cũ');
+  });
+  T.check('EXPL-0141-values', vbad.length === 0 && /O\(E log E\)/.test(cur.AS.get('prim').description) && cur.AS.get('kruskal').complexity.best === 'O(E log E)', 'prim/quick-sort/radix-sort: complexity, description nguyên văn spec 0.14.1; Kruskal giữ O(E log E); sai: ' + (vbad.join(',') || 'không'));
   T.check('EXPL-frozen-meta', meta.length === 0, 'mọi trường dữ liệu (name, complexity, description, pseudocode, cờ…) ngoài explain giống bản cũ; khác: ' + (meta.join(',') || 'không'));
 }
 

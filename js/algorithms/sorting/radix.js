@@ -53,23 +53,23 @@
     id: 'radix-sort', category: 'sorting', name: 'Radix Sort',
     complexity: { best: 'O(d·(n + k))', avg: 'O(d·(n + k))', worst: 'O(d·(n + k))', space: 'O(n + k)' },
     stable: true, inPlace: false,
-    description: 'Sắp xếp không so sánh: lần lượt xét từng chữ số từ hàng đơn vị lên hàng cao nhất, chia các số vào 10 nhóm 0–9 theo chữ số đó (giữ thứ tự xuất hiện) rồi ghi lại mảng theo thứ tự nhóm. Bản này dùng cơ số 10, kiểu LSD; các nhóm là mảng phụ không hiển thị. Số lượt bằng số chữ số của phần tử lớn nhất, mỗi lượt O(n + 10), ổn định nhưng cần thêm bộ nhớ O(n).',
+    description: 'Sắp xếp không so sánh: lần lượt xét từng chữ số từ hàng đơn vị lên hàng cao nhất, chia các số vào 10 nhóm 0–9 theo chữ số đó (giữ thứ tự xuất hiện) rồi ghi lại mảng theo thứ tự nhóm. Bản này dùng cơ số 10, kiểu LSD; các nhóm là mảng phụ không hiển thị. Ký hiệu: d là số chữ số của phần tử lớn nhất (bằng số lượt), k = 10 là cơ số (số nhóm; khác Counting Sort, nơi k là giá trị lớn nhất). Mỗi lượt O(n + k) nên tổng O(d·(n + k)); ổn định nhưng cần thêm bộ nhớ O(n + k) cho các nhóm.',
     explain: {
       idea: 'Giống bưu điện chia thư theo mã bưu chính: đầu tiên chia vào 10 ngăn theo chữ số cuối, gom lại theo thứ tự ngăn, rồi chia tiếp theo chữ số hàng chục, hàng trăm. Sau lượt chữ số cao nhất, mọi số đã đúng thứ tự.',
       steps: [
-        'Đọc cả mảng tìm số lớn nhất để biết cần bao nhiêu lượt (bằng số chữ số của nó).',
-        'Xét chữ số hàng đơn vị: đọc từng số từ trái sang phải, bỏ vào nhóm 0–9 theo chữ số đó.',
+        'Đọc cả mảng tìm số lớn nhất; số lượt d bằng số chữ số của nó (ví dụ max = 950 thì d = 3).',
+        'Xét chữ số hàng đơn vị: đọc từng số từ trái sang phải, bỏ vào nhóm 0–9 theo chữ số đó (cơ số k = 10 nên có 10 nhóm).',
         'Gom lại mảng theo thứ tự nhóm 0 đến 9, trong mỗi nhóm giữ nguyên thứ tự đã bỏ vào.',
         'Lặp lại với hàng chục, hàng trăm; nhờ giữ thứ tự trong nhóm, kết quả lượt trước không bị phá.',
         'Xong lượt hàng cao nhất thì mảng đã có thứ tự.'
       ],
       pros: [
-        'Không so sánh phần tử nào; với số có ít chữ số thì gần như tuyến tính (thời gian tăng tỉ lệ với n).',
+        'Không so sánh phần tử nào; chạy O(d·(n + k)), với d nhỏ thì gần như tuyến tính (tỉ lệ với n).',
         'Ổn định (hai giá trị bằng nhau giữ nguyên thứ tự ban đầu).',
         'Không cần mảng đếm khổng lồ như Counting Sort khi giá trị lớn, chỉ 10 nhóm.'
       ],
       cons: [
-        'Cần thêm bộ nhớ cho 10 nhóm chứa đủ n phần tử.',
+        'Cần thêm bộ nhớ O(n + k) cho k = 10 nhóm chứa đủ n phần tử.',
         'Chỉ hợp với dữ liệu chia được thành chữ số như số nguyên không âm hay chuỗi cùng độ dài.',
         'Chỉ một số có nhiều chữ số cũng làm mọi phần tử phải đi thêm lượt.'
       ],

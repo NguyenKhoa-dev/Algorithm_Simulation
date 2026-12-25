@@ -92,10 +92,10 @@
 
   AS.register({
     id: 'prim', category: 'graph', name: 'Minimum Spanning Tree (Prim)',
-    complexity: { best: 'O(E log E)', avg: 'O(E log E)', worst: 'O(E log E)', space: 'O(E)' },
+    complexity: { best: 'O(E²)', avg: 'O(E²)', worst: 'O(E²)', space: 'O(E)' },
     shortestPath: false, wholeGraph: true, weighted: true, task: 'mst-prim',
     requires: { directed: false }, legendTags: ['finished', 'mst', 'pq'],
-    description: 'Dựng cây khung nhỏ nhất của đồ thị vô hướng có trọng số: nuôi một cây từ đỉnh gốc, đưa mọi cạnh từ cây ra ngoài vào hàng đợi ưu tiên và mỗi lần lấy cạnh nhẹ nhất. Cạnh dẫn tới đỉnh mới thì được nhận vào cây, cạnh mà hai đầu đã trong cây thì bị loại vì tạo chu trình. Đồ thị không liên thông thì mở cây mới từ đỉnh nhỏ nhất còn lại và kết quả là rừng khung nhỏ nhất.',
+    description: 'Dựng cây khung nhỏ nhất của đồ thị vô hướng có trọng số: nuôi một cây từ đỉnh gốc, đưa mọi cạnh từ cây ra ngoài vào hàng đợi ưu tiên và mỗi lần lấy cạnh nhẹ nhất. Cạnh dẫn tới đỉnh mới thì được nhận vào cây, cạnh mà hai đầu đã trong cây thì bị loại vì tạo chu trình. Đồ thị không liên thông thì mở cây mới từ đỉnh nhỏ nhất còn lại và kết quả là rừng khung nhỏ nhất. Bản này cài hàng đợi ưu tiên bằng mảng luôn sắp xếp (mỗi lần chèn phải dịch các phần tử) nên tốn O(E²) thời gian với E là số cạnh; cài bằng heap nhị phân như sách giáo khoa thì chỉ O(E log E).',
     explain: {
       idea: 'Như kéo dây điện cho một làng: bắt đầu từ một nhà, mỗi lần chọn đoạn dây rẻ nhất nối một nhà đã có điện với một nhà chưa có. Lặp lại tới khi mọi nhà đều có điện, ta được cây khung nhỏ nhất (nối hết các đỉnh, không vòng, tổng trọng số nhỏ nhất).',
       steps: [
@@ -111,7 +111,8 @@
       ],
       cons: [
         'Chỉ dùng cho đồ thị vô hướng có trọng số.',
-        'Bản lazy giữ cả cạnh cũ trong hàng đợi nên có lượt lấy ra rồi loại; tốn O(E log E) thời gian, O(E) bộ nhớ.'
+        'Bản lazy giữ cả cạnh cũ trong hàng đợi nên có lượt lấy ra rồi loại; cần thêm bộ nhớ O(E).',
+        'Hàng đợi ở đây là mảng luôn sắp xếp, mỗi lần chèn phải dịch phần tử nên tốn O(E²) thời gian; heap chỉ tốn O(E log E).'
       ],
       whenToUse: 'Khi cần nối mọi điểm với tổng chi phí nhỏ nhất, như đi dây điện, cáp mạng hay đường ống, nhất là khi muốn mạng lớn dần từ một điểm xuất phát. Chỉ cho đồ thị vô hướng.'
     },

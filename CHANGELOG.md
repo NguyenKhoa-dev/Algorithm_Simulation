@@ -3,6 +3,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây. Địn
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-24
+### Fixed
+- Thông tin độ phức tạp của 3 thuật toán cho khớp với code đang chạy và ký hiệu nhất quán: Prim ghi O(E²) (hàng đợi ưu tiên là mảng sắp xếp; O(E log E) khi dùng heap nêu trong mô tả), Quick Sort ghi bộ nhớ O(log n) – O(n), Radix Sort thống nhất ký hiệu d, k và bộ nhớ O(n + k). Không đổi hành vi thuật toán.
+
 ## [0.14.0] - 2026-12-24
 ### Added
 - Mục "Tìm hiểu thêm" trong thẻ thông tin ở xem đơn cho cả 30 thuật toán: Ý tưởng kèm ví dụ đời thường, Cách chạy, Điểm mạnh / điểm yếu, Khi nào nên dùng. Mặc định thu gọn, giữ trạng thái mở/đóng khi đổi thuật toán trong phiên.
